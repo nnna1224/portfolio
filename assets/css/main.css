@@ -1,0 +1,30 @@
+/* サイト全体の土台。デザイントークンと動き（イージング・キーフレーム）は Open Props を使う（ADR-0004、ADR-0006） */
+
+/* 本文の書体：Noto Sans JP を無改変で自己ホストする（ADR-0005、FNT-03）。
+   CSS は /css/ に出力されるので、../vendor/ はサイトの vendor/ を指す */
+@font-face {
+  font-family: "Noto Sans JP";
+  src: url("../vendor/noto-sans-jp/NotoSansJP-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ページ間の移動を View Transitions でつなぐ（ADR-0006） */
+@view-transition {
+  navigation: auto;
+}
+
+:root {
+  font-family: "Noto Sans JP", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}

@@ -1,0 +1,24 @@
+# 公開先（Cloudflare Pages か GitHub Pages）が決まったら、baseURL を公開先の URL にする
+baseURL = "/"
+locale = "ja"
+defaultContentLanguage = "ja"
+title = "Portfolio"
+# 分類（タグなど）は使うと決めるまで出力しない
+disableKinds = ["taxonomy", "term"]
+
+# マウントを 1 つでも書くと既定のマウントが消えるため、assets と static も書く。
+# 第三者の配布物は vendor/ に無改変で置き、assets（CSS の結合）と static（フォントとライセンス文書の配信）の両方に見せる（ADR-0004）
+[module]
+  [[module.mounts]]
+    source = "assets"
+    target = "assets"
+  [[module.mounts]]
+    source = "static"
+    target = "static"
+  [[module.mounts]]
+    source = "vendor"
+    target = "assets/vendor"
+  [[module.mounts]]
+    source = "vendor"
+    target = "static/vendor"
+    files = ["! SHA256SUMS"]

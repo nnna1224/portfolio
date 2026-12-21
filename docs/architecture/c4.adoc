@@ -1,0 +1,29 @@
+= C4 Model
+:toc:
+
+== Level 1: System Context
+[source,mermaid]
+----
+flowchart LR
+  visitor([閲覧者]) -->|ブラウザで閲覧| site[Portfolio<br/>静的サイト<br/>フォントと CSS ライブラリも自己ホスト]
+  owner([作者]) -->|テンプレート・Elm・原稿・写真を更新| repo[(Git リポジトリ)]
+  repo -->|check・build| site
+  site -->|配信| host[Cloudflare Pages か GitHub Pages<br/>未定]
+----
+
+閲覧時に外部サービスへの通信はない（ADR-0004、ADR-0005）。
+
+== Level 2: Container
+[source,mermaid]
+----
+flowchart LR
+  subgraph build[ビルド時（Nix の devShell）]
+    elm[elm/<br/>Features：純粋な Core<br/>Islands：Browser.element] -->|elm-islands| elmjs[assets/elm/islands.js]
+    hugo[Hugo<br/>content・layouts] --> css[assets/css/main.css]
+    vendor[vendor/<br/>Open Props・Noto Sans JP<br/>無改変・sha256 で照合] -->|マウント| hugo
+    elmjs --> hugo
+  end
+  hugo -->|hugo build| public[public/<br/>HTML<br/>css/site.*.css：Open Props ＋ main.css<br/>js/islands.*.js：アイランドがあるときだけ<br/>vendor/：配布物とライセンス文書]
+----
+
+構成と境界は ADR-0002、ツールは ADR-0003。スライスができたら Level 3 を追加する。

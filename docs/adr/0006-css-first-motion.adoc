@@ -1,0 +1,26 @@
+= ADR-0006: 演出は CSS を第一にし、アート系の動きを積極的に採用する
+:status: Accepted
+:date: 2026-12-21
+
+== Context
+* 利用者は、アート系の動きを積極的に使いたい。
+* Svelte は使わない（ADR-0001）。状態を持つ演出は Elm で書ける。
+* 現在のブラウザの CSS は、以前は JS が必要だった演出の多くを扱える。
+** ページをまたぐ View Transitions（`@view-transition { navigation: auto; }`）：静的サイトのまま、ページの移動を画面の変化でつなげる。
+** スクロールに連動するアニメーション（`animation-timeline: scroll()` / `view()`）。
+** `@property` による CSS 変数のアニメーション、`clip-path`・`mask`・`filter`・ブレンドモード。
+* Open Props がイージングとキーフレームを CSS 変数で提供する（ADR-0004）。
+
+== Decision
+* 演出は次の順で選ぶ。
+. CSS だけで書く（Open Props の変数とキーフレーム、View Transitions、スクロール連動、`@property`）。
+. 状態が要る（ユーザーの操作に応じて変わる、複数の要素の関係を保つ）ときは、Elm のアイランドで状態を持ち、見た目の変化は CSS のクラスや変数に任せる。
+. それでも足りないときは、第三者の JS のライブラリを ADR で検討する（ADR-0004）。
+* サイト全体で、ページ間の移動に View Transitions を使う（`assets/css/main.css`）。
+* 対応していないブラウザでは、演出がないだけで内容は同じように読めるようにする（Progressive Enhancement）。
+
+== Consequences
+* (+) 多くの演出が JS なしで動き、軽い。
+* (+) 演出の追加がほぼ CSS の変更で済む。
+* (-) スクロール連動のアニメーションなど一部の機能は、ブラウザによって対応が遅れている。対応しないブラウザでは演出が出ない。
+* (-) OS の「視差効果を減らす」（`prefers-reduced-motion`）への対応は未定。以前のリポジトリでは「設定に連動せず常に動かす」と決めていた（旧 ADR-0011）。要件を整理するときに改めて決める。

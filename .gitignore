@@ -1,0 +1,10 @@
+.direnv/
+result*
+# Hugo
+public/
+resources/_gen/
+.hugo_build.lock
+# Elm
+elm-stuff/
+assets/elm/
+elm/tests/Generated/

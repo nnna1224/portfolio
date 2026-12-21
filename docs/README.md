@@ -1,0 +1,18 @@
+# ドキュメント索引（Diátaxis）
+
+静的な仕様と設計判断は AsciiDoc、手順は Markdown（Docs as Code）。
+
+| 区分 | 目的 | 文書 |
+|---|---|---|
+| Tutorials | 学ぶ | （予定）初回セットアップ |
+| How-to | 達成する | [how-to/add-feature-slice.md](how-to/add-feature-slice.md), [how-to/add-vendored-library.md](how-to/add-vendored-library.md), [how-to/replace-font.md](how-to/replace-font.md)、コマンド一覧は [README](../README.md#コマンド) |
+| Reference | 調べる | [spec/foundation.adoc](spec/foundation.adoc), [architecture/c4.adoc](architecture/c4.adoc)、第三者の配布物は [README](../README.md#サードパーティの配布物) |
+| Explanation | 理解する | [adr/](adr/) |
+
+## ADR 一覧
+- [0001 Hugo + Elm を採用し、Node.js と npm を使わない](adr/0001-adopt-hugo-and-elm.adoc)
+- [0002 Modular Monolith + Vertical Slice、Elm のアイランド、Functional Core / Imperative Shell](adr/0002-modular-monolith-vertical-slice.adoc)
+- [0003 ツールとコマンドを Nix flake で管理する](adr/0003-nix-toolchain.adoc)
+- [0004 第三者の配布物を vendor/ に無改変で同梱する](adr/0004-vendor-third-party-assets.adoc)
+- [0005 Noto Sans JP を無改変で自己ホストする](adr/0005-self-hosted-noto-sans-jp.adoc)
+- [0006 演出は CSS を第一にし、アート系の動きを積極的に採用する](adr/0006-css-first-motion.adoc)

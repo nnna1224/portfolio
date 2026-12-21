@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="{{ site.Language.Locale }}">
+  <head>
+    {{- partial "head.html" . }}
+  </head>
+  <body>
+    {{- block "main" . }}{{ end }}
+    {{- partial "islands.html" . }}
+  </body>
+</html>

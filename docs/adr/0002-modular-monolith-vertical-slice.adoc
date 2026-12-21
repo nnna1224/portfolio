@@ -1,0 +1,38 @@
+= ADR-0002: Modular Monolith と Vertical Slice、Elm のアイランド、Functional Core / Imperative Shell で構成する
+:status: Accepted
+:date: 2026-12-21
+
+== Context
+* デプロイする単位は静的サイト 1 つ。
+* Hugo は `content/`（原稿）、`layouts/`（テンプレート）、`assets/`（加工する資源）を決まった場所に置く。セクション（`content/works/` など）ごとにテンプレートを分けられる。
+* 状態を持つ部分は Elm で書く（ADR-0001）。
+* 以前のリポジトリでは、Elm の機能をスライスに分け、公開 API だけを import する規則を使っていたが、機械的には検査できていなかった。elm-review は npm 製なので使えない。
+
+== Decision
+=== 構成
+* リポジトリは 1 つ、デプロイ単位も 1 つ（Modular Monolith）。Hugo のプロジェクトはリポジトリの最上位、Elm のプロジェクトは `elm/` に置く。
+* ページの単位は Hugo のセクション（例：`content/works/` と `layouts/works/`）で縦に切る。
+* Elm の機能は `elm/src/Features/<Slice>/` に縦に切る（Vertical Slice）。公開 API は `Features.<Slice>`（`elm/src/Features/<Slice>.elm`）だけにする。
+* スライス同士は（公開 API も含めて）import しない。別のスライスの値が要るときは、アイランドが受け取って渡す。
+
+=== Elm のアイランド
+* ページに埋め込む Elm のプログラムは `elm/src/Islands/<Name>.elm` に置き、`Browser.element` の `main` を持たせる。アイランドはスライスの外にあり、スライスの公開 API だけを使う。
+* `elm-islands`（`scripts/elm-islands.sh`）がすべてのアイランドを 1 つの `assets/elm/islands.js` にコンパイルする。アイランドがなければ JS は出力されない。
+* テンプレートでは `<div data-elm-island="Islands.<Name>" data-flags='…'></div>` と書く。`assets/js/islands.js` がその要素の位置でモジュールを起動し、`data-flags` の JSON を flags として渡す。
+* Hugo が Elm の出力と起動用の JS を 1 つにまとめ、縮小し、ハッシュ付きのファイル名と `integrity` を付ける（`layouts/_partials/islands.html`）。
+
+=== 規則の検査
+* 規則は `elm/tests/SliceBoundary.elm` の `mayImport` に 1 か所で書き、PBT で確かめる（SB-01〜03）。
+* `elm-imports`（`scripts/elm-imports.sh`）が `elm/src` の import を一覧にして `elm/tests/Generated/Imports.elm` を生成し、テスト SB-04 がその全件に `mayImport` を当てる。違反は `( importer, target )` の形で示される。
+
+=== Functional Core / Imperative Shell
+* Core：スライスの中の Elm のモジュール。副作用のない純粋関数。
+* Shell：アイランド（`Islands.*`。DOM とイベント）、Hugo のテンプレート（原稿と画像の読み込み、HTML の出力）、`assets/js/islands.js`（起動だけ）。
+* ビルド時に分かる値（写真の寸法、EXIF、主な色）は Hugo が取り出し、flags としてアイランドに渡す。
+
+== Consequences
+* (+) 機能の追加と削除がディレクトリの単位で完結する。
+* (+) 境界の規則が `check` で機械的に守られ、規則が 1 か所にある。
+* (+) アイランドがないページには JS が載らない。
+* (-) 全アイランドが 1 つの JS にまとまるので、アイランドが 1 つでもあるページは全アイランドの JS を読む。アイランドが増えて重くなったら、ページごとに分ける。
+* (-) 起動用の JS（`assets/js/islands.js`）は Elm の外にあり、型で守られない。役割を「要素を探して起動する」だけに留める。

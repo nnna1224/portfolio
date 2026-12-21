@@ -1,0 +1,34 @@
+= ADR-0005: 本文の書体 Noto Sans JP を無改変で自己ホストする
+:status: Accepted
+:date: 2026-12-21
+
+以前のリポジトリ（portfolio.elm）の ADR-0015 の判断を引き継ぐ。置き場所と `@font-face` の書き方は、このリポジトリに合わせて変える。
+
+== Context
+* 本文の書体は Noto Sans JP Regular（1 ウェイト）。上流 notofonts/noto-cjk の公式配布物 `Sans/SubsetOTF/JP/NotoSansJP-Regular.otf`（https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/SubsetOTF/JP/NotoSansJP-Regular.otf）。約 4.5MB。
+* ライセンスは SIL Open Font License 1.1。予約フォント名は "Source"。上流の `Sans/LICENSE` には著作権行がないため、著作権表示を含む google/fonts の `ofl/notosansjp/OFL.txt` を同梱する。
+* OFL 1.1 の主な条件：フォント単体で販売しない（条件 1）。配布するときは著作権表示とライセンスを同梱する（条件 2）。改変版は OFL のまま配布し、予約フォント名を使わない（条件 3・5）。著作権者の名前を許可なく宣伝に使わない（条件 4）。サイト自体には OFL は及ばない。
+* 雑誌風のレイアウトでは、見出し用に別の書体を足す可能性がある。この ADR は本文の書体だけを扱う。
+
+== Decision
+=== 1. 配布とライセンス
+* ADR-0004 に従い、`vendor/noto-sans-jp/` に OTF と `OFL.txt` を置き、`/vendor/noto-sans-jp/` から配信する。
+* サブセット化・WOFF2 への変換など、ファイルを変える処理はしない（Modified Version になるため）。行うならこの ADR を改める。HTTP 圧縮は通信路の符号化で、改変ではない。
+* 無改変であることは sha256 で確かめる（FNT-01）。ライセンスの同梱は FNT-02 と FNT-04 で確かめる。
+
+=== 2. 外部 CDN（Google Fonts API）を使わない
+閲覧者の情報を第三者に送らず、外部サービスの可用性に左右されないため。CSS の `url()` は自サイトのフォントだけにする（FNT-03）。
+
+=== 3. @font-face
+* `assets/css/main.css` に 1 つだけ置く。`font-display: swap`。`<link rel="preload">` は付けない。
+* URL は CSS からの相対パス `../vendor/noto-sans-jp/NotoSansJP-Regular.otf`。サイトの CSS は常に `/css/` に出力されるので、サイトを `<user>.github.io/<repo>/` のようなサブパスに置いても正しく解決される。
+
+== Consequences
+* (+) OS によらず同じ見た目になる。
+* (+) ライセンスの条件を、無改変・同梱・単体で売らないの 3 点で満たせる。
+* (+) 公開先の URL の形（最上位かサブパスか）に左右されない。
+* (-) 初回訪問の転送量が約 4.5MB 増え、使わない字のグリフも配信する。配信先が決まったら `vendor/` に長いキャッシュ期間を設定する（Cloudflare Pages なら `static/_headers`）。
+
+== Alternatives
+A. Google Fonts API（CDN）:: 分割配信で軽いが、第三者への送信と外部への依存が生じる。不採用。
+B. サブセット化・WOFF2 化して自己ホスト:: 転送量は大きく減るが改変になる。転送量が問題になったときに改めて検討する。

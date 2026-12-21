@@ -1,0 +1,34 @@
+= ADR-0003: ツールとコマンドを Nix flake で管理する
+:status: Accepted
+:date: 2026-12-21
+
+== Context
+* 以前のリポジトリと同じく、開発者もエージェントも `nix develop` だけで同じ環境にしたい。
+* Node.js と npm は使わない（ADR-0001）。
+* 2026-12-21 時点の状況：
+** nixpkgs（nixos-26.05）の elm-test-rs は 3.0.1。Deno 2 では `Deno.read` が削除されていて、`--deno` で実行すると失敗する。
+** 修正（mpizenberg/elm-test-rs の PR #147「Fix the Deno runtime for Deno 2」）は 2026-10-08 にマージ済みだが、リリース（最新は 3.2.0）には含まれていない。
+** elm-review は npm 製で使えない。
+** bash では組み込みコマンドが PATH より優先されるため、`test` という名前のコマンドは呼べない（以前のリポジトリの `test` も devShell では組み込みの `test` が動いていた）。
+
+== Decision
+* `flake.nix`（nixpkgs は nixos-26.05）で次を管理する：
+** Hugo、Elm、elm-format、elm-test-rs、Deno（Elm のテストの実行）、watchexec（開発時に Elm の変更を監視）、Biome（CSS・JS・JSON の整形と lint）、git、coreutils など。
+* elm-test-rs は `nix/elm-test-rs.nix` で PR #147 のマージコミットを固定してソースからビルドする。修正がリリースされて nixpkgs に入ったら、この上書きを消して `pkgs.elmPackages.elm-test-rs` に戻す。
+* コマンド（dev / build / tests / fmt / check / help）は `writeShellApplication` で定義する。手順の長い部品は `scripts/*.sh` に置き、同じく `writeShellApplication` で包む（shellcheck される）。
+* テストのコマンド名は `tests` にする。
+* `check` は次を順に実行する：
+. `check-vendor`：第三者の配布物とライセンス（VND-01・02、FNT-01〜03）
+. `biome ci`：CSS・JS・JSON の整形と lint
+. `elm-format --validate`
+. `tests`：Elm のテスト（SB-01〜04）
+. `build`：Elm のアイランドと Hugo（警告で失敗する `--panicOnWarning`）
+. `check-site`：ビルドした `public/` の確認（FNT-04、VND-03）
+* Hugo のテンプレート（`layouts/`）、第三者の配布物（`vendor/`）、Elm が管理する `elm/elm.json` は Biome の対象から外す。
+
+== Consequences
+* (+) Node.js も npm も入らない。ツールの版は `flake.lock` と `nix/elm-test-rs.nix` で固定される。
+* (+) Elm のパッケージは `~/.elm` に、package.elm-lang.org から取得される。数が少なく、純粋な Elm だけで書かれている。
+* (-) elm-test-rs を初回だけソースからビルドする（Rust のビルドに数分かかる）。
+* (-) 表示の確認（ヘッドレスブラウザ）はまだ `check` に入っていない。表示するものができた時点で、nixpkgs の Chromium を使う方法を決める。
+* (-) Hugo のテンプレートには整形と lint がない。
