@@ -6,7 +6,7 @@
 |---|---|---|
 | Tutorials | 学ぶ | （予定）初回セットアップ |
 | How-to | 達成する | [how-to/add-feature-slice.md](how-to/add-feature-slice.md), [how-to/add-vendored-library.md](how-to/add-vendored-library.md), [how-to/replace-font.md](how-to/replace-font.md), [how-to/write-a-note.md](how-to/write-a-note.md)、コマンド一覧は [README](../README.md#コマンド) |
-| Reference | 調べる | [spec/foundation.adoc](spec/foundation.adoc), [spec/notes.adoc](spec/notes.adoc), [architecture/c4.adoc](architecture/c4.adoc)、第三者の配布物は [README](../README.md#サードパーティの配布物) |
+| Reference | 調べる | [spec/foundation.adoc](spec/foundation.adoc), [spec/site.adoc](spec/site.adoc), [spec/top.adoc](spec/top.adoc), [spec/about.adoc](spec/about.adoc), [spec/works.adoc](spec/works.adoc), [spec/notes.adoc](spec/notes.adoc), [architecture/c4.adoc](architecture/c4.adoc)、第三者の配布物は [README](../README.md#サードパーティの配布物) |
 | Explanation | 理解する | [adr/](adr/) |
 
 ## ADR 一覧
@@ -17,3 +17,4 @@
 - [0005 Noto Sans JP を無改変で自己ホストする](adr/0005-self-hosted-noto-sans-jp.adoc)
 - [0006 演出は CSS を第一にし、アート系の動きを積極的に採用する](adr/0006-css-first-motion.adoc)
 - [0007 ノート風はノートの欄だけに静的に使い、data: の SVG ノイズを許す](adr/0007-notebook-style-for-notes.adoc)
+- [0008 閲覧時の外部通信の基準](adr/0008-external-requests-at-view-time.adoc)

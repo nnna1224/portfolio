@@ -9,9 +9,10 @@ flowchart LR
   owner([作者]) -->|テンプレート・Elm・原稿・写真を更新| repo[(Git リポジトリ)]
   repo -->|check・build| site
   site -->|配信| host[Cloudflare Pages か GitHub Pages<br/>未定]
+  visitor -.->|閲覧時に動画を読み込む| ext[YouTube（作品の動画の埋め込み、youtube-nocookie.com）]
 ----
 
-閲覧時に外部サービスへの通信はない（ADR-0004、ADR-0005）。
+閲覧時の外部通信は ADR-0008 の基準に従う（禁止するのは過度な通信、規約違反、危険な通信）。外部通信先は YouTube（作品の動画の埋め込み、`youtube-nocookie.com`。仕様は `docs/spec/works.adoc` の WK-16）。技術スタックのアイコン（skillicons.dev）は使わないことにした（ADR-0008 の決定 3）。第三者の配布物（CSS・フォント）は同梱して自サイトから配信する（ADR-0004、ADR-0005）。
 
 == Level 2: Container
 [source,mermaid]

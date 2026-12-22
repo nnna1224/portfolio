@@ -1,0 +1,411 @@
+= 仕様：Works（/works/）
+:toc:
+
+作品の一覧と、作品ごとのページ。参考にした助言記事の作品ページのテンプレート（ゲーム向け）を、イラスト・文章・Web・研究にも合う形に一般化する。共通の枠は `site.adoc`、Top の代表作は `top.adoc`。
+
+この仕様は要件の整理だけで、実装は含まない。トレーサビリティの検査はすべて未実装（予定）。未決事項（この仕様の最後）は推奨案の形で要件に書いており、利用者が決めたら要件を直す。サイト内のパスの書き方（`baseURL` から見たパス）は `site.adoc` に従う。
+
+== 採用した原則
+* REQ-IM：作品ページの各項目が「作品ごとに担当と判断を確かめる」「深く見たい人は深く見られる」につながるかを確かめる。
+* REQ-SM：ストーリーをリリース（R1・R2）に分ける。
+* REQ-EM・REQ-BDD：ルール・例・疑問と、Given / When / Then。境界（期間・チームの人数・代表作の数）と例外（必須の項目がない）を含める。
+* REQ-ST：作品の公開状態（下書き・制作中・終了）を stateDiagram に描く。
+* REQ-DM：作品を型にし、不変条件に要件 ID を振る。
+
+== Impact Mapping
+[source,mermaid]
+----
+flowchart LR
+  G((作品で何ができる人かを確かめられる)) --> V[採用担当・選考する人]
+  G --> P[サークル・創作で知り合う人]
+  G --> O[作者]
+  V --> I1[一覧で作品の幅を見渡す] --> D1[種類ごとの一覧とサムネイル]
+  V --> I2[作品を開いてすぐ実物を見る] --> D2[先頭のメディア（動画・画像）]
+  V --> I3[チーム作品で本人の担当が分かる] --> D3[担当の明記（チーム作品は必須）]
+  V --> I4[技術的・表現上の判断を確かめる] --> D4[こだわり（課題 → 判断 → 結果）・苦労と解決・振り返り]
+  P --> I5[遊ぶ・読む・ソースを見る] --> D5[リンク（遊ぶ・ソース・動画・掲載先・論文）]
+  O --> I6[書き忘れを防ぐ] --> D6[必須の項目の検査（ビルドの失敗）]
+----
+
+== 作品の種類
+1 つの作品はちょうど 1 つの種類に属する（WK-04）。種類の名前・数・順は下の表のとおり（Q-WK-1 で決定）。UI/UX デザインは種類にせず、担当（`roles`）として書く。ゲームや Web の中で担うことが多いため。
+
+[cols="1,1,3,3"]
+|===
+|`kind` |表示名 |例（README から） |先頭のメディアの例
+
+|`game` |ゲーム |3D アクションゲーム、音楽ゲーム、ホラーゲーム（制作中） |プレイ動画か GIF（助言記事）。なければスクリーンショット
+|`web` |Web |G^2 公式サイト、新入生向け研修サイト |画面のスクリーンショット
+|`illustration` |イラスト |2D イラスト、キャラクターデザイン、ビジュアル素材 |作品の画像そのもの
+|`writing` |文章 |小説などの文章作品 |表紙・扉絵、または文章・絵文字の `hero`（Q-WK-4）
+|`research` |研究 |低資源言語の機械翻訳 |手法の図・結果のグラフ・発表のスライドの 1 枚
+|===
+
+一覧での種類の順は 1 か所（`hugo.toml` の `params`）に書く。初期値は上の表の順（ゲーム → Web → イラスト → 文章 → 研究。Q-WK-1 で決定）。
+
+== 作品ページの項目（テンプレートの一般化）
+助言記事のテンプレート：作品名 / 先頭にプレイ動画か GIF / 概要（ジャンル・制作期間・チーム構成・使用技術）/ 担当範囲 / 技術的なこだわり（課題 → 判断 → 結果）/ 苦労と解決 / 振り返り / リンク（動画・ソース・ビルド）。
+
+これを、front matter に書く *メタデータ*（検査する）と、本文に書く *節*（推奨。検査しない）に分ける。
+
+=== メタデータ（front matter）
+[cols="1,1,3,2"]
+|===
+|項目 |必須 |中身 |記事との対応
+
+|`title` |必須 |作品名 |作品名
+|`kind` |必須 |種類（上の表） |ジャンルの大分類
+|`summary` |必須 |一行の概要（一覧・Top のカード・`description`） |概要
+|`genre` |任意 |ジャンルや形式（例：3D アクション、短編小説、静的サイト） |ジャンル
+|`start`・`end` |`start` は必須 |制作期間。`YYYY-MM`。`end` がなければ制作中 |制作期間
+|`team_size` |必須 |制作の人数。1 なら個人制作 |チーム構成
+|`roles` |`team_size ≥ 2` なら必須 |本人の担当（例：UI/UX デザイン、2D イラスト、システム開発） |担当範囲（提出前の確認「チーム作品は担当明記」）
+|`tech` |任意 |使用技術・ツール（例：Unity、C#、CLIP STUDIO PAINT、Hugo、PyTorch） |使用技術
+|`hero` |必須（Q-WK-4） |先頭のメディア。画像（ページのリソースのファイル名と代替文）・文章・絵文字（と読み上げ用の代替文）のどれか 1 つを選ぶ。例：`hero: { image: shot.jpg, alt: 戦闘の場面 }`、`hero: { text: 冬の短編 }`、`hero: { emoji: "📖", alt: 本 }`。一覧と Top のカードにも使う |先頭の動画か GIF（の静止画、サムネイルを兼ねる）
+|`video` |任意 |YouTube の動画 ID（例：`abcDEF12345`）。URL ではなく ID だけを書く。`iframe` の `src` のドメインを `youtube-nocookie.com` に固定し、任意の URL を `iframe` に入れさせないため（ADR-0008 の「危険な通信」を防ぐ）。埋め込みの条件は WK-16 |先頭のプレイ動画
+|`links` |任意 |`{ type, url, label? }` の列。`type` は `play`（遊ぶ・ダウンロード）・`source`・`video`・`site`・`publication`（掲載先）・`paper`（論文・発表資料） |リンク（動画・ソース・ビルド）
+|`featured`・`weight` |任意 |Top の代表作にするか、その順（`top.adoc`） |—
+|`draft` |任意 |下書き（Hugo の既定どおり本番に出さない） |—
+|===
+
+=== 本文の節（推奨）
+共通の節は助言記事のテンプレートの順。種類ごとに、共通の節の前に足すとよい節を示す。節の有無と見出しは検査しない（作品によって書けることが違うため）。
+
+[cols="1,3"]
+|===
+|種類 |節
+
+|共通 |概要 → こだわり（課題 → 判断 → 結果）→ 苦労と解決 → 振り返り
+|`game` |（共通の前に）遊び方・操作
+|`illustration` |（共通の前に）制作意図・コンセプト、工程（ラフ → 線画 → 彩色など）。「こだわり」は表現上の判断として書く
+|`writing` |（共通の前に）あらすじ、試し読み（冒頭の抜粋）
+|`web` |（共通の前に）目的と利用者、構成（技術とインフラ）、運用
+|`research` |（共通の代わりに）背景と目的 → 手法 → 結果 → 振り返りと今後。発表があれば発表の項
+|===
+
+=== ページの並び
+先頭のメディア（`video` があれば動画、なければ `hero`。Q-WK-8 で決定）→ `<h1>` 作品名 → メタデータ（種類・ジャンル・期間・人数・担当・使用技術）→ リンク → 本文 → 一覧へ戻るリンク。
+
+== User Story Mapping
+[cols="1,1,3"]
+|===
+|活動 |ステップ |ストーリー
+
+|見渡す |一覧を開く |US-W1 `/works/` で、作品が種類ごとにまとまり、サムネイル・題名・期間・一行の概要で並ぶ（R1）
+| |種類へ飛ぶ |US-W2 一覧の先頭の種類の目次から、その種類のまとまりへ飛ぶ（R1）
+| |種類で絞る |US-W3 一覧を種類で絞り込む（作品が 10 件を超えたら。Q-WK-5）
+|作品を見る |開く |US-W4 作品ページの先頭で、動画か画像で実物を見る（R1）
+| |概要を知る |US-W5 種類・期間・人数・担当・使用技術を一目で読む（R1）
+| |判断を読む |US-W6 こだわり・苦労・振り返りを読む（R1）
+| |外へ |US-W7 遊ぶ・ソース・動画・掲載先・論文のリンクを開く（R1）
+| |画像を拡大する |US-W8 本文の画像を拡大して見る（R2。Elm のアイランドか CSS。ADR-0006）
+|作者が書く |作品を足す |US-W9 `content/works/<slug>/index.md` と画像を置けば、一覧と作品ページに出る（R1）
+| |書き忘れを防ぐ |US-W10 必須の項目がないとビルドが失敗し、どの作品のどの項目かが分かる（R1）
+|===
+
+* R1：一覧と作品ページ、必須の項目の検査。少なくとも 1 件の作品（Top の代表作に使える）。
+* R2：種類での絞り込み、画像の拡大。
+
+== ドメインモデル
+[source,elm]
+----
+type Kind = Game | Illustration | Writing | Web | Research
+
+type Period
+    = Ongoing { start : YearMonth }                 -- end がない：制作中
+    | Ended { start : YearMonth, end : YearMonth }  -- start <= end
+
+type Team
+    = Solo                                            -- team_size = 1。roles は任意
+    | Team { size : Int, roles : NonEmptyList String } -- size >= 2
+type Hero = HeroImage { image : String, alt : String } | HeroText { text : String } | HeroEmoji { emoji : String, alt : String }
+
+
+type LinkType = Play | Source | Video | Site | Publication | Paper
+
+type alias Work =
+    { slug : String, title : String, kind : Kind, summary : String
+    , genre : Maybe String, period : Period, team : Team, tech : List String
+    , hero : Hero, video : Maybe YouTubeId  -- 1 文字以上の [A-Za-z0-9_-]
+    , links : List { type_ : LinkType, url : String, label : Maybe String }
+    , featured : Bool, weight : Maybe Int
+    }
+----
+
+型は名詞の整理のための表記で、実装を Elm で書くことは決めていない（Hugo のテンプレートで検査するなら、不変条件を `errorf` で守る）。
+
+[cols="1,3,1"]
+|===
+|名詞 |不変条件 |ID
+
+|必須の項目 |`title`・`kind`・`summary`・`start`・`team_size`・`hero` があり、文字列は空でない |WK-05
+|種類 |`kind` は 5 つのどれか。1 作品に 1 つ |WK-04
+|期間 |`start`・`end` は `YYYY-MM`。`end` があれば `start ≤ end` |WK-06
+|チーム |`team_size` は 1 以上の整数。2 以上なら `roles` は空でない |WK-07
+|先頭のメディア `hero` |画像 `{ image, alt }`・文章 `{ text }`・絵文字 `{ emoji, alt }` のちょうど 1 つ。`image` はその作品のページのリソース（サムネイルを Hugo の画像処理で作るため）。`alt`・`text`・`emoji` は空でない |WK-08
+|動画 |`video` は YouTube の動画 ID で、1 文字以上の `[A-Za-z0-9_-]`。URL は書かない（`iframe` のドメインを `youtube-nocookie.com` に固定するため）。実際の ID は 11 文字だが、YouTube の公式の文書（ADR-0008 の出典）に長さと文字種の定めが見つからないので、長さは強制しない |WK-16
+|リンク |`type` は 6 つのどれか。`url` は `https://` で始まるか、`/` で始まるサイト内のパス（`baseURL` から見たパス。テンプレートが `baseURL` を前に付ける） |WK-10
+|代表作 |`featured = true` で下書きでない作品は 3 本以下 |WK-14
+|===
+
+== 状態遷移（作品の公開状態）
+`draft` と `end` から決まる。どの状態にも入れ、どの状態からも抜けられる（`[*]` は作品のファイルを作る・消す）。
+
+[source,mermaid]
+----
+stateDiagram-v2
+  [*] --> 下書き : ファイルを作る（draft: true）
+  下書き --> 制作中 : draft を外す（end なし）
+  下書き --> 終了 : draft を外す（end あり）
+  制作中 --> 終了 : end を書く
+  終了 --> 制作中 : end を消す（再開）
+  制作中 --> 下書き : draft: true に戻す（取り下げ）
+  終了 --> 下書き : draft: true に戻す（取り下げ）
+  下書き --> [*] : ファイルを消す
+----
+
+[cols="1,3"]
+|===
+|状態 |表示
+
+|下書き |本番のビルドに出ない。一覧・Top・年表のリンク（AB-11 で失敗）に現れない
+|制作中 |一覧と作品ページの期間に「制作中」（`2026年3月 - 制作中`）と表示する（WK-15）
+|終了 |期間を `2024年11月 - 2025年10月` の形で表示する（同じ月なら 1 つ）
+|===
+
+== Example Mapping
+.US-W1・US-W2 一覧
+* ルール：種類の順（Q-WK-1）にまとまりを作り、`<h2 id="<kind>">` の見出しを付ける。作品のない種類のまとまりと目次の項目は出さない。
+** 例：作品が `game` 2 件と `web` 1 件だけ → 見出しはゲームと Web の 2 つ、目次も 2 項目。
+* ルール：まとまりの中は、制作中の作品を先に（`start` の新しい順）、次に終了した作品を `end` の新しい順（同じなら `start` の新しい順）に並べる。
+** 例：ホラーゲーム（2026-03〜）、3D アクション（2024-11〜2025-10）、音楽ゲーム（2024-11〜2024-11）→ この順。
+* ルール：各項目はサムネイル（`hero` から作る。画像・文章・絵文字のどれか。WK-08・WK-12）・題名・期間・一行の概要を持ち、作品ページへのリンク。
+* ルール：作品が 1 件もなければ「まだ作品はありません」と表示する。
+
+.US-W4 先頭のメディア
+* ルール：`video`（YouTube の動画 ID）があれば YouTube の `iframe` で埋め込む。埋め込むことは利用者の決定（2026-12-22）。`youtube-nocookie.com` のドメイン・`loading="lazy"`・`title`・自動再生しない・Referer を消さない、という条件は ADR-0008 の判断（WK-16）。置き場所は先頭（Q-WK-8 で決定）で、`video` がなければ `hero` にする。GIF を使わないことは Q-WK-8 の推奨案。
+* ルール：動画は自動で再生しない（`autoplay=1` を付けない）。開いただけで動画のデータを読み込み続けないようにするため（ADR-0008 の判断。「過度な通信」を避ける）。`loading="lazy"` で、画面に近づくまでプレイヤーも読み込まない。
+
+.US-W5 メタデータ
+* ルール：`team_size = 1` なら「個人制作」、2 以上なら「チーム制作（N 人）」と表示し、`roles` を「担当」として並べる。
+** 例：`team_size = 1`、`roles` なし → 「個人制作」、担当の行なし。
+** 例：`team_size = 5`、`roles = [UI/UX デザイン, システム開発]` → 「チーム制作（5 人）」「担当：UI/UX デザイン、システム開発」。
+** 例：`team_size = 5`、`roles` なし → ビルドが失敗する（WK-07）。
+* ルール：`genre`・`tech` がなければ、その行を出さない。
+
+.US-W7 リンク
+* ルール：`links` を書いた順に並べ、表示名は `label` があればそれ、なければ `type` の既定の名前（遊ぶ・ソースコード・動画・サイト・掲載先・論文）。
+* ルール：URL は `https://` で始まるか、`/` で始まるサイト内のパス（`baseURL` から見たパス。`site.adoc` のパスの書き方）。`http://` などはビルドを失敗させる。
+* ルール：ログインしないと見られないリンクを置かない（助言記事の提出前の確認）。検査はできないので、`site.adoc` の QAS-SITE-2 で公開前に確かめる。
+
+.US-W9・US-W10 書く
+* ルール：作品はページバンドル（`content/works/<slug>/index.md` と同じディレクトリに画像）。`<slug>` が URL になる。
+* ルール：必須の項目がない・不変条件を破る作品は、ビルドを失敗させ、作品のパスと項目の名前を出す（NB-16 と同じく `errorf`）。
+** 例：`summary` がない → 「works/action-3d: summary がありません」のような出力で失敗。
+* ルール：下書き（`draft: true`）は検査の対象外（本番に出ないため。書きかけで保存できるように）。
+
+== 振る舞い（BDD）
+[source,gherkin]
+----
+Feature: Works
+
+  Scenario: 種類ごとの一覧
+    Given game の作品 2 件と web の作品 1 件がある
+    When /works/ を開く
+    Then 見出しはゲーム・Web の順に 2 つで、目次の 2 項目がそれぞれの見出しへのリンク
+
+  Scenario: まとまりの中の順
+    Given ホラーゲーム（2026-03〜）・3D アクション（2024-11〜2025-10）・音楽ゲーム（2024-11〜2024-11）
+    When /works/ を開く
+    Then ゲームのまとまりに、ホラーゲーム・3D アクション・音楽ゲームの順に並ぶ
+    And ホラーゲームの期間は「2026年3月 - 制作中」、音楽ゲームは「2024年11月」
+
+  Scenario: 作品がない
+    Given content/works/_index.md だけがある
+    When /works/ を開く
+    Then 「まだ作品はありません」と表示される
+
+  Scenario: 個人制作
+    Given team_size = 1 で roles のない作品
+    When その作品ページを開く
+    Then 「個人制作」と表示され、担当の行はない
+
+  Scenario: チーム制作で担当がない
+    Given team_size = 5 で roles のない作品
+    When サイトをビルドする
+    Then ビルドは失敗し、作品のパスと roles を示す
+
+  Scenario: 必須の項目がない
+    Given summary のない作品
+    When サイトをビルドする
+    Then ビルドは失敗し、作品のパスと summary を示す
+
+  Scenario: 下書きは検査しない
+    Given summary のない作品が draft: true
+    When 本番のビルドをする
+    Then ビルドは通り、その作品は一覧にない
+
+  Scenario: 期間の境界
+    Given start = 2024-11、end = 2024-11 の作品
+    When サイトをビルドする
+    Then ビルドは通る
+    But start = 2025-10、end = 2025-04 の作品ならビルドは失敗する
+
+  Scenario: 先頭の画像
+    Given hero が画像（image）の作品
+    When その作品ページを開く
+    Then main の最初のメディアが hero の画像で、alt は hero.alt
+
+  Scenario: 文章と絵文字の hero
+    Given hero = { text = "冬の短編" } の作品と、hero = { emoji = "📖", alt = "本" } の作品
+    When /works/ を開く
+    Then 前者のカードには「冬の短編」の文字が、後者には aria-label="本" の 📖 がある
+
+  Scenario: hero の形を 2 つ書いた
+    Given hero に image と text を両方書いた作品
+    When サイトをビルドする
+    Then ビルドは失敗し、作品のパスと hero を示す
+
+  Scenario: 動画のある作品
+    Given video = abcDEF12345 の作品
+    When その作品ページを開く
+    Then main の最初のメディアは src が https://www.youtube-nocookie.com/embed/abcDEF12345 の iframe
+    And iframe に loading="lazy" と「<作品名> の動画」の title があり、自動で再生しない
+    And iframe の referrerpolicy は no-referrer でも same-origin でもない（YouTube への Referer を消さない）
+
+  Scenario: 動画の ID の代わりに URL を書いた（`iframe` に任意の URL を入れさせない）
+    Given video = https://www.youtube.com/watch?v=abcDEF12345 の作品
+    When サイトをビルドする
+    Then ビルドは失敗し、作品のパスと video を示す
+
+  Scenario: 先頭の画像がページのリソースでない
+    Given hero.image が作品のディレクトリにない
+    When サイトをビルドする
+    Then ビルドは失敗し、作品のパスと hero.image を示す
+
+  Scenario: 不正なリンク
+    Given links に type = homepage のリンクがある
+    When サイトをビルドする
+    Then ビルドは失敗し、作品のパスと type を示す
+
+  Scenario: 代表作の上限
+    Given featured で下書きでない作品が 4 本
+    When サイトをビルドする
+    Then ビルドは失敗する
+----
+
+== 要件
+[cols="1,5"]
+|===
+|ID |要件
+
+|WK-01
+|`content/works/_index.md` から `works/index.html` が、各作品のページバンドルから `works/<slug>/index.html` が出力される。
+
+|WK-02
+|一覧は種類の順（1 か所に書いた順）にまとまりを作り、各まとまりに `<h2 id="<kind>">` と、先頭に各見出しへの目次を持つ。作品のない種類は見出しも目次も出さない。作品が 0 件なら「まだ作品はありません」と表示する。
+
+|WK-03
+|まとまりの中は、制作中を `start` の新しい順に先に、次に終了を `end` の新しい順（同じなら `start` の新しい順）に並べる。各項目はサムネイル・題名・期間・一行の概要を持ち、作品ページへのリンク。
+
+|WK-04
+|`kind` は `game`・`illustration`・`writing`・`web`・`research` のどれか。違えばビルドを失敗させる。種類は Q-WK-1 で決定した 5 種類。
+
+|WK-05
+|`title`・`kind`・`summary`・`start`・`team_size`・`hero` があり、文字列は空でない。違えば作品のパスと項目の名前を出してビルドを失敗させる。下書きは対象外。
+
+|WK-06
+|`start`・`end` は `YYYY-MM` の形で、`end` があれば `start ≤ end`。違えばビルドを失敗させる。
+
+|WK-07
+|`team_size` は 1 以上の整数で、2 以上なら `roles` が空でない。違えばビルドを失敗させる。作品ページは、1 なら「個人制作」、2 以上なら「チーム制作（N 人）」と担当を表示する。
+
+|WK-08
+|`hero` は次の 3 つの形のうちちょうど 1 つ：画像（`image` はその作品のページのリソース、`alt` は空でない）、文章（`text` は空でない）、絵文字（`emoji` は空でなく、読み上げ用の `alt` は空でない）。違えばビルドを失敗させる。表示は、画像は `<img alt>`、文章はその文、絵文字は `role="img"` と `aria-label`（`alt`）を持つ要素。
+
+|WK-09
+|作品ページの `main` は、先頭のメディア（`video` があれば動画の `iframe`、なければ `hero`。Q-WK-8 で決定）、`<h1>` の作品名、メタデータ、リンク、本文、`/works/` へ戻るリンクの順に並ぶ。
+
+|WK-10
+|`links` の `type` は `play`・`source`・`video`・`site`・`publication`・`paper` のどれかで、`url` は `https://` で始まるか、`/` で始まるサイト内のパス（`baseURL` から見たパスで、出力ではテンプレートが `baseURL` を前に付ける）。違えばビルドを失敗させる。表示名は `label`、なければ `type` の既定の名前。
+
+|WK-11
+|`genre`・`tech`・`links` がなければ、その行を出さない。
+
+|WK-12
+|一覧と Top のサムネイルは `hero` から作る。画像なら Hugo の画像処理で作り（元の画像より小さく）、文章・絵文字なら同じ大きさのカードに文字を置く。
+
+|WK-13
+|`draft: true` の作品は本番のビルド結果に出ない（一覧・作品ページ・Top）。
+
+|WK-14
+|`featured = true` で下書きでない作品は 3 本以下。4 本以上ならビルドを失敗させる（`top.adoc` の TOP-04）。
+
+|WK-15
+|期間は、終了なら `YYYY年M月 - YYYY年M月`（同じ月なら 1 つ）、制作中なら `YYYY年M月 - 制作中` と表示する。
+
+|WK-16
+|`video` は YouTube の動画 ID で、1 文字以上の `[A-Za-z0-9_-]` だけからなる（URL のパスにそのまま入る文字だけ）。違えば（URL を書いた場合を含む）作品のパスと項目の名前を出してビルドを失敗させる。ID だけにするのは、`iframe` の `src` のドメインを `youtube-nocookie.com` に固定し、任意の URL を `iframe` に入れさせないため（ADR-0008 の「危険な通信」を防ぐ）。`video` のある作品ページは、`https://www.youtube-nocookie.com/embed/<ID>` を `src` にした `iframe` を 1 つ持ち、`loading="lazy"` と空でない `title`（「<作品名> の動画」）を付け、自動再生（`autoplay=1`）を指定しない。YouTube のヘルプが埋め込み側に HTTP Referer を求めている（ADR-0008）ので、YouTube への Referer を消す参照元ポリシー（`no-referrer` と `same-origin`。どちらも別オリジンへの要求に Referer を送らない）を、`iframe` の `referrerpolicy`、`<meta name="referrer">` の `content`、公開先の HTTP ヘッダーの設定（例：Cloudflare Pages なら `static/_headers` の `Referrer-Policy`）のどこにも書かない。ほかの値（ブラウザの既定の `strict-origin-when-cross-origin` など）は少なくともオリジンを送るので許す。`<a>` の `rel="noreferrer"` はリンクを開くときだけに効き `iframe` の要求に影響しないので、対象にしない。 RMF（ADR-0008）に従い、プレーヤーの表示の大きさは少なくとも 200px × 200px（推奨は 480px × 270px 以上）にし、プレーヤーの前に重なる要素（オーバーレイ・枠など）を置かず、API の文書に書かれていない変更をプレーヤーに加えない。
+|===
+
+== 品質特性シナリオ
+[cols="1,2,2,3,4"]
+|===
+|ID |刺激 |環境 |応答 |測定
+
+|QAS-WK-1（WK-16）
+|公開する前に、`video` のある作品ページを開く
+|ネットワークのある環境、ログインしていないブラウザ
+|埋め込んだ動画が再生できる（YouTube の動画の設定で「埋め込みを許可」が有効。外すと埋め込みでは再生できない）。error 153（Referer がない）が出ない。子ども向けの動画（Made for Kids）を載せない（ADR-0008：子ども向けの扱いは判断できないため）
+|公開前に手作業で開いて再生する。自分の動画なら、YouTube Studio で埋め込みの許可と、Made for Kids に設定されていないことも確かめる。持ち主が自分でない動画（サークルのチャンネルなど）は、ログインしていない状態で埋め込みが再生できることを確かめ、できなければ持ち主に埋め込みの許可を頼む（許可されるまで `video` を書かない）。`check` はネットワークに依存させないので入れない（`site.adoc` の QAS-SITE-2 と同じ）
+|===
+
+== トレーサビリティ
+検査はすべて未実装（予定）。予定の検査先は `scripts/check-site.sh`。見本の作品（種類の違う 3 件以上。制作中・終了・同じ月・個人・チームを含む）は `testdata/works/` に、ビルドが失敗するはずの見本は `testdata/broken/works/` に置き、`notes.adoc` と同じく見本だけの一時サイトでビルドする（予定）。
+
+[cols="1,3,3"]
+|===
+|ID |検査 |方法
+
+|WK-01 |`scripts/check-site.sh`（予定） |見本の一時サイトのビルド結果に一覧と各作品のページがある
+|WK-02 |`scripts/check-site.sh`（予定） |見本の一時サイトで見出しの順・`id`・目次のリンク。作品のない種類の見出しがない。作品 0 件の一時サイトで 0 件の文言
+|WK-03 |`scripts/check-site.sh`（予定） |見本の一時サイトで項目の順（制作中・終了・同じ `end`）と、各項目の 4 つの中身とリンク先
+|WK-04 |`scripts/check-site.sh`（予定） |`kind = other` の見本でビルドが失敗する
+|WK-05 |`scripts/check-site.sh`（予定） |必須の項目を 1 つずつ欠いた見本でビルドが失敗し、出力に作品のパスと項目の名前がある。同じ欠けがある下書きの見本は通る
+|WK-06 |`scripts/check-site.sh`（予定） |境界値：`start = end` は通り、`end < start`・`2024-1` は失敗する
+|WK-07 |`scripts/check-site.sh`（予定） |境界値：`team_size` 0・2（`roles` なし）は失敗し、1（`roles` なし）・2（`roles` あり）は通る。表示の文字列
+|WK-08 |`scripts/check-site.sh`（予定） |`hero` の 3 つの形（画像・文章・絵文字）の見本がそれぞれ通り、作品ページ・一覧で WK-08 の要素になる。`image` と `text` を両方書いた見本、どれも書いていない見本、ページのリソースにない `image`、空の `alt`（画像・絵文字）、空の `text` の見本でビルドが失敗する
+|WK-09 |`scripts/check-site.sh`（予定） |見本の作品ページの `main` の子要素の順（`video` のある見本は先頭が `iframe`、ない見本は先頭が `hero` の要素（画像なら `img`、文章・絵文字ならその要素））
+|WK-10 |`scripts/check-site.sh`（予定） |未知の `type`・`http://` の URL の見本でビルドが失敗する。`label` のないリンクの表示名
+|WK-11 |`scripts/check-site.sh`（予定） |`genre`・`tech`・`links` のない見本の作品ページにその行がない
+|WK-12 |`scripts/check-site.sh`（予定） |見本の一時サイトで、サムネイルの `img` の `src` が元の画像と違うファイルで、幅が元より小さい
+|WK-13 |`scripts/check-site.sh`（予定） |下書きの見本が一時サイトのビルド結果にない
+|WK-14 |`scripts/check-site.sh`（予定） |境界値：`featured` 3 本は通り、4 本は失敗する。4 本のうち 1 本が下書きなら通る
+|WK-15 |`scripts/check-site.sh`（予定） |見本の期間の文字列（終了・同じ月・制作中）
+|WK-16 |`scripts/check-site.sh`（予定） |見本の作品（`video` あり）のページの `iframe` の `src` が `https://www.youtube-nocookie.com/embed/<ID>` で、`loading="lazy"`・空でない `title` があり、`src` に `autoplay=1` がない。Referer の静的な確認：本番のビルド結果の全 HTML の `iframe` の `referrerpolicy` と `<meta name="referrer">` の `content`、`static/_headers` があればその `Referrer-Policy` に、`no-referrer`・`same-origin` が現れない（大文字小文字を区別せず、カンマ区切りの複数の値もそれぞれ確かめる）。`referrerpolicy="same-origin"` と `<meta name="referrer" content="no-referrer">` を書いた見本で検査が失敗することも確かめる。公開先の管理画面での設定は静的に確かめられないので、QAS-WK-1 の error 153 が出ないことで確かめる。境界値：`video` が `a`（1 文字）・`abcDEF12345`・`abc_-9` は通り、空・URL（`https://www.youtube.com/watch?v=…`）・`+` や `/` を含むものはビルドが失敗し、出力に作品のパスと `video` がある。RMF の条件の静的な確認：CSS で動画の `iframe`（またはそれを包む要素）に `min-width: 200px` と `min-height: 200px`（またはそれ以上が保証される幅と `aspect-ratio`）があり、`iframe` の上に重なる要素（`iframe` を包む要素の中の、`position: absolute` か `fixed` の兄弟要素）がない。`src` の URL に、ID と ADR-0008 で決めたもの以外の問い合わせのパラメータがない（プレーヤーを改変しない）
+|===
+
+== 決まったこと（利用者の回答、2026-12-22）
+* 作品の動画は YouTube の `iframe` で埋め込んでよい（利用者の決定。「危険性が低いのであれば埋め込んでよい」）。Q-WK-3 を決定し、未決事項の表から外した（ID は振り直さない）。
+* 埋め込みの条件（`youtube-nocookie.com` のドメイン、`loading="lazy"`、`iframe` の `title`、自動再生しない、Referer を消さない、`video` は ID だけ）は ADR-0008 の判断（WK-16）。
+* 代表作は一旦「3D アクションゲーム」の 1 本から始める（`top.adoc`）。
+* 種類は推奨案どおり 5 種類で、順はゲーム → Web → イラスト → 文章 → 研究。UI/UX は担当、研修サイトは Web（Q-WK-1）。
+* 最初に書く作品は 3D アクションゲーム・G^2 公式サイト・機械翻訳の研究。チーム作品の素材は載せる前にサークルとチームの了承を取る（Q-WK-2）。中身はサンプルで、利用者が後で書く。
+* `hero` は全種類で必須のまま。画像・文章・絵文字のどれかを選べるようにする（Q-WK-4。「文章か絵文字などを選べるようにしてください」）。種類は限定しない。
+* 種類での絞り込みは、作品が 10 件を超えるまで作らない（Q-WK-5）。
+* イラストは載せる数を制限しない（Q-WK-6。「全部載せて良い。後から追加していくので、最初はサンプルで良い」）。複数のイラストを 1 つの作品ページにまとめる形は仮。
+* 作品の利用条件は Credits のページ（`/credits/`）の節に書く（Q-WK-7、`site.adoc` の CR-04）。文章は利用者が後で書く。
+* 決定した Q-WK-1・2・4・5・6・7 は未決事項の表から外した（ID は振り直さない）。
+* 動画は作品ページの先頭に置く（Q-WK-8 のうち置き場所を決定。「動画は先頭に置きましょう」）。`video` があれば先頭に `iframe`、なければ `hero`。`hero` は一覧と Top のカードに使うので、動画のある作品でも必須（WK-09）。
+
+== 未決事項
+利用者に決めてもらう点。推奨案は仮の提案で、決まるまでこの仕様の該当する要件は推奨案の形で書いている。
+
+[cols="1,3,3"]
+|===
+|ID |決めること |推奨案
+
+|Q-WK-8
+|GIF を使うか（動画の置き場所は決定済み：先頭）
+|使わない。重く、YouTube の埋め込みで足りるため（推奨案のまま）
+|===

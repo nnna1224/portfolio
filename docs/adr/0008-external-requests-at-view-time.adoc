@@ -1,0 +1,78 @@
+= ADR-0008: 閲覧時の外部通信の基準
+:status: Accepted
+:date: 2026-12-22
+
+== Context
+* `docs/architecture/c4.adoc` の Level 1 に「閲覧時に外部サービスへの通信はない（ADR-0004、ADR-0005）」とあった。これは、ADR-0004 で第三者の配布物を同梱し、ADR-0005 でフォントを自己ホストした結果としての構成の説明で、サイト全体の方針として決めた記録はなかった。
+* 出典の ADR が定めているのは次の範囲だけ。
+** ADR-0004：第三者の配布物は `vendor/<name>/` に無改変で同梱する。取り込むのは「まず CSS とフォント。第三者の JS は、使う前に ADR で判断する（実行されるコードなので）」。CDN を退けた理由は「閲覧者の情報を第三者に送り、外部の可用性に依存する」。
+** ADR-0005 の決定 2：フォントに外部 CDN（Google Fonts API）を使わない。「閲覧者の情報を第三者に送らず、外部サービスの可用性に左右されないため」。CSS の `url()` は自サイトのフォントだけ（FNT-03。ADR-0007 で `data:` を補記）。
+* ページ構成の仕様（`docs/spec/site.adoc`・`about.adoc`・`works.adoc`）で、外部のものを閲覧時に読み込みたい場面が 2 つ出た（技術スタックのアイコンは後に取り下げた。決定 3）。
+** About の技術スタックのアイコン（GitHub のプロフィール README と同じく、skillicons.dev の画像）。
+** 作品ページの動画（YouTube）。
+* 利用者の回答（2026-12-22）：「閲覧時の外部との通信を禁止した覚えはありません。（過度な通信や規約違反、危険な通信は禁止です）」「危険性が低いのであれば埋め込んでよい」。
+* AGENTS.md と ADR-0004 は「第三者の JS は ADR で判断する」としている。YouTube の埋め込みは `iframe` の中で YouTube のスクリプトが動く。これが「第三者の JS」に当たるかは、原文から断定できない。
+
+== Decision
+=== 1. 基準
+* 閲覧時の外部通信は禁止しない。
+* 禁止するのは、過度な通信、規約違反、危険な通信（利用者の回答のとおり）。
+* 新しく外部と通信するものを入れるときは、この基準に照らして判断し、適用例（下）に足す。
+
+=== 2. 適用例
+[cols="1,3,3a"]
+|===
+|対象 |使い方 |判断
+
+|作品の動画（`works.adoc` の WK-16）
+|`https://www.youtube-nocookie.com/embed/<ID>` を `<iframe>` で、作品ページの先頭に埋め込む（埋め込むことと置き場所は利用者の決定）。この ADR の判断として、`video` は ID だけ（`[A-Za-z0-9_-]`）を受け付けて `src` のドメインを固定し、`loading="lazy"` と `title` を付け、自動再生しない。YouTube への Referer を消す参照元ポリシー（`no-referrer`・`same-origin`）を、`iframe` の `referrerpolicy`・`<meta name="referrer">`・公開先の `Referrer-Policy` のどこにも書かない。プレーヤーは少なくとも 200px × 200px で表示し、前に要素を重ねず、改変しない（WK-16）。Credits のページに、YouTube の埋め込みプレーヤー（`youtube-nocookie.com`）を使うことと Google プライバシーポリシーへのリンクを置く（`site.adoc` の CR-03）
+|出典（いずれも 2026-12-22 に確認）：
+
+* YouTube 利用規約（https://www.youtube.com/t/terms、日本語版、発効日 2023-06-01）の「許可と制限事項」：「埋め込み型 YouTube プレーヤーに YouTube 動画を表示させることもできます。」
+* YouTube ヘルプ「Embed videos & playlists」（https://support.google.com/youtube/answer/171780）：埋め込みの手順を案内している。プライバシー強化モードは "Change the domain for the embed URL in your HTML from https://www.youtube.com to https://www.youtube-nocookie.com."。"The YouTube API Terms of Service and Developer Policies apply to all access and use of the YouTube embedded player."。"Our Terms of Service require embedders to provide a HTTP Referer."（Referer がないと埋め込みの再生が止まり、error 153 になる）。
+* 動画 ID の長さと文字種の定めは、上のヘルプと https://developers.google.com/youtube/player_parameters に見つからなかった。そのため長さ（実際に使われている 11 文字）は強制せず、URL のパスに安全に入る文字だけを受け付ける。
+* YouTube API Services の文書：Required Minimum Functionality（https://developers.google.com/youtube/terms/required-minimum-functionality。以下 RMF）、Terms of Service（https://developers.google.com/youtube/terms/api-services-terms-of-service）、Developer Policies（https://developers.google.com/youtube/terms/developer-policies）、Branding Guidelines（https://developers.google.com/youtube/terms/branding-guidelines）を読んだ。改訂履歴は https://developers.google.com/youtube/terms/revision-history。
+* RMF の条件："Embedded players must have a viewport that is at least 200px by 200px."（推奨は 480x270）。"You must not display overlays, frames, or other visual elements in front of any part of a YouTube embedded player"。"You must not make changes to the YouTube player that are not explicitly described by the API documentation."。Referer は "not setting the Referrer-Policy in a way that suppresses the Referer value"（`strict-origin-when-cross-origin` を推奨）。
+
+判断：YouTube が案内する使い方で、Referer を消さないので、ヘルプと RMF が示す Referer の条件は満たす。RMF の大きさ・重ねない・改変しないの条件は WK-16 の要件にした。ID だけを受け付けるので、任意の URL を `iframe` に入れられない（危険な通信を防ぐ）。`loading="lazy"` と自動再生しないことで、開いただけで動画のデータを読み込み続けない（過度な通信を避ける）。動画の持ち主が「埋め込みを許可」を外すと再生できないので、公開前に確かめる（`works.adoc` の QAS-WK-1）。
+
+判断できない点（2026-12-22）：
+
+* 単純な `iframe` の埋め込みが、Terms of Service の "API Client" に当たるか。
+* プライバシーポリシーの義務（Terms of Service の 7、Developer Policies の III.A.2）が、`iframe` だけの利用に及ぶか。
+* EU User Consent Policy（Terms of Service の 9.2）が適用されるか。
+* Made for Kids（子ども向け）の動画の扱いを、どう確かめればよいか。
+
+判断できない点への対応：安全側に倒し、Credits のページにプライバシーの記載を置き、全ページのフッターから Credits へリンクする（`site.adoc` の CR-03・SITE-12）。EU の同意は *未確認* として記録し、いまは対応しない。子ども向けの動画は載せず、作者の動画が Made for Kids に設定されていないことを公開前に確かめる（`works.adoc` の QAS-WK-1）。
+|===
+
+=== 3. 取り下げた適用例：技術スタックのアイコン（skillicons.dev）
+* いったん、About の技術スタックに `https://skillicons.dev/icons?i=…` を `<img>` で直接参照すると決めた（利用者の決定、2026-12-22）。上流（tandpfun/skill-icons）は MIT ライセンスで、その README がこの URL を画像として埋め込む使い方を案内している（https://github.com/tandpfun/skill-icons の LICENSE と README、2026-12-22 に確認）。
+* その後、各アイコンに含まれる各技術のロゴの商標を調べた（2026-12-22）：
+** skill-icons の LICENSE は MIT の標準の文面だけで、ロゴの商標についての記載はない。
+** GitHub のブランドの文書（https://brand.github.com/foundations/logo）は "Do not modify the permitted GitHub logos, including changing the color, dimensions, or combining with other words or design elements." と書き、書面の許可のない使用も禁じている。
+** Python Software Foundation（https://www.python.org/psf/trademarks/）は、改変していないロゴは承認なしで使えるとする一方、"Logos that simply change the colors or fonts require permission from the PSF Trademarks Committee." と書いている。
+** Rust（Rust Foundation の trademark policy）は、語の "Rust" での言及は承認が要らない。ロゴの改変について明確な記述は見つからなかった。
+** Unity と Docker は *未確認*（Docker の該当のページは 404 だった）。
+** skill-icons のアイコンは角丸の背景にロゴを描いた形で、ロゴの改変に当たる可能性がある（断定しない）。
+* 結論：使わないことにした（利用者の決定、2026-12-22：「skillicons は使用しない。文字だけで良い」）。技術スタックは文字の一覧だけ（`about.adoc` の AB-07）。
+
+=== 4. iframe の埋め込みと「第三者の JS」
+* YouTube の `iframe` の埋め込みは、この ADR で判断した（AGENTS.md・ADR-0004 の「第三者の JS は ADR で判断する」に当たるかを断定せず、当たるとしても判断の記録になるように）。
+* 理由：`iframe` の中のスクリプトは別のオリジンで動き、ページの DOM に触れない。サイトの `<script>` として第三者の JS を読み込むのとは違う。
+* ページに `<script>` として第三者の JS を読み込むことは、この ADR では判断していない。引き続き、使う前に ADR で判断する（ADR-0004）。
+
+=== 5. 変えないもの
+* ADR-0004 と ADR-0005 は変えない。CSS とフォントの同梱、FNT-03（CSS の `url()`）、NB-16（ノートの画像はページのリソース）は維持する。
+
+== Consequences
+* (+) 作品の動画の埋め込みを使える。
+* (+) `c4.adoc` の説明と方針の食い違いがなくなる（`c4.adoc` をこの ADR に合わせて書き換える）。
+* (-) YouTube の可用性に動画の表示が左右される。動画が読めないときも、作品ページの本文と、一覧・Top のカード（`hero`）は残る。
+* (-) 閲覧者の情報（IP アドレスなど）が YouTube に送られる。Credits のページ（CR-03）で知らせる。
+* (-) 判断できない点（適用例の表）が残る。YouTube の文書が改訂されたら、改訂履歴で確かめ直す。
+
+== Alternatives
+A. 閲覧時の外部通信を禁止する:: 利用者はこれを方針として決めていない（Context）。不採用。
+B. 技術のアイコンを `vendor/` に同梱する:: ADR-0004 が取り込む対象として挙げているのは「まず CSS とフォント」で、SVG の画像の同梱は別の判断になる。ロゴの商標の問題（決定 3）は同梱しても変わらない。アイコンを使わないことにしたので不要。
+C. 動画を自サイトから配信する:: リポジトリが重くなる。不採用。

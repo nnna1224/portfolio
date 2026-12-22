@@ -1,0 +1,355 @@
+= 仕様：サイト全体のページ構成
+:toc:
+
+サイト全体のページ一覧、共通の枠（ヘッダー・ナビゲーション・フッター）、外部リンク、404 の要件。各ページの中身は `top.adoc`・`about.adoc`・`works.adoc`・`notes.adoc` に分ける。
+
+内容は作者の GitHub プロフィール README に「ある程度準拠」する（利用者の方針、2026-12-22）。構成は、ゲームプログラマー志望の学生向けのポートフォリオの助言記事（Zenn）の考え方を参考にする：見る側には数分しかないので *最初の 30 秒で何ができる人かが伝わり*、深く見たい人は深く見られる構造にする。
+
+この仕様は要件の整理だけで、実装は含まない。トレーサビリティの検査はすべて未実装（予定）。
+
+*サイト内のパスの書き方*：この仕様群（`site.adoc`・`top.adoc`・`about.adoc`・`works.adoc`）で `/about/` のように書くサイト内のパスは、*`baseURL` から見たパス* を表す（`baseURL` が `/` のときの値）。公開先がサブパス（例：`<user>.github.io/<repo>/`。ADR-0005 の決定 3 が想定している）なら、実際の `href` は `/<repo>/about/` になる。検査も `baseURL` を前に付けたパスで行う。公開先がサブパスでもドメインの直下でも動くようにする（Q-SITE-8 で決定）。既存の NB-03（`notes.adoc`）は「`/notes/` へのリンク」と書いており、この仕様では変えない。同じ読み方（`baseURL` から見たパス）で読めば両立する。
+
+== 採用した原則
+* REQ-IM：ページと要素が「短い時間で何者かが伝わり、深く見たい人は深く見られる」目的につながるかを確かめる。
+* REQ-SM：ストーリーをリリース（R1 と、それ以降）に分ける。
+* REQ-EM：ルール・例・疑問を整理する。疑問は「未決事項」に推奨案と一緒に書く。
+* REQ-BDD：振る舞いを Given / When / Then に書く。
+* REQ-DM：外部リンクとページの名詞を書き、不変条件に要件 ID を振る。
+* REQ-ST はこの仕様では採用しない。共通の枠は状態を持たない（静的な HTML で、開閉するメニューも作らない。SITE-04）。状態を持つのは作品の公開状態で、`works.adoc` に描く。
+
+== Impact Mapping
+[source,mermaid]
+----
+flowchart LR
+  G((短い時間で何者かが伝わり<br/>深く見たい人は深く見られる)) --> V[採用担当・選考する人]
+  G --> P[サークル・研究・創作で知り合う人]
+  G --> O[作者]
+  V --> I1[30 秒で得意分野と代表作が分かる] --> D1[Top：名前・肩書き・得意分野・代表作]
+  V --> I2[作品ごとに担当と技術的な判断を確かめる] --> D2[Works：作品ページのテンプレート]
+  V --> I3[経歴と技術の幅を確かめる] --> D3[About：README 準拠の自己紹介・経験・技術・年表]
+  P --> I4[作品や活動を外部のサービスでも追う] --> D4[フッターの外部リンク（X・YouTube・pixiv・GitHub・G^2）]
+  P --> I5[日々の記録を読む] --> D5[Notes（既存）]
+  V --> I6[迷わずにページを行き来する] --> D6[全ページ共通のナビゲーションと 404]
+  O --> I7[リンク切れを気にせず更新する] --> D7[サイト内のリンクの検査]
+----
+
+== ページ一覧
+[cols="1,2,3,1"]
+|===
+|ページ |URL |目的と載せる内容 |仕様
+
+|Top |`/` |30 秒で何者かが分かる。名前・肩書き・得意分野・代表作 1〜3 本・各ページへの入り口 |`top.adoc`
+|About |`/about/` |深く知りたい人向け。README の自己紹介・何をしているか・研究・経験・技術スタック・活動の年表・外部リンク |`about.adoc`
+|Works（一覧） |`/works/` |作品を種類ごとに見渡す。サムネイル・題名・種類・期間・一行の概要 |`works.adoc`
+|Works（作品） |`/works/<slug>/` |1 作品を深く見る。先頭のメディア・概要・担当・こだわり・振り返り・リンク |`works.adoc`
+|Notes |`/notes/` と `/notes/<名前>/` |日々の記録（既存）。この仕様ではナビゲーションへの組み込みだけを扱う |`notes.adoc`
+|Credits |`/credits/` |同梱している第三者の配布物のライセンス、外部サービスとプライバシー、作品の利用条件。フッターからリンクする |この仕様（CR-01〜05）
+|404 |`/404.html` |存在しない URL から、Top・Works・Notes へ戻す |この仕様（SITE-08）
+|===
+
+ほかに考えられるページと、その扱い（利用者の決定、2026-12-22：はじめは「とりあえず 5 つで良い。確認してみて必要になったら追加する」、のちに「credit ページは作ります」）：
+
+[cols="1,3,3"]
+|===
+|候補 |内容 |推奨案
+
+|Research |研究（低資源言語の機械翻訳）を独立したページにする |独立させない。Works の種類「研究」の作品ページにし、About の「研究」の節からリンクする。研究が 1 件のうちはページが薄くなるため
+|Contact |連絡の手段 |ページを作らない。連絡先も載せない（利用者の決定、2026-12-22）
+|Credits |同梱している第三者の配布物のライセンス、外部サービスとプライバシー、作品の利用条件 |作る（利用者の決定、2026-12-22：「credit ページは作ります」）。中身は CR-01〜05
+|Now / Timeline |今取り組んでいること・活動の年表 |独立させない。About の「活動の年表」に入れ、Top には R2 で「いま取り組んでいること」を数行出す
+|English |英語版（README には英語版がある） |作らない（利用者の決定、2026-12-22）
+|===
+
+== User Story Mapping
+[cols="1,1,3"]
+|===
+|活動 |ステップ |ストーリー
+
+|サイトに来る |最初の画面を見る |US-S1 どのページにも、サイト名（Top へのリンク）と About・Works・Notes へのナビゲーションがある（R1）
+| |今いる場所を知る |US-S2 ナビゲーションで、今いるページ（とその親の欄）が分かる（R1）
+|外部で追う |リンクを開く |US-S3 どのページのフッターにも、X・YouTube・pixiv・GitHub・G^2 へのリンクがある（R1）
+|迷う |存在しない URL を開く |US-S4 404 のページから Top・Works・Notes へ戻れる（R1）
+|共有する |リンクを貼る |US-S5 各ページに固有の題名と説明（`<meta name="description">`）がある（R1）。OGP の画像つきのカードで表示される（後で作るかもしれない。R1 の範囲外）
+|作者が更新する |リンクを確かめる |US-S6 サイト内のリンク切れは `check` が見つける（R1）
+| |外部リンクを変える |US-S7 外部リンクは 1 か所に書けば、フッターと About の両方が変わる（R1）
+|権利を知る |Credits を開く |US-S8 フッターから Credits を開き、同梱物のライセンス・外部サービスとプライバシー・作品の利用条件を読む（R1）
+|===
+
+* R1：Top・About・Works・Notes・404 が共通の枠でつながり、公開できる最小の範囲。
+* R2 以降（必要になったら）：OGP、Top の「いま取り組んでいること」と最新のノート（`top.adoc`）、作品の種類での絞り込み（`works.adoc`）。ほかのページも必要になったら追加する。
+
+== ドメインモデル
+[cols="1,3,1"]
+|===
+|名詞 |値と不変条件 |ID
+
+|ページの種類 |`Top \| About \| WorksList \| Work \| NotesList \| Note \| NotFound`。それぞれちょうど 1 つの欄（`Top`・`About`・`Works`・`Notes`・なし）に属する。`NotFound` はどの欄にも属さない |SITE-03
+|ナビゲーションの項目 |About（`/about/`）・Works（`/works/`）・Notes（`/notes/`）の 3 つ、この順。サイト名は Top（`/`）へのリンク |SITE-02
+|外部リンク `SocialLink` |`{ key, label, url }`。`key` は `github \| x \| youtube \| pixiv \| g2` のどれかで重複しない。`url` は `https://` で始まる |SITE-06、SITE-07
+|外部リンクの置き場所 |1 か所（`hugo.toml` の `[[params.social]]`。置き場所の名前は実装で決めてよい）。テンプレートに外部リンクの URL を直接書かない |SITE-06
+|===
+
+初期値（README とユーザーの指定）：
+
+[cols="1,1,3"]
+|===
+|key |label |url
+
+|github |GitHub |`https://github.com/nnna1224`
+|x |X |`https://x.com/nh7cs`
+|youtube |YouTube |`https://www.youtube.com/@nh7cs`
+|pixiv |pixiv |`https://www.pixiv.net/users/100585348`
+|g2 |G^2（ゲーム制作サークル） |`https://g-2-yama.github.io`
+|===
+
+== 外部の URL に関する既存の規則（引用）
+外部の URL を参照することについて、ADR-0008 より前の ADR と仕様が定めていたのは次の範囲だけ。サイト全体で外部のリソースを禁じる規則はなかった。
+
+* ADR-0004（Decision・Alternatives A）：第三者の配布物は `vendor/<name>/` に無改変で同梱する。取り込むのは「まず CSS とフォント。第三者の JS は、使う前に ADR で判断する（実行されるコードなので）」（ADR-0004 の 17 行目。AGENTS.md にも同じ趣旨の記述）。CDN から読み込む案を退けた理由は「閲覧者の情報を第三者に送り、外部の可用性に依存する」（ADR-0004 の 27 行目）。
+* ADR-0005（Decision 2）と FNT-03（`foundation.adoc`）：フォントに外部 CDN（Google Fonts API）を使わない。理由は「閲覧者の情報を第三者に送らず、外部サービスの可用性に左右されないため」（ADR-0005 の 21 行目）。サイトの CSS（`assets/css/*.css`）の `url()` は自サイトの相対パスと `data:` だけ（FNT-03、ADR-0007 で `data:` を補記）。ADR-0007 の 11 行目も目的を「閲覧者の情報を第三者に送らず、外部サービスの可用性に左右されないこと」と書いている。
+* NB-16（`notes.adoc`）：ノートの本文の画像は、ページのリソースでなければ（外部の URL を含む）ビルドを失敗させる。幅と高さを取って罫線に揃えるため。
+* `docs/architecture/c4.adoc` の 14 行目：「閲覧時に外部サービスへの通信はない（ADR-0004、ADR-0005）」。これは構成図の説明で、今の構成の実態を書いたもの。出典に挙げた ADR の本文が定めている範囲（第三者の配布物・フォント・CSS の `url()`）より広く言い切っており、サイト全体の規則として決めた記録はなかった。ADR-0008 で基準を決め、この行を書き換えた。
+
+閲覧時の外部通信の基準は ADR-0008 で決めた（2026-12-22）：閲覧時の外部通信は禁止せず、禁止するのは過度な通信、規約違反、危険な通信。上の 4 つ（ADR-0004・ADR-0005・FNT-03・NB-16）は変えない。適用例は作品の動画（`works.adoc` の WK-16）。技術スタックのアイコン（skillicons.dev）は、ロゴの商標を調べた結果、使わないことにした（ADR-0008 の取り下げた適用例）。
+
+== Example Mapping
+.US-S1・US-S2 ナビゲーション
+* ルール：ヘッダーはすべてのページ（404 を含む）にあり、`<header>` の中の `<nav>` にサイト名と 3 項目を置く。
+* ルール：今いるページの項目に `aria-current="page"`、今いる欄の親の項目（作品ページのときの Works、ノートのページのときの Notes）に `aria-current="true"` を付け、見た目でも区別する。
+** 例：`/works/horror-game/` を開く → Works の項目に `aria-current="true"`。
+** 例：`/` を開く → 3 項目のどれにも `aria-current` がない（サイト名が Top を表す）。
+* ルール：JS を使わない。開閉するメニュー（ハンバーガー）を作らず、狭い画面では折り返す。3 項目と短いサイト名なら、幅 320px でも 2 行以内に収まる見込み（QAS-SITE-1）。
+* ルール：Notes のページの「ノート風」は `main` の中だけに効く（NB-04）。ヘッダーとフッターはノート風にしない。
+* 決定：ナビゲーションの表記は英語（About / Works / Notes）（利用者の決定、2026-12-22）。
+
+.US-S3・US-S7 外部リンク
+* ルール：フッターに外部リンクを初期値の表の順に並べ、著作権表示（`© <年> <表示名>`）を置く。その下に、全ページ共通で Credits（`/credits/`）へのリンクを置く（SITE-12）。YouTube のプライバシーの記載は Credits に置く（CR-03。利用者の決定、2026-12-22）。ヘッダーのナビには Credits を足さない（推奨案）。
+* ルール：外部リンクの URL は 1 か所にだけ書き、フッターと About（`about.adoc` の AB-08）が同じ場所から読む。
+** 例：X のユーザー名が変わった → 1 か所を直せば、全ページのフッターと About が変わる。
+* ルール：外部リンクは新しいタブで開く（`target="_blank"`。利用者の決定、2026-12-22）。`rel="noopener"` を付け、開いた先のページからこのページを操作させない（`window.opener` を渡さない）。`noreferrer` は付けない：必要がないため（`<a>` の `noreferrer` はリンクを開くときにだけ効き、ADR-0008 の Referer の方針とも関わらない）。
+
+.US-S4 404
+* ルール：`layouts/404.html` から `public/404.html` を出力する。Cloudflare Pages と GitHub Pages はどちらも、存在しない URL にこのファイルを返す。
+* ルール：共通のヘッダーとフッター、「ページが見つかりません」の見出し、Top・Works・Notes へのリンクを持つ。`<meta name="robots" content="noindex">` を付ける。
+* ルール：404 のページのリンクは、どの深さの URL で表示されても解決するよう、`baseURL` を前に付けた絶対パス（`baseURL` が `/` なら `/` から始まるパス）にする。相対パス（`../works/`）にしない。
+** 例：`/works/no-such/` で 404 のページが返る → 「作品一覧へ」のリンクは `/works/` で、`../works/` ではない。
+
+.US-S5 題名と説明
+* ルール：`<title>` は既存の形（Top はサイト名、それ以外は「ページの題名 \| サイト名」）。
+* ルール：`<meta name="description">` は、ページの front matter の `description`（作品は `summary`）を使い、なければサイトの既定の説明を使う。
+* 決定：サイト名は「原凪利」（`hugo.toml` の `title`。Q-SITE-2）。表示名は本名を主、nnna1224 を副。フッターの著作権表示の `<表示名>` は本名。
+
+.US-S6 リンク切れ
+* ルール：ビルドした HTML のサイト内の `href`・`src`（`baseURL` から始まる絶対パスか、相対パス）は、すべて `public/` の中のファイルに解決する。`#` で始まるページ内のリンクは、同じページに対応する `id` がある。
+* ルール：外部リンクのリンク切れは `check` で確かめない（`check` はネットワークに依存させない）。公開前の手作業の確認にする（QAS-SITE-2）。
+
+== 振る舞い（BDD）
+[source,gherkin]
+----
+Feature: サイト全体の枠
+
+  Scenario: どのページにもナビゲーションがある
+    Given Top・About・Works・作品ページ・Notes・ノートのページ・404 のページがある
+    When それぞれのページを開く
+    Then ヘッダーにサイト名（/ へのリンク）と About・Works・Notes のリンクがこの順にある
+
+  Scenario: 作品ページでは Works が親の欄として示される
+    When /works/horror-game/ を開く
+    Then Works の項目に aria-current="true" があり、About と Notes の項目にはない
+
+  Scenario: Top では今いる欄の印がない
+    When / を開く
+    Then About・Works・Notes の項目のどれにも aria-current がない
+
+  Scenario: 狭い画面
+    Given 画面の幅が 320px
+    When どのページを開いても
+    Then ナビゲーションの項目はすべて見えていて、開閉の操作なしで押せる
+
+  Scenario: フッターの外部リンク
+    When どのページを開いても
+    Then フッターに GitHub・X・YouTube・pixiv・G^2 のリンクがこの順にある
+    And それぞれに target="_blank" と rel="noopener" があり、noreferrer はない
+
+  Scenario: 外部リンクを 1 か所で変える
+    Given 外部リンクの置き場所で X の URL を https://x.com/new にした
+    When サイトをビルドする
+    Then 全ページのフッターと About の X のリンクが https://x.com/new になる
+
+  Scenario: 存在しない URL
+    When /works/no-such/ を開く
+    Then 404 のページが返り、/ と /works/ と /notes/ へのリンクがある
+
+  Scenario: サイト内のリンク切れ
+    Given 本文に存在しないページ /works/typo/ へのリンクがある
+    When check を実行する
+    Then [SITE-10] の検査が失敗し、リンク元のページとリンク先を示す
+
+  Scenario: ページ内のリンク切れ
+    Given About に href="#skils" のリンクがあり、id="skills" の見出ししかない
+    When check を実行する
+    Then [SITE-11] の検査が失敗する
+
+  Scenario: 説明のないページ
+    Given front matter に description がないページがある
+    When そのページを開く
+    Then <meta name="description"> にサイトの既定の説明が入る
+----
+
+== 要件
+[cols="1,5"]
+|===
+|ID |要件
+
+|SITE-01
+|本番のビルド結果に `index.html`・`about/index.html`・`works/index.html`・`notes/index.html`・`credits/index.html`・`404.html` がある。
+
+|SITE-02
+|すべてのページ（404 を含む）の `<header>` の `<nav>` に、サイト名（`/` へのリンク）と、About（`/about/`）・Works（`/works/`）・Notes（`/notes/`）へのリンクがこの順にある。
+
+|SITE-03
+|ナビゲーションで、今いるページの項目に `aria-current="page"`、今いる欄の親の項目に `aria-current="true"` が付く。Top と 404 では 3 項目のどれにも付かない。
+
+|SITE-04
+|共通の枠のテンプレート（ヘッダーとフッターを入れる部分テンプレート。実装で作る `layouts/_partials/site-header.html` と `layouts/_partials/site-footer.html` を予定の名前とする）は `<script>` と `on…` 属性を持たず、開閉するメニューを持たない。`layouts/_partials/islands.html` は `<script>` を含み `baseof.html` から全ページに入るが、Elm のアイランドを起動する仕組みで共通の枠ではないので、対象にしない。
+
+|SITE-05
+|すべてのページの `<footer>` に、外部リンク（SITE-06 の置き場所の順）と著作権表示と、Credits へのリンク（SITE-12）がある。
+
+|SITE-06
+|外部リンクの URL は 1 か所（`hugo.toml` の `params`）にだけ書く。`layouts/` に外部リンクの URL（`x.com`・`youtube.com`・`pixiv.net`・`github.com`・`g-2-yama.github.io`）を直接書かない。フッターと About は同じ置き場所から読む。
+
+|SITE-07
+|外部リンクの `url` は `https://` で始まり、`key` は重複しない。外部リンクは新しいタブで開く：`target="_blank"` と `rel="noopener"` を付ける。`noreferrer` は付けない。
+
+|SITE-08
+|`404.html` は、共通のヘッダーとフッター、見出し、`/`・`/works/`・`/notes/` へのリンク（`baseURL` を前に付けた絶対パス）、`<meta name="robots" content="noindex">` を持つ。
+
+|SITE-09
+|すべてのページに `<meta name="description">` があり、中身は空でない。ページの `description`（作品は `summary`）があればそれを、なければサイトの既定の説明を使う。
+
+|SITE-10
+|ビルドした HTML のサイト内へのリンク（`baseURL` から始まる絶対パスか、相対パスの `href`・`src`）は、すべて `public/` の中のファイルに解決する。
+
+|SITE-11
+|ビルドした HTML の `#` で始まるページ内のリンクは、同じページに対応する `id` がある。
+
+|SITE-12
+|すべてのページの `<footer>` に、Credits（`/credits/`）へのリンクがある。ヘッダーのナビゲーション（SITE-02）には Credits を足さない（推奨案。利用者はナビへの追加の有無を決めていない）。
+|===
+
+=== Credits（/credits/）
+権利と外部サービスについてまとめて知らせるページ。中身は 3 つの節で、文章は利用者が後で書く（はじめはサンプル）。
+
+[cols="1,5"]
+|===
+|ID |要件
+
+|CR-01
+|`credits/index.html` の `main` に、「第三者の配布物とライセンス」「外部サービスとプライバシー」「作品の利用条件」の見出し（`<h2>`）がこの順にあり、それぞれに `id` がある。
+
+|CR-02
+|「第三者の配布物とライセンス」に、同梱している配布物（Open Props、Noto Sans JP）ごとに、名前・版・ライセンス名・著作権表示と、配信しているライセンス文書（`/vendor/open-props/LICENSE`、`/vendor/noto-sans-jp/OFL.txt`。VND-03・FNT-04）へのリンクがある。配布物の一覧は README の「サードパーティの配布物」の表と同じ内容にする。
+
+|CR-03
+|「外部サービスとプライバシー」に、作品の動画に YouTube の埋め込みプレーヤー（`youtube-nocookie.com`）を使うこと（`works.adoc` の WK-16、ADR-0008）と、Google プライバシーポリシー（`https://policies.google.com/privacy`）へのリンクがある。リンクは外部リンクと同じく新しいタブで開く（SITE-07）。
+
+|CR-04
+|「作品の利用条件」に、作品（イラストなど）の利用条件の文がある（`works.adoc` の Q-WK-7。文章は利用者が後で書き、はじめはサンプル）。
+
+|CR-05
+|Credits はヘッダーのナビゲーション（SITE-02）に足さず、フッターのリンク（SITE-12）から開く（推奨案。利用者はナビへの追加の有無を決めていない）。
+|===
+
+[source,gherkin]
+----
+Feature: Credits
+
+  Scenario: フッターから Credits へ
+    When どのページを開いても
+    Then フッターに /credits/ へのリンクがあり、ヘッダーのナビにはない
+
+  Scenario: ライセンス文書へのリンク
+    When /credits/ を開く
+    Then Open Props の節に /vendor/open-props/LICENSE、Noto Sans JP の節に /vendor/noto-sans-jp/OFL.txt へのリンクがあり、どちらも 404 にならない
+
+  Scenario: プライバシー
+    When /credits/ を開く
+    Then 「外部サービスとプライバシー」の節に youtube-nocookie.com の語と、https://policies.google.com/privacy への新しいタブで開くリンクがある
+----
+
+== 品質特性シナリオ
+[cols="1,2,2,3,4"]
+|===
+|ID |刺激 |環境 |応答 |測定
+
+|QAS-SITE-1（SITE-02・SITE-04）
+|どのページかを開く
+|幅 320px と 1280px の画面、JS を無効にしたブラウザ
+|ナビゲーションの 4 つのリンク（サイト名を含む）がすべて見え、押せる。ヘッダーは 2 行以内
+|ヘッドレス Chromium での実測と目視。`check` には入れない（`notes.adoc` の品質特性シナリオと同じ理由）
+
+|QAS-SITE-2（SITE-05・SITE-07・CR-03・ADR-0008）
+|公開する前
+|ネットワークのある環境
+|フッターと本文の外部リンクがすべて開け、ログインしていない状態で中身が見える（助言記事の提出前の確認）
+|公開前に手作業で全リンクを開く。`check` はネットワークに依存させないので入れない。外部サービスの規約は 2026-12-22 に調べた（結果は ADR-0008）。規約の改訂は ADR-0008 の出典（YouTube の改訂履歴など）で公開前に確かめる
+|===
+
+== 他の仕様への影響
+* `notes.adoc`：「範囲外」にあった欄への入り口（ナビゲーションからの `/notes/` へのリンク）を、この仕様の SITE-02 で扱う。ヘッダーとフッターは `main`（紙）の外に置くので、NB-04（ノート風は欄の `main` だけ）は変わらない。紙の `min-height: 100dvh`（US-3）は保つので、ヘッダーとフッターの分だけページが画面より長くなる。
+* `notes.adoc` の検査の一時サイト（ノートの欄だけのサイト）も共通の枠を持つ。SITE-02 の検査は本番のビルド結果で行い、一時サイトでは行わない。
+* `docs/architecture/c4.adoc` の Level 1 の閲覧時の外部通信の説明は ADR-0008 に合わせて書き換えた（2026-12-22）。Level 2 の `public/` の説明は、ページを実装したときに更新する。
+
+== トレーサビリティ
+検査はすべて未実装（予定）。予定の検査先は `scripts/check-site.sh`（ビルド結果と `layouts/` の静的な確認）。見出しに要件 ID を付ける（例：`echo "[SITE-10] …"`）。
+
+[cols="1,3,3"]
+|===
+|ID |検査 |方法
+
+|SITE-01 |`scripts/check-site.sh`（予定） |本番のビルド結果の確認（6 つのファイルがある）
+|SITE-02 |`scripts/check-site.sh`（予定） |本番のビルド結果の全 HTML で、`<header>` の `<nav>` の `href` が `baseURL` を前に付けた `/`・`/about/`・`/works/`・`/notes/` の順
+|SITE-03 |`scripts/check-site.sh`（予定） |例（`/about/` の About に `aria-current="page"`、作品ページの Works に `aria-current="true"`、`index.html` と `404.html` に `aria-current` がない）
+|SITE-04 |`scripts/check-site.sh`（予定） |`layouts/_partials/site-header.html` と `layouts/_partials/site-footer.html`（実装で名前が変わったら合わせる）に `<script` と ` on[a-z]*=` がない。`islands.html` は対象外（SITE-04 の本文）。見え方は QAS-SITE-1
+|SITE-05 |`scripts/check-site.sh`（予定） |本番のビルド結果の全 HTML の `<footer>` に、置き場所の全 URL がその順にあり、`©` がある
+|SITE-06 |`scripts/check-site.sh`（予定） |`layouts/` を外部リンクのドメインで検索して 0 件。置き場所の X の URL を変えた一時サイトで、フッターと About の URL が変わる（例）
+|SITE-07 |`scripts/check-site.sh`（予定） |`hugo.toml` の置き場所の静的な確認（`https://` で始まる・`key` の重複なし）と、ビルド結果の外部リンクの `<a>` すべてに `target="_blank"` と、`rel` に `noopener` があり、`noreferrer` がない
+|SITE-08 |`scripts/check-site.sh`（予定） |本番のビルド結果の `404.html` の例（見出し・`baseURL` を前に付けた 3 つの絶対パスのリンク・`noindex`）
+|SITE-09 |`scripts/check-site.sh`（予定） |本番のビルド結果の全 HTML に、中身が空でない `<meta name="description"` がある。選び方は例で確かめる：`description` のある見本のページはその文、ない見本のページは `hugo.toml` の既定の説明、作品の見本は `summary`（一時サイト）
+|SITE-10 |`scripts/check-site.sh`（予定） |本番のビルド結果の全 HTML のサイト内の `href`・`src` を `public/` のパスに直して存在を確かめる（`baseURL` を取り除き、`/x/` は `x/index.html`）。存在しないリンクを書いた見本（`testdata/broken/` に予定）で失敗することも確かめる
+|SITE-11 |`scripts/check-site.sh`（予定） |本番のビルド結果の全 HTML の `href="#…"` に対応する `id` がある
+|SITE-12 |`scripts/check-site.sh`（予定） |本番のビルド結果の全 HTML の `<footer>` に、`baseURL` を前に付けた `/credits/` へのリンクがある。ヘッダーの `<nav>` に `/credits/` がない
+|CR-01 |`scripts/check-site.sh`（予定） |本番のビルド結果の `credits/index.html` の `<h2>` の順と `id`
+|CR-02 |`scripts/check-site.sh`（予定） |本番のビルド結果の第三者の配布物の節に「Open Props」「Noto Sans JP」と、2 つのライセンス文書へのリンクがあり、リンク先のファイルが `public/` にある（SITE-10 の検査とも重なる）
+|CR-03 |`scripts/check-site.sh`（予定） |本番のビルド結果の外部サービスの節に `youtube-nocookie.com` の語と、`href="https://policies.google.com/privacy"` に `target="_blank"`・`rel="noopener"` のリンクがある
+|CR-04 |`scripts/check-site.sh`（予定） |本番のビルド結果の作品の利用条件の節に、空でない文がある
+|CR-05 |`scripts/check-site.sh`（予定） |SITE-12 の検査と同じ（ヘッダーの `<nav>` に `/credits/` がない）
+|===
+
+== 範囲外
+* 各ページの見た目（レイアウト・色・動き）。リポジトリの README にある「雑誌でよく使われるレイアウトで、作品・ブログは写真を中心に、それ以外は文字を中心に見せる」方針を、設計の工程で具体にする。
+* `prefers-reduced-motion` への対応（ADR-0006 で未定。動きを足すときに決める）。
+* 公開先と `baseURL`（`hugo.toml` の注記のとおり未定）。
+
+== 決まったこと（利用者の回答、2026-12-22）
+* README のアクセスカウンターはサイトに入れない。
+* 技術スタックのアイコン（skillicons.dev）は使わない。いったん直接参照すると決めたが、ロゴの商標を調べた結果、使わないことにした（`about.adoc`、ADR-0008）。
+* 表示名は本名を主に、ハンドル名 nnna1224 を副にする（「どうせ論文とかで出るから」。Q-SITE-2）。本名はリポジトリの README.md の表記（原凪利 / Nagito Hara）。
+* ナビゲーションの表記は英語（About / Works / Notes）（Q-SITE-3 を決定）。
+* 閲覧時の外部との通信は禁止しない。禁止するのは過度な通信、規約違反、危険な通信（ADR-0008）。
+* 作品の動画は YouTube の iframe で埋め込んでよい（`works.adoc`、ADR-0008）。
+* 決定した Q-SITE-1〜7 は未決事項の表から外し、ID は振り直さない。
+* R1 のページは Top・About・Works（作品ページを含む）・Notes・Credits・404 の 6 つ（Q-SITE-1。はじめは「とりあえず 5 つで良い。確認してみて必要になったら追加する」とし、のちに Credits を加えた）。Research・Contact・Now はいまは作らず、必要になったら追加する。
+* サイト名は「原凪利」（Q-SITE-2。「とりあえず」）。`hugo.toml` の `title` にする。
+* 連絡先は載せない（Q-SITE-4）。
+* 外部リンクは新しいタブで開く（Q-SITE-5。SITE-07）。
+* OGP は後で作るかもしれない（Q-SITE-6）。R1 の範囲外。
+* 英語版は作らない（Q-SITE-7）。
+* 開発はアジャイル（プロトタイプを作り、利用者のフィードバックで改良する）で進める。文章の中身はサンプルで、利用者が後で書く（2026-12-22）。
+* 公開先がサブパスでもドメインの直下でも動くようにする（Q-SITE-8。「どちらでも動くように出来るならそれがベスト」）。テンプレートはサイト内のパスを `baseURL` から組み立てる（Hugo の `relURL`・`.RelPermalink`）。
+* Q-SITE-9（未確認の 2 件を確かめる前に公開する場合）は、調査が済んだので閉じた。結果は ADR-0008。
+* Credits のページ（`/credits/`）を作る（利用者の決定、2026-12-22：「credit ページは作ります」）。R1 のページは 6 つになる。YouTube のプライバシーの記載はフッターではなく Credits に置き、フッターには全ページ共通で Credits へのリンクを置く（SITE-12、CR-01〜05）。
+
+== 未決事項
+なし（2026-12-22 にすべて決定）。
