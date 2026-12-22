@@ -1,0 +1,11 @@
+{{- /* 共通のフッター（site.adoc の SITE-05〜SITE-07）。外部リンクは hugo.toml の params.social から読む */ -}}
+<footer class="site-footer">
+  <ul class="social-links">
+    {{- range site.Params.social }}
+      <li>{{ partial "external-link.html" . }}</li>
+    {{- end }}
+  </ul>
+  <p><a href="{{ relURL "credits/" }}">Credits</a>（ライセンス・プライバシー・作品の利用条件）</p>
+  <p><small>© {{ now.Year }} {{ site.Params.author.name }}</small></p>
+</footer>
+{{- /**/ -}}

@@ -1,0 +1,268 @@
+# 技術スタック（docs/spec/about.adoc の AB-07・AB-09）。項目は README の全項目（サンプル。作者が後で直す）。
+# level は Main・Experienced・Familiar のどれか。field（分野）の順はデータの順。
+# アイコンの画像は使わない（利用者の決定、2026-12-22）。名前の文字だけを出す。
+
+[[skills]]
+name = "Rust"
+level = "Main"
+field = "言語"
+
+[[skills]]
+name = "Python"
+level = "Main"
+field = "言語"
+
+[[skills]]
+name = "C++"
+level = "Main"
+field = "言語"
+
+[[skills]]
+name = "C#"
+level = "Main"
+field = "言語"
+
+[[skills]]
+name = "TypeScript"
+level = "Main"
+field = "言語"
+
+[[skills]]
+name = "ShellScript"
+level = "Main"
+field = "言語"
+
+[[skills]]
+name = "PowerShell"
+level = "Main"
+field = "言語"
+
+[[skills]]
+name = "Unity"
+level = "Main"
+field = "ゲーム"
+
+[[skills]]
+name = "React"
+level = "Main"
+field = "Web"
+
+[[skills]]
+name = "npm"
+level = "Main"
+field = "Web"
+
+[[skills]]
+name = "Docker"
+level = "Main"
+field = "インフラ"
+
+[[skills]]
+name = "Cloudflare"
+level = "Main"
+field = "インフラ"
+
+[[skills]]
+name = "Git"
+level = "Main"
+field = "ツールと環境"
+
+[[skills]]
+name = "GitHub"
+level = "Main"
+field = "ツールと環境"
+
+[[skills]]
+name = "LaTeX"
+level = "Main"
+field = "ツールと環境"
+
+[[skills]]
+name = "Markdown"
+level = "Main"
+field = "ツールと環境"
+
+[[skills]]
+name = "Neovim"
+level = "Main"
+field = "ツールと環境"
+
+[[skills]]
+name = "VS Code"
+level = "Main"
+field = "ツールと環境"
+
+[[skills]]
+name = "Visual Studio"
+level = "Main"
+field = "ツールと環境"
+
+[[skills]]
+name = "Arch Linux"
+level = "Main"
+field = "ツールと環境"
+
+[[skills]]
+name = "Ubuntu"
+level = "Main"
+field = "ツールと環境"
+
+[[skills]]
+name = "Windows"
+level = "Main"
+field = "ツールと環境"
+
+[[skills]]
+name = "macOS"
+level = "Main"
+field = "ツールと環境"
+
+[[skills]]
+name = "JavaScript"
+level = "Experienced"
+field = "言語"
+
+[[skills]]
+name = "Java"
+level = "Experienced"
+field = "言語"
+
+[[skills]]
+name = "Go"
+level = "Experienced"
+field = "言語"
+
+[[skills]]
+name = "C"
+level = "Experienced"
+field = "言語"
+
+[[skills]]
+name = "Lua"
+level = "Experienced"
+field = "言語"
+
+[[skills]]
+name = "Django"
+level = "Experienced"
+field = "Web"
+
+[[skills]]
+name = "Node.js"
+level = "Experienced"
+field = "Web"
+
+[[skills]]
+name = "Next.js"
+level = "Experienced"
+field = "Web"
+
+[[skills]]
+name = "Vue.js"
+level = "Experienced"
+field = "Web"
+
+[[skills]]
+name = "Svelte"
+level = "Experienced"
+field = "Web"
+
+[[skills]]
+name = "Astro"
+level = "Experienced"
+field = "Web"
+
+[[skills]]
+name = "Tauri"
+level = "Experienced"
+field = "Web"
+
+[[skills]]
+name = "Yarn"
+level = "Experienced"
+field = "Web"
+
+[[skills]]
+name = "PostgreSQL"
+level = "Experienced"
+field = "インフラ"
+
+[[skills]]
+name = "MySQL"
+level = "Experienced"
+field = "インフラ"
+
+[[skills]]
+name = "Azure"
+level = "Experienced"
+field = "インフラ"
+
+[[skills]]
+name = "PyTorch"
+level = "Experienced"
+field = "ツールと環境"
+
+[[skills]]
+name = "Anaconda"
+level = "Experienced"
+field = "ツールと環境"
+
+[[skills]]
+name = "Arduino"
+level = "Experienced"
+field = "ツールと環境"
+
+[[skills]]
+name = "Figma"
+level = "Experienced"
+field = "ツールと環境"
+
+[[skills]]
+name = "GitLab"
+level = "Experienced"
+field = "ツールと環境"
+
+[[skills]]
+name = "Obsidian"
+level = "Experienced"
+field = "ツールと環境"
+
+[[skills]]
+name = "Eclipse"
+level = "Experienced"
+field = "ツールと環境"
+
+[[skills]]
+name = "Emacs"
+level = "Experienced"
+field = "ツールと環境"
+
+[[skills]]
+name = "Debian"
+level = "Experienced"
+field = "ツールと環境"
+
+[[skills]]
+name = "PHP"
+level = "Familiar"
+field = "言語"
+
+[[skills]]
+name = "Ruby"
+level = "Familiar"
+field = "言語"
+
+[[skills]]
+name = "Unreal Engine"
+level = "Familiar"
+field = "ゲーム"
+
+[[skills]]
+name = "Blender"
+level = "Familiar"
+field = "ゲーム"
+
+[[skills]]
+name = "Kali Linux"
+level = "Familiar"
+field = "ツールと環境"

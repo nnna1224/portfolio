@@ -28,3 +28,268 @@
 body {
   margin: 0;
 }
+
+/* --- 共通の枠とページ（docs/spec/site.adoc）。ノートの紙（.notebook）と同じ生成りの地色に合わせ、簡素にする --- */
+:root {
+  --site-ink: #1f1f1f;
+  --site-muted: #5f5a4e;
+  --site-paper: #f7f5ee;
+  --site-line: rgba(60, 52, 36, 0.13);
+  --site-accent: #7a4a2a;
+  color: var(--site-ink);
+  background-color: var(--site-paper);
+  line-height: 1.8;
+}
+
+a {
+  color: var(--site-accent);
+}
+
+/* ヘッダー：JS を使わず、狭い画面では折り返す（SITE-04、QAS-SITE-1） */
+.site-header nav,
+.site-footer,
+.page {
+  max-width: 960px;
+  margin-inline: auto;
+  padding-inline: var(--size-4);
+}
+
+.site-header {
+  border-bottom: 1px solid var(--site-line);
+}
+
+.site-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--size-2) var(--size-5);
+  padding-block: var(--size-3);
+}
+
+.site-header ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-header a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-name {
+  font-size: var(--font-size-3);
+  font-weight: 700;
+}
+
+/* 今いるページと、その親の欄（SITE-03） */
+.site-header [aria-current] {
+  border-bottom: 2px solid var(--site-accent);
+}
+
+.site-footer {
+  padding-block: var(--size-6);
+  border-top: 1px solid var(--site-line);
+  color: var(--site-muted);
+  font-size: var(--font-size-0);
+}
+
+.site-footer .social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-2) var(--size-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page {
+  padding-block: var(--size-7);
+}
+
+/* Top（docs/spec/top.adoc） */
+.top h1 {
+  margin-block: 0;
+  font-size: var(--font-size-7);
+}
+
+.top .handle {
+  color: var(--site-muted);
+  font-size: var(--font-size-3);
+  font-weight: 400;
+}
+
+.top .tagline {
+  font-size: var(--font-size-3);
+}
+
+.focus {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--size-3);
+  padding: 0;
+  list-style: none;
+}
+
+.focus li {
+  padding: var(--size-3);
+  border: 1px solid var(--site-line);
+  border-radius: var(--radius-2);
+}
+
+.focus strong {
+  display: block;
+}
+
+.next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-5);
+}
+
+/* 作品のカード（WK-03・TOP-04） */
+.work-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--size-5);
+  padding: 0;
+  list-style: none;
+}
+
+.work-card {
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--site-line);
+  border-radius: var(--radius-2);
+  background-color: #fff;
+  color: inherit;
+  text-decoration: none;
+}
+
+.work-card-body {
+  display: grid;
+  gap: var(--size-1);
+  padding: var(--size-3);
+}
+
+.work-card-meta {
+  color: var(--site-muted);
+  font-size: var(--font-size-0);
+}
+
+/* 先頭のメディア（WK-08・WK-12）。文章・絵文字は画像と同じ 16:9 の枠に置く */
+.hero {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hero-thumb {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.hero-text,
+.hero-emoji {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  padding: var(--size-3);
+  background-color: #ece6d6;
+  text-align: center;
+}
+
+.hero-text {
+  font-size: var(--font-size-4);
+  font-weight: 700;
+}
+
+.hero-emoji {
+  font-size: var(--font-size-8);
+}
+
+.work > .hero {
+  max-height: 70vh;
+  object-fit: contain;
+}
+
+/* YouTube のプレーヤー（WK-16）。最小 200×200px を保ち、上に要素を重ねず、filter・transform などで改変しない */
+.work-video {
+  display: block;
+  width: 100%;
+  min-width: 200px;
+  min-height: 200px;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
+
+.work-meta {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--size-1) var(--size-4);
+}
+
+.work-meta dt {
+  color: var(--site-muted);
+}
+
+.work-meta dd {
+  margin: 0;
+}
+
+/* 本文（About・作品・Credits）。左端はヘッダー・フッターと揃え、文の行だけを読みやすい幅にする */
+.prose :is(p, ul, ol, dl, h2, h3) {
+  max-width: 72ch;
+}
+
+/* 本文の表（Credits など）は狭い画面で横にスクロールする */
+.prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.prose h2 {
+  margin-block-start: var(--size-7);
+  padding-bottom: var(--size-1);
+  border-bottom: 1px solid var(--site-line);
+}
+
+.skills {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--size-1) var(--size-4);
+}
+
+.skills dt {
+  color: var(--site-muted);
+}
+
+.skills dd {
+  margin: 0;
+}
+
+.timeline {
+  border-collapse: collapse;
+}
+
+.timeline :is(th, td) {
+  padding: var(--size-1) var(--size-3);
+  border-bottom: 1px solid var(--site-line);
+  text-align: start;
+  vertical-align: top;
+}
+
+.skill-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--size-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

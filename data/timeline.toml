@@ -1,0 +1,39 @@
+# 活動の年表（docs/spec/about.adoc の AB-06・AB-10・AB-11）。README の年表から。
+# start・end は "YYYY-MM"。end がなければ「現在」まで続いている。work は作品の slug（content/works/<slug>/）
+
+[[activities]]
+title = "新入生向け研修サイトの開発"
+start = "2026-04"
+work = "training-site"
+
+[[activities]]
+title = "ホラーゲーム制作"
+start = "2026-03"
+work = "horror-game"
+
+[[activities]]
+title = "G^2 サークル公式サイトの開発"
+start = "2025-11"
+end = "2025-12"
+work = "g2-site"
+
+[[activities]]
+title = "自然言語処理（機械翻訳）の研究"
+start = "2025-04"
+work = "mt-research"
+
+[[activities]]
+title = "3D アクションゲーム制作"
+start = "2024-11"
+end = "2025-10"
+work = "action-3d"
+
+[[activities]]
+title = "音楽ゲーム制作"
+start = "2024-11"
+end = "2024-11"
+work = "music-game"
+
+[[activities]]
+title = "IT 企業でのアルバイトによるシステム開発"
+start = "2024-10"

@@ -1,0 +1,6 @@
+{{- /* 研究の作品ページへのリンク（about.adoc の AB-04）。種類が research の作品がなければ何も出さない */ -}}
+{{- with where (partial "work/all.html" .) "kind" "research" -}}
+<ul>
+  {{- range . }}<li><a href="{{ .url }}">{{ .title }}</a></li>{{ end }}
+</ul>
+{{- end -}}

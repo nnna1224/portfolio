@@ -1,0 +1,14 @@
+{{- /*
+  先頭のメディア（works.adoc の WK-08・WK-12）。入力：{ hero: 検証済みの hero, thumb: サムネイルなら true }
+  サムネイルの画像は Hugo の画像処理で小さくする。文章・絵文字は同じ大きさの枠に文字を置く
+*/ -}}
+{{- $h := .hero -}}
+{{- $class := cond .thumb "hero hero-thumb" "hero" -}}
+{{- if eq $h.form "image" -}}
+  {{- $img := cond .thumb ($h.image.Fill "640x360 webp") $h.image -}}
+  <img class="{{ $class }}" src="{{ $img.RelPermalink }}" width="{{ $img.Width }}" height="{{ $img.Height }}" alt="{{ $h.alt }}"{{ if .thumb }} loading="lazy"{{ end }}>
+{{- else if eq $h.form "text" -}}
+  <div class="{{ $class }} hero-text"><span>{{ $h.value }}</span></div>
+{{- else -}}
+  <div class="{{ $class }} hero-emoji"><span role="img" aria-label="{{ $h.alt }}">{{ $h.value }}</span></div>
+{{- end -}}

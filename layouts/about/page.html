@@ -1,0 +1,66 @@
+{{ define "main" }}
+  {{- /*
+    About（docs/spec/about.adoc）。自己紹介・何をしているか・研究・経験は本文に書き、
+    技術スタック・年表・外部リンクはデータ（data/skills.toml・data/timeline.toml・hugo.toml の params.social）から作る
+  */}}
+  <main class="page about prose">
+    <h1>{{ .Title }}</h1>
+    {{ .Content }}
+
+    <h2 id="skills">技術スタック</h2>
+    {{- /* AB-07・AB-09：段階 → 分野（データの順）→ 名前の文字。1 つの技術は 1 つの段階だけ */}}
+    {{- $skills := hugo.Data.skills.skills }}
+    {{- $names := slice }}{{ range $skills }}{{ $names = $names | append .name }}{{ end }}
+    {{- range $i, $n := $names }}
+      {{- if in (first $i $names) $n }}{{ errorf "data/skills.toml: 技術 %s が重複しています" $n }}{{ end }}
+    {{- end }}
+    {{- $levels := slice "Main" "Experienced" "Familiar" }}
+    {{- range $skills }}
+      {{- if not (in $levels .level) }}{{ errorf "data/skills.toml: %s の level（%s）は Main・Experienced・Familiar のどれかにします" .name .level }}{{ end }}
+    {{- end }}
+    {{- range $level := $levels }}
+      {{- with where $skills "level" $level }}
+        {{- $inLevel := . }}
+        <h3>{{ $level }}</h3>
+        <dl class="skills">
+          {{- $fields := slice }}{{ range $inLevel }}{{ $fields = $fields | append .field }}{{ end }}
+          {{- range uniq $fields }}
+            <dt>{{ . }}</dt>
+            <dd><ul class="skill-names">{{ range where $inLevel "field" . }}<li>{{ .name }}</li>{{ end }}</ul></dd>
+          {{- end }}
+        </dl>
+      {{- end }}
+    {{- end }}
+
+    <h2 id="timeline">活動の年表</h2>
+    {{- /* AB-06・AB-10・AB-11 */}}
+    {{- $rows := slice }}
+    {{- range $act := hugo.Data.timeline.activities }}
+      {{- $period := partial "period.html" (dict "start" .start "end" .end "ongoing" "現在") }}
+      {{- with $period.error }}{{ errorf "data/timeline.toml: %s：%s" $act.title . }}{{ end }}
+      {{- $url := "" }}
+      {{- with .work }}
+        {{- with site.GetPage (printf "/works/%s" .) }}{{ $url = .RelPermalink }}{{ end }}
+        {{- if not $url }}{{ errorf "data/timeline.toml: %s：work（%s）の作品がないか、下書きです" $act.title . }}{{ end }}
+      {{- end }}
+      {{- if not $period.error }}
+        {{- $key := printf "%06d-%d-%06d" (sub 999999 $period.startKey) (cond $period.ongoing 0 1) (sub 999999 $period.endKey) }}
+        {{- $rows = $rows | append (dict "key" $key "period" $period.label "title" .title "url" $url) }}
+      {{- end }}
+    {{- end }}
+    <table class="timeline">
+      <thead><tr><th>期間</th><th>活動</th></tr></thead>
+      <tbody>
+        {{- range sort $rows "key" }}
+          <tr><td>{{ .period }}</td><td>{{ with .url }}<a href="{{ . }}">{{ end }}{{ .title }}{{ if .url }}</a>{{ end }}</td></tr>
+        {{- end }}
+      </tbody>
+    </table>
+
+    <h2 id="links">外部リンク</h2>
+    {{- /* AB-08：フッターと同じ置き場所から */}}
+    <ul>
+      {{- range site.Params.social }}<li>{{ partial "external-link.html" . }}</li>{{ end }}
+    </ul>
+  </main>
+{{ end }}

@@ -1,0 +1,24 @@
+{{- /*
+  期間を読む（純粋。about.adoc の AB-06・AB-10、works.adoc の WK-06・WK-15）。
+  入力：{ start, end（なければ続いている）, ongoing: 続いているときの語（"現在"・"制作中"） }
+  返す値：{ error: 空でなければ失敗の理由, ongoing, startKey, endKey（続いていれば start と同じ）, label }
+*/ -}}
+{{- $start := partial "yearmonth.html" .start -}}
+{{- $r := dict "error" "start は YYYY-MM の形で書きます" -}}
+{{- if $start.ok -}}
+  {{- if not .end -}}
+    {{- $r = dict "error" "" "ongoing" true "startKey" $start.key "endKey" $start.key
+      "label" (printf "%s - %s" $start.label .ongoing) -}}
+  {{- else -}}
+    {{- $end := partial "yearmonth.html" .end -}}
+    {{- if not $end.ok -}}
+      {{- $r = dict "error" "end は YYYY-MM の形で書きます" -}}
+    {{- else if lt $end.key $start.key -}}
+      {{- $r = dict "error" (printf "end（%v）が start（%v）より前です" .end .start) -}}
+    {{- else -}}
+      {{- $label := cond (eq $start.key $end.key) $start.label (printf "%s - %s" $start.label $end.label) -}}
+      {{- $r = dict "error" "" "ongoing" false "startKey" $start.key "endKey" $end.key "label" $label -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $r -}}

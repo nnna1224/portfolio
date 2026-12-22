@@ -1,0 +1,13 @@
+{{- /*
+  本文のリンク（site.adoc の SITE-07・SITE-10）。https:// のリンクは外部リンクとして新しいタブで開く。
+  / で始まるサイト内のパスは baseURL から見たパスとして relURL を通す（公開先がサブパスでも解決する）。
+  http:// のリンクは、作品の links（WK-10）と揃えてビルドを止める
+*/ -}}
+{{- $url := .Destination -}}
+{{- if hasPrefix $url "http://" -}}
+  {{- errorf "%s: リンク（%s）は https:// にします" (strings.TrimPrefix "/" .Page.Path) $url -}}
+{{- else if hasPrefix $url "https://" -}}
+  {{- partial "external-link.html" (dict "url" $url "label" .Text) -}}
+{{- else -}}
+  <a href="{{ cond (hasPrefix $url "/") (relURL (strings.TrimPrefix "/" $url)) $url }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text }}</a>
+{{- end -}}

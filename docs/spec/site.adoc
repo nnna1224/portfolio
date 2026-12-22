@@ -5,7 +5,7 @@
 
 内容は作者の GitHub プロフィール README に「ある程度準拠」する（利用者の方針、2026-12-22）。構成は、ゲームプログラマー志望の学生向けのポートフォリオの助言記事（Zenn）の考え方を参考にする：見る側には数分しかないので *最初の 30 秒で何ができる人かが伝わり*、深く見たい人は深く見られる構造にする。
 
-この仕様は要件の整理だけで、実装は含まない。トレーサビリティの検査はすべて未実装（予定）。
+この仕様は要件の整理から始めた。R1 の実装（プロトタイプ）があり、トレーサビリティの検査は `scripts/check-site.sh` にある（未実装のものは表に理由を書く）。
 
 *サイト内のパスの書き方*：この仕様群（`site.adoc`・`top.adoc`・`about.adoc`・`works.adoc`）で `/about/` のように書くサイト内のパスは、*`baseURL` から見たパス* を表す（`baseURL` が `/` のときの値）。公開先がサブパス（例：`<user>.github.io/<repo>/`。ADR-0005 の決定 3 が想定している）なら、実際の `href` は `/<repo>/about/` になる。検査も `baseURL` を前に付けたパスで行う。公開先がサブパスでもドメインの直下でも動くようにする（Q-SITE-8 で決定）。既存の NB-03（`notes.adoc`）は「`/notes/` へのリンク」と書いており、この仕様では変えない。同じ読み方（`baseURL` から見たパス）で読めば両立する。
 
@@ -302,29 +302,29 @@ Feature: Credits
 * `docs/architecture/c4.adoc` の Level 1 の閲覧時の外部通信の説明は ADR-0008 に合わせて書き換えた（2026-12-22）。Level 2 の `public/` の説明は、ページを実装したときに更新する。
 
 == トレーサビリティ
-検査はすべて未実装（予定）。予定の検査先は `scripts/check-site.sh`（ビルド結果と `layouts/` の静的な確認）。見出しに要件 ID を付ける（例：`echo "[SITE-10] …"`）。
+検査は `scripts/check-site.sh`（本番と同じ設定で一時ディレクトリにビルドした結果と、`layouts/` の静的な確認。`public/` には書かない）。見出しに要件 ID を付ける（例：`echo "[SITE-10] …"`）。
 
 [cols="1,3,3"]
 |===
 |ID |検査 |方法
 
-|SITE-01 |`scripts/check-site.sh`（予定） |本番のビルド結果の確認（6 つのファイルがある）
-|SITE-02 |`scripts/check-site.sh`（予定） |本番のビルド結果の全 HTML で、`<header>` の `<nav>` の `href` が `baseURL` を前に付けた `/`・`/about/`・`/works/`・`/notes/` の順
-|SITE-03 |`scripts/check-site.sh`（予定） |例（`/about/` の About に `aria-current="page"`、作品ページの Works に `aria-current="true"`、`index.html` と `404.html` に `aria-current` がない）
-|SITE-04 |`scripts/check-site.sh`（予定） |`layouts/_partials/site-header.html` と `layouts/_partials/site-footer.html`（実装で名前が変わったら合わせる）に `<script` と ` on[a-z]*=` がない。`islands.html` は対象外（SITE-04 の本文）。見え方は QAS-SITE-1
-|SITE-05 |`scripts/check-site.sh`（予定） |本番のビルド結果の全 HTML の `<footer>` に、置き場所の全 URL がその順にあり、`©` がある
-|SITE-06 |`scripts/check-site.sh`（予定） |`layouts/` を外部リンクのドメインで検索して 0 件。置き場所の X の URL を変えた一時サイトで、フッターと About の URL が変わる（例）
-|SITE-07 |`scripts/check-site.sh`（予定） |`hugo.toml` の置き場所の静的な確認（`https://` で始まる・`key` の重複なし）と、ビルド結果の外部リンクの `<a>` すべてに `target="_blank"` と、`rel` に `noopener` があり、`noreferrer` がない
-|SITE-08 |`scripts/check-site.sh`（予定） |本番のビルド結果の `404.html` の例（見出し・`baseURL` を前に付けた 3 つの絶対パスのリンク・`noindex`）
-|SITE-09 |`scripts/check-site.sh`（予定） |本番のビルド結果の全 HTML に、中身が空でない `<meta name="description"` がある。選び方は例で確かめる：`description` のある見本のページはその文、ない見本のページは `hugo.toml` の既定の説明、作品の見本は `summary`（一時サイト）
-|SITE-10 |`scripts/check-site.sh`（予定） |本番のビルド結果の全 HTML のサイト内の `href`・`src` を `public/` のパスに直して存在を確かめる（`baseURL` を取り除き、`/x/` は `x/index.html`）。存在しないリンクを書いた見本（`testdata/broken/` に予定）で失敗することも確かめる
-|SITE-11 |`scripts/check-site.sh`（予定） |本番のビルド結果の全 HTML の `href="#…"` に対応する `id` がある
-|SITE-12 |`scripts/check-site.sh`（予定） |本番のビルド結果の全 HTML の `<footer>` に、`baseURL` を前に付けた `/credits/` へのリンクがある。ヘッダーの `<nav>` に `/credits/` がない
-|CR-01 |`scripts/check-site.sh`（予定） |本番のビルド結果の `credits/index.html` の `<h2>` の順と `id`
-|CR-02 |`scripts/check-site.sh`（予定） |本番のビルド結果の第三者の配布物の節に「Open Props」「Noto Sans JP」と、2 つのライセンス文書へのリンクがあり、リンク先のファイルが `public/` にある（SITE-10 の検査とも重なる）
-|CR-03 |`scripts/check-site.sh`（予定） |本番のビルド結果の外部サービスの節に `youtube-nocookie.com` の語と、`href="https://policies.google.com/privacy"` に `target="_blank"`・`rel="noopener"` のリンクがある
-|CR-04 |`scripts/check-site.sh`（予定） |本番のビルド結果の作品の利用条件の節に、空でない文がある
-|CR-05 |`scripts/check-site.sh`（予定） |SITE-12 の検査と同じ（ヘッダーの `<nav>` に `/credits/` がない）
+|SITE-01 |`scripts/check-site.sh` |本番のビルド結果の確認（6 つのファイルがある）
+|SITE-02 |`scripts/check-site.sh` |本番のビルド結果の全 HTML で、`<header>` の `<nav>` の `href` が `baseURL` を前に付けた `/`・`/about/`・`/works/`・`/notes/` の順
+|SITE-03 |`scripts/check-site.sh` |例（`/about/` の About に `aria-current="page"`、作品ページの Works に `aria-current="true"`、`index.html` と `404.html` に `aria-current` がない）
+|SITE-04 |`scripts/check-site.sh` |`layouts/_partials/site-header.html` と `layouts/_partials/site-footer.html`（実装で名前が変わったら合わせる）に `<script` と ` on[a-z]*=` がない。`islands.html` は対象外（SITE-04 の本文）。見え方は QAS-SITE-1
+|SITE-05 |`scripts/check-site.sh` |本番のビルド結果の全 HTML の `<footer>` に、置き場所の全 URL がその順にあり、`©` がある
+|SITE-06 |`scripts/check-site.sh` |`layouts/` を外部リンクのドメインで検索して 0 件。置き場所の X の URL を変えた一時サイトで、フッターと About の URL が変わる（例）
+|SITE-07 |`scripts/check-site.sh` |`hugo.toml` の置き場所の静的な確認（`https://` で始まる・`key` の重複なし）と、ビルド結果の外部リンクの `<a>` すべてに `target="_blank"` と、`rel` に `noopener` があり、`noreferrer` がない。本文の `http://` のリンクでビルドが失敗する（`testdata/broken/http-link.md`。`layouts/_markup/render-link.html`）
+|SITE-08 |`scripts/check-site.sh` |本番のビルド結果の `404.html` の例（見出し・`baseURL` を前に付けた 3 つの絶対パスのリンク・`noindex`）
+|SITE-09 |`scripts/check-site.sh` |本番のビルド結果の全 HTML に、中身が空でない `<meta name="description"` がある。選び方は本番のビルド結果の例で確かめる：`description` のある About はその文、ない Notes の一覧は `hugo.toml` の既定の説明、作品（3D アクションゲーム）は `summary`
+|SITE-10 |`scripts/check-site.sh` |本番のビルド結果の全 HTML のサイト内の `href`・`src` を `public/` のパスに直して存在を確かめる（`baseURL` を取り除き、`/x/` は `x/index.html`）。`baseURL` をサブパス（`https://example.com/portfolio/`）にした一時ビルドでも確かめる。存在しないリンクを書いた見本（`testdata/broken/site/typo-link.md`）で失敗し、リンク元のページとリンク先を示すことも確かめる
+|SITE-11 |`scripts/check-site.sh` |本番のビルド結果の全 HTML の `href="#…"` に対応する `id` がある。`testdata/broken/site/typo-link.md` の `#skils` で失敗し、ページとリンク先を示すことも確かめる
+|SITE-12 |`scripts/check-site.sh` |本番のビルド結果の全 HTML の `<footer>` に、`baseURL` を前に付けた `/credits/` へのリンクがある。ヘッダーの `<nav>` に `/credits/` がない
+|CR-01 |`scripts/check-site.sh` |本番のビルド結果の `credits/index.html` の `<h2>` の順と `id`
+|CR-02 |`scripts/check-site.sh` |本番のビルド結果の第三者の配布物の節に「Open Props」「Noto Sans JP」と、2 つのライセンス文書へのリンクがあり、リンク先のファイルが `public/` にある（SITE-10 の検査とも重なる）
+|CR-03 |`scripts/check-site.sh` |本番のビルド結果の外部サービスの節に `youtube-nocookie.com` の語と、`href="https://policies.google.com/privacy"` に `target="_blank"`・`rel="noopener"` のリンクがある
+|CR-04 |`scripts/check-site.sh` |本番のビルド結果の作品の利用条件の節に、空でない文がある
+|CR-05 |`scripts/check-site.sh` |SITE-12 の検査と同じ（ヘッダーの `<nav>` に `/credits/` がない）
 |===
 
 == 範囲外

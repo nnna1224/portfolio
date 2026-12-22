@@ -1,6 +1,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} | {{ site.Title }}{{ end }}</title>
+{{- /* ページの説明（site.adoc の SITE-09）：description、作品は summary、なければサイトの既定の説明 */}}
+<meta name="description" content="{{ or .Params.summary .Description site.Params.description }}">
+{{- if eq .Kind "404" }}
+<meta name="robots" content="noindex">
+{{- end }}
 {{- /* Open Props（無改変）の後にサイトの CSS を続けて 1 ファイルにする（ADR-0004）。notebook.css は .notebook の下だけに効く（ADR-0007） */}}
 {{- $css := slice
   (resources.Get "vendor/open-props/open-props.min.css")

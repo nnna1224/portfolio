@@ -1,0 +1,11 @@
+{{ define "main" }}
+  {{- /* 404（docs/spec/site.adoc の SITE-08）。どの深さで表示されても解決するよう、baseURL を前に付けた絶対パスにする */}}
+  <main class="page">
+    <h1>ページが見つかりません</h1>
+    <ul>
+      <li><a href="{{ site.Home.RelPermalink }}">トップへ</a></li>
+      <li><a href="{{ relURL "works/" }}">作品の一覧へ</a></li>
+      <li><a href="{{ relURL "notes/" }}">ノートの一覧へ</a></li>
+    </ul>
+  </main>
+{{ end }}

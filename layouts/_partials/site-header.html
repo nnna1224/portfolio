@@ -1,0 +1,18 @@
+{{- /*
+  共通のヘッダー（docs/spec/site.adoc の SITE-02〜SITE-04）。JS を使わず、狭い画面では折り返す。
+  今いるページの項目に aria-current="page"、今いる欄の親の項目に aria-current="true" を付ける
+*/ -}}
+{{- $here := .RelPermalink -}}
+<header class="site-header">
+  <nav aria-label="サイト">
+    <a class="site-name" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
+    <ul>
+      {{- range slice (dict "name" "About" "path" "about/") (dict "name" "Works" "path" "works/") (dict "name" "Notes" "path" "notes/") }}
+        {{- $url := relURL .path }}
+        {{- $current := cond (eq $here $url) "page" (cond (hasPrefix $here $url) "true" "") }}
+        <li><a href="{{ $url }}"{{ with $current }} aria-current="{{ . }}"{{ end }}>{{ .name }}</a></li>
+      {{- end }}
+    </ul>
+  </nav>
+</header>
+{{- /**/ -}}

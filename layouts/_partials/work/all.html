@@ -1,0 +1,13 @@
+{{- /* 下書きでない作品をすべて検証して返す（works.adoc の WK-13・WK-14）。入力は使わない */ -}}
+{{- $works := slice -}}
+{{- with site.GetPage "/works" -}}
+  {{- range .RegularPages -}}
+    {{- with partial "work/model.html" . }}{{ $works = $works | append . }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- $featured := where $works "featured" true -}}
+{{- if gt (len $featured) 3 -}}
+  {{- $titles := slice }}{{ range $featured }}{{ $titles = $titles | append .title }}{{ end -}}
+  {{- errorf "works: featured の作品は 3 本以下にします（%d 本：%s）" (len $featured) (delimit $titles "、") -}}
+{{- end -}}
+{{- return $works -}}

@@ -82,7 +82,7 @@
               mapfile -t elmFiles < <(find elm/src elm/tests -name '*.elm' -not -path '*/Generated/*')
               elm-format --validate "''${elmFiles[@]}"
               ${tests}/bin/tests
-              ${build}/bin/build
+              elm-islands
               check-site
             '';
           };

@@ -1,0 +1,141 @@
+{{- /*
+  作品の front matter を検証し、表示に使う値にする（docs/spec/works.adoc の WK-04〜WK-08・WK-10・WK-16）。
+  検証はこの partial にだけ書く。失敗の理由をすべて集め、作品のパスと項目の名前を示して errorf でビルドを止める。
+  入力：作品のページ。返す値：検証済みの作品（失敗したときは空の dict）
+*/ -}}
+{{- $p := . -}}
+{{- $fm := $p.Params -}}
+{{- $errs := slice -}}
+
+{{- /* 必須の文字列（WK-05） */ -}}
+{{- range slice "title" "kind" "summary" "start" -}}
+  {{- if not (strings.TrimSpace (printf "%v" (or (index $fm .) ""))) -}}
+    {{- $errs = $errs | append (printf "%s がありません" .) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* 種類（WK-04）。一覧の順と同じ置き場所（hugo.toml の params.works.kinds）から読む */ -}}
+{{- $kindLabel := "" -}}
+{{- range site.Params.works.kinds -}}
+  {{- if eq .key $fm.kind -}}{{ $kindLabel = .label }}{{ end -}}
+{{- end -}}
+{{- if and $fm.kind (not $kindLabel) -}}
+  {{- $errs = $errs | append (printf "kind（%v）は種類の一覧にありません" $fm.kind) -}}
+{{- end -}}
+
+{{- /* 期間（WK-06・WK-15） */ -}}
+{{- $period := dict -}}
+{{- if $fm.start -}}
+  {{- $period = partial "period.html" (dict "start" $fm.start "end" (index $fm "end") "ongoing" "制作中") -}}
+  {{- with $period.error }}{{ $errs = $errs | append . }}{{ end -}}
+{{- end -}}
+
+{{- /* チーム（WK-07） */ -}}
+{{- $size := $fm.team_size -}}
+{{- $roles := slice -}}
+{{- if not (isset $fm "team_size") -}}
+  {{- $errs = $errs | append "team_size がありません" -}}
+{{- else if or (not (in (slice "int" "int64" "uint64") (printf "%T" $size))) (lt (int $size) 1) -}}
+  {{- $errs = $errs | append "team_size は 1 以上の整数で書きます" -}}
+{{- else -}}
+  {{- with $fm.roles }}{{ if reflect.IsSlice . }}{{ $roles = . }}{{ end }}{{ end -}}
+  {{- if and (ge (int $size) 2) (not $roles) -}}
+    {{- $errs = $errs | append "roles がありません（team_size が 2 以上の作品は担当を書きます）" -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* 先頭のメディア（WK-08）：画像・文章・絵文字のちょうど 1 つ */ -}}
+{{- $hero := dict -}}
+{{- $h := $fm.hero -}}
+{{- if not (reflect.IsMap $h) -}}
+  {{- $errs = $errs | append "hero がありません（image・text・emoji のどれか 1 つを書きます）" -}}
+{{- else -}}
+  {{- $forms := slice -}}
+  {{- range slice "image" "text" "emoji" }}{{ if isset $h . }}{{ $forms = $forms | append . }}{{ end }}{{ end -}}
+  {{- if ne (len $forms) 1 -}}
+    {{- $errs = $errs | append "hero は image・text・emoji のどれか 1 つだけを書きます" -}}
+  {{- else -}}
+    {{- $form := index $forms 0 -}}
+    {{- $value := strings.TrimSpace (printf "%v" (index $h $form)) -}}
+    {{- $alt := strings.TrimSpace (printf "%v" (or $h.alt "")) -}}
+    {{- if not $value -}}
+      {{- $errs = $errs | append (printf "hero.%s が空です" $form) -}}
+    {{- else if and (ne $form "text") (not $alt) -}}
+      {{- $errs = $errs | append "hero.alt がありません（画像と絵文字には代替文を書きます）" -}}
+    {{- else if eq $form "image" -}}
+      {{- $img := $p.Resources.Get $value -}}
+      {{- if or (not $img) (ne $img.ResourceType "image") (eq $img.MediaType.SubType "svg") -}}
+        {{- $errs = $errs | append (printf "hero.image（%s）は作品のディレクトリにある画像（SVG でない）にします" $value) -}}
+      {{- else -}}
+        {{- $hero = dict "form" "image" "image" $img "alt" $alt -}}
+      {{- end -}}
+    {{- else -}}
+      {{- $hero = dict "form" $form "value" $value "alt" $alt -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* 動画（WK-16）：YouTube の動画 ID だけ。iframe のドメインを固定するため URL は受け付けない */ -}}
+{{- $video := "" -}}
+{{- if isset $fm "video" -}}
+  {{- $video = printf "%v" $fm.video -}}
+  {{- if not (findRE `^[A-Za-z0-9_-]+$` $video) -}}
+    {{- $errs = $errs | append "video は YouTube の動画 ID（英数字・_・-）だけを書きます（URL は書きません）" -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* リンク（WK-10） */ -}}
+{{- $linkNames := dict "play" "遊ぶ" "source" "ソースコード" "video" "動画" "site" "サイト" "publication" "掲載先" "paper" "論文" -}}
+{{- $links := slice -}}
+{{- range $fm.links -}}
+  {{- $url := printf "%v" (or .url "") -}}
+  {{- if not (isset $linkNames (printf "%v" .type)) -}}
+    {{- $errs = $errs | append (printf "links の type（%v）は play・source・video・site・publication・paper のどれかにします" .type) -}}
+  {{- else if not (findRE `^(https://|/([^/]|$))` $url) -}}
+    {{- $errs = $errs | append (printf "links の url（%s）は https:// か、/ で始まるサイト内のパス（// は不可）にします" $url) -}}
+  {{- else -}}
+    {{- $external := hasPrefix $url "https://" -}}
+    {{- $links = $links | append (dict
+      "label" (or .label (index $linkNames .type))
+      "url" (cond $external $url (relURL (strings.TrimPrefix "/" $url)))
+      "external" $external) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* Top の順（top.adoc の TOP-04）：weight は 1 以上。Hugo が front matter の weight を整数に丸めるので、整数かどうかは見分けない */ -}}
+{{- $weight := 999999 -}}
+{{- if isset $fm "weight" -}}
+  {{- if lt (int $fm.weight) 1 -}}
+    {{- $errs = $errs | append "weight は 1 以上で書きます" -}}
+  {{- else -}}
+    {{- $weight = int $fm.weight -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $work := dict -}}
+{{- if $errs -}}
+  {{- errorf "%s: %s" (strings.TrimPrefix "/" $p.Path) (delimit $errs "、") -}}
+{{- else -}}
+  {{- $dateKey := $period.endKey -}}
+  {{- $work = dict
+    "title" $p.Title
+    "url" $p.RelPermalink
+    "kind" $fm.kind
+    "kindLabel" $kindLabel
+    "summary" $fm.summary
+    "genre" $fm.genre
+    "period" $period
+    "teamSize" (int $size)
+    "roles" $roles
+    "tech" (or $fm.tech slice)
+    "hero" $hero
+    "video" $video
+    "links" $links
+    "featured" (eq $fm.featured true)
+    "listKey" (cond $period.ongoing
+      (printf "0-%06d-%s" (sub 999999 $period.startKey) $p.Title)
+      (printf "1-%06d-%06d-%s" (sub 999999 $period.endKey) (sub 999999 $period.startKey) $p.Title))
+    "featuredKey" (printf "%06d-%06d-%s" $weight (sub 999999 $dateKey) $p.Title)
+  -}}
+{{- end -}}
+{{- return $work -}}

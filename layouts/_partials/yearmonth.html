@@ -1,0 +1,12 @@
+{{- /*
+  "YYYY-MM" を読む（純粋。docs/spec/about.adoc の AB-10、works.adoc の WK-06）。
+  返す値：形が正しければ { ok: true, key: YYYYMM の整数, label: "YYYY年M月" }、違えば { ok: false }
+*/ -}}
+{{- $s := printf "%v" . -}}
+{{- $r := dict "ok" false -}}
+{{- if findRE `^\d{4}-(0[1-9]|1[0-2])$` $s -}}
+  {{- $y := int (substr $s 0 4) -}}
+  {{- $m := int (strings.TrimPrefix "0" (substr $s 5 2)) -}}
+  {{- $r = dict "ok" true "key" (add (mul $y 100) $m) "label" (printf "%d年%d月" $y $m) -}}
+{{- end -}}
+{{- return $r -}}

@@ -1,0 +1,11 @@
+{{- /* 作品のカード（works.adoc の WK-03、top.adoc の TOP-04）。カード全体が作品ページへのリンク */ -}}
+<a class="work-card" href="{{ .url }}">
+  {{ partial "work/hero.html" (dict "hero" .hero "thumb" true) }}
+  <span class="work-card-body">
+    <strong>{{ .title }}</strong>
+    <span class="work-card-meta">{{ .kindLabel }} · {{ .period.label }}</span>
+    <span>{{ .summary }}</span>
+    {{- with .roles }}<span class="work-card-meta">担当：{{ delimit . "、" }}</span>{{ end }}
+  </span>
+</a>
+{{- /**/ -}}

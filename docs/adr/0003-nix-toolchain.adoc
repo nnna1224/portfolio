@@ -1,5 +1,6 @@
 = ADR-0003: ツールとコマンドを Nix flake で管理する
 :status: Accepted
+:amended: 2026-12-22（`check` が `build` を実行しない形に補記）
 :date: 2026-12-21
 
 == Context
@@ -24,6 +25,9 @@
 . `tests`：Elm のテスト（SB-01〜04）
 . `build`：Elm のアイランドと Hugo（警告で失敗する `--panicOnWarning`）
 . `check-site`：ビルドした `public/` の確認（FNT-04、VND-03）
+* 2026-12-22 補記（利用者の判断）：上の 5 の `build` を `check` から外した。今の `check` は、4 の後に `elm-islands` を実行し、`check-site` が一時ディレクトリに `build` と同じ設定（`--gc --minify --panicOnWarning`）でビルドして確かめる。
+** 理由：`build` が書く `public/` は、`dev`（`hugo server`）と同時に動かすと上書きし合い、検査が別のビルドの結果を読むことがあった。
+** 影響：`build` コマンドそのものは `check` で実行されない。`build` と `check-site` のビルドの設定は揃えておく。
 * Hugo のテンプレート（`layouts/`）、第三者の配布物（`vendor/`）、Elm が管理する `elm/elm.json` は Biome の対象から外す。
 
 == Consequences

@@ -2,7 +2,7 @@
 baseURL = "/"
 locale = "ja"
 defaultContentLanguage = "ja"
-title = "Portfolio"
+title = "原凪利"
 # 分類（タグなど）は使うと決めるまで出力しない
 disableKinds = ["taxonomy", "term"]
 
@@ -28,6 +28,18 @@ disableKinds = ["taxonomy", "term"]
 [params.notebook]
   gap = 34
 
+# Hugo 組み込みの埋め込み用 shortcode（youtube など）を止める。
+# 動画は作品の video からだけ埋め込み、WK-16 の検証（ID だけ・youtube-nocookie.com）を必ず通す
+[privacy]
+  [privacy.youtube]
+    disable = true
+  [privacy.vimeo]
+    disable = true
+  [privacy.x]
+    disable = true
+  [privacy.instagram]
+    disable = true
+
 [markup.goldmark]
   # 段落に単独で置いた画像を <p> で包まない。render hook が <figure> にする（NB-20）
   [markup.goldmark.parser]
@@ -39,3 +51,75 @@ disableKinds = ["taxonomy", "term"]
 # コードブロックに配色の style を書かない（暗い背景がノートの罫線を隠すため）。配色の CSS は持たない
 [markup.highlight]
   noClasses = false
+
+# サイト全体の既定の説明。ページに description（作品は summary）がなければ使う（docs/spec/site.adoc の SITE-09）
+[params]
+  description = "原凪利（nnna1224）のポートフォリオ。ゲーム・Web・イラスト・文章の制作と、自然言語処理の研究。（仮の文）"
+
+# 表示名：本名を主に、ハンドル名を副にする（site.adoc の Q-SITE-2、top.adoc の TOP-01）
+[params.author]
+  name = "原凪利"
+  handle = "nnna1224"
+
+# Top の肩書きと得意分野（top.adoc の TOP-02・TOP-03）。文はサンプルで、作者が後で書く。
+# 得意分野は 3〜6 項目。範囲の外か name の重複でビルドが失敗する
+[params.top]
+  tagline = "山梨大学でコンピュータ科学を学ぶ学生。体験に寄り添うゲームと Web を作り、自然言語処理を研究しています。（仮の文）"
+  [[params.top.focus]]
+    name = "UI/UX デザイン"
+    description = "ゲームや Web の画面と体験を設計する。（仮の文）"
+  [[params.top.focus]]
+    name = "ゲームシステムプログラミング"
+    description = "Unity と C# でゲームの仕組みを作る。（仮の文）"
+  [[params.top.focus]]
+    name = "イラスト・ビジュアル素材"
+    description = "2D イラストとキャラクターデザイン。（仮の文）"
+  [[params.top.focus]]
+    name = "Web・開発インフラ"
+    description = "サイトの構築と、開発環境・手順の整備。（仮の文）"
+  [[params.top.focus]]
+    name = "自然言語処理（機械翻訳）の研究"
+    description = "低資源言語の機械翻訳を NMT と LLM で改善する。（仮の文）"
+  [[params.top.focus]]
+    name = "文章作品"
+    description = "小説などの文章を書く。（仮の文）"
+
+# 作品の種類。この順で一覧のまとまりを作る（works.adoc の WK-02・WK-04）
+[[params.works.kinds]]
+  key = "game"
+  label = "ゲーム"
+[[params.works.kinds]]
+  key = "web"
+  label = "Web"
+[[params.works.kinds]]
+  key = "illustration"
+  label = "イラスト"
+[[params.works.kinds]]
+  key = "writing"
+  label = "文章"
+[[params.works.kinds]]
+  key = "research"
+  label = "研究"
+
+# 外部リンクの置き場所。URL はここにだけ書き、フッターと About が読む（site.adoc の SITE-06・SITE-07）
+[[params.social]]
+  key = "github"
+  label = "GitHub"
+  url = "https://github.com/nnna1224"
+[[params.social]]
+  key = "x"
+  label = "X"
+  url = "https://x.com/nh7cs"
+[[params.social]]
+  key = "youtube"
+  label = "YouTube"
+  url = "https://www.youtube.com/@nh7cs"
+[[params.social]]
+  key = "pixiv"
+  label = "pixiv"
+  url = "https://www.pixiv.net/users/100585348"
+[[params.social]]
+  key = "g2"
+  label = "G^2（ゲーム制作サークル）"
+  url = "https://g-2-yama.github.io"
+

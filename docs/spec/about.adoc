@@ -3,7 +3,7 @@
 
 作者を深く知りたい人のためのページ。GitHub プロフィール README の節を、サイトの 1 ページに移す（README に「ある程度準拠」する。利用者の方針、2026-12-22）。Top（`top.adoc`）が 30 秒で伝える要約で、About はその詳細。共通の枠は `site.adoc`。
 
-この仕様は要件の整理だけで、実装は含まない。トレーサビリティの検査はすべて未実装（予定）。未決事項（この仕様の最後）は推奨案の形で要件に書いており、利用者が決めたら要件を直す。サイト内のパスの書き方（`baseURL` から見たパス）は `site.adoc` に従う。
+この仕様は要件の整理から始めた。R1 の実装（プロトタイプ）があり、トレーサビリティの検査は `scripts/check-site.sh` にある（未実装のものは表に理由を書く）。未決事項（この仕様の最後）は推奨案の形で要件に書いており、利用者が決めたら要件を直す。サイト内のパスの書き方（`baseURL` から見たパス）は `site.adoc` に従う。
 
 == 採用した原則
 * REQ-IM：README の各節を、About に入れる目的（経歴と技術の幅を確かめる）につながるかで選ぶ。
@@ -201,23 +201,23 @@ Feature: About
 |===
 
 == トレーサビリティ
-検査はすべて未実装（予定）。予定の検査先は `scripts/check-site.sh`。ビルドが失敗するはずの見本は `testdata/broken/` に、境界の見本は `testdata/about/` に置く（予定）。年表の並びと期間の表示は、一時サイトのビルド結果で確かめる。
+検査は `scripts/check-site.sh`。年表の並びと期間の表示は本番のビルド結果（`data/timeline.toml` は README の 7 件）で確かめる。ビルドが失敗するはずの例と境界の例は、本番の `content/`・`data/` を写して書き換えた一時サイトで確かめる（見本のファイルを置かず、検査の中で書き換える）。
 
 [cols="1,3,3"]
 |===
 |ID |検査 |方法
 
-|AB-01 |`scripts/check-site.sh`（予定） |本番のビルド結果の `about/index.html` の `<h2>` の順と `id`。`<details>` がない（節を折りたたまない。Q-AB-1）
-|AB-02 |`scripts/check-site.sh`（予定） |本番のビルド結果の自己紹介の節に、AB-02 の括弧の語がすべてあり、`g2` の URL へのリンクがある
-|AB-03 |`scripts/check-site.sh`（予定） |本番のビルド結果の何をしているかの節の `<li>` が 6 つで、各 `<li>` の最初の子要素の文が AB-03 の 6 つの名前と順に一致し、その後に説明の文がある
-|AB-04 |`scripts/check-site.sh`（予定） |研究の作品がある一時サイトでリンクがあり、ない一時サイトでリンクがない
-|AB-05 |`scripts/check-site.sh`（予定） |本番のビルド結果の経験の節に「詳細」と「公開」の語、「代表」の語がある
-|AB-06 |`scripts/check-site.sh`（予定） |README の 7 件の見本の一時サイトで、行の順・期間の文字列（同じ月・現在の例を含む）・リンク先
-|AB-07 |`scripts/check-site.sh`（予定） |見本の一時サイトで、3 段階の見出しの順、各段階の分野の見出し、全技術の名前の文字。技術スタックの節に `<img` がない
-|AB-08 |`scripts/check-site.sh`（予定） |本番のビルド結果の外部リンクの節に、置き場所の全 URL
-|AB-09 |`scripts/check-site.sh`（予定） |重複のある見本（`testdata/broken/` に予定）でビルドが失敗し、出力に技術の名前がある
-|AB-10 |`scripts/check-site.sh`（予定） |`end < start` の見本と `2024-1` の見本でビルドが失敗する。`start = end` の見本は通る（境界）
-|AB-11 |`scripts/check-site.sh`（予定） |存在しない slug と下書きの作品を指す見本でビルドが失敗する
+|AB-01 |`scripts/check-site.sh` |本番のビルド結果の `about/index.html` の `<h2>` の順と `id`。`<details>` がない（節を折りたたまない。Q-AB-1）
+|AB-02 |`scripts/check-site.sh` |本番のビルド結果の自己紹介の節に、AB-02 の括弧の語がすべてあり、`g2` の URL へのリンクがある
+|AB-03 |`scripts/check-site.sh` |本番のビルド結果の何をしているかの節の `<li>` が 6 つで、各 `<li>` の最初の子要素の文が AB-03 の 6 つの名前と順に一致し、その後に説明の文がある
+|AB-04 |`scripts/check-site.sh` |研究の作品がある一時サイトでリンクがあり、ない一時サイトでリンクがない
+|AB-05 |`scripts/check-site.sh` |本番のビルド結果の経験の節に「詳細」と「公開」の語、「代表」の語がある
+|AB-06 |`scripts/check-site.sh` |本番のビルド結果（README の 7 件）で、行の順・期間の文字列（同じ月・現在の例を含む）・リンク先
+|AB-07 |`scripts/check-site.sh` |本番のビルド結果で、3 段階の見出しの順、各段階の分野の見出し、全技術の名前の文字。技術スタックの節に `<img` がない
+|AB-08 |`scripts/check-site.sh` |本番のビルド結果の外部リンクの節に、置き場所の全 URL
+|AB-09 |`scripts/check-site.sh` |本番の `data/skills.toml` に Experienced の `Python` を足した一時サイトでビルドが失敗し、出力に技術の名前がある
+|AB-10 |`scripts/check-site.sh` |本番の年表を書き換えた一時サイトで、`end < start` と `2024-1` はビルドが失敗する。`start = end` は本番の音楽ゲームの行で通る（境界）
+|AB-11 |`scripts/check-site.sh` |本番の年表の `work` を存在しない slug（`typo`）と下書きの作品（`testdata/works/sample-draft`）に書き換えた一時サイトでビルドが失敗する
 |===
 
 == 決まったこと（利用者の回答、2026-12-22）

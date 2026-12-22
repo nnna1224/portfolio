@@ -1,0 +1,5 @@
+{{- /* 本文から外部リンクを置き場所（hugo.toml の params.social）の key で参照する（site.adoc の SITE-06）。中身がリンクの文になる */ -}}
+{{- $key := .Get 0 -}}
+{{- $link := index (where site.Params.social "key" $key) 0 -}}
+{{- if not $link }}{{ errorf "%s: social の key（%s）が params.social にありません" .Page.Path $key }}{{ end -}}
+{{- partial "external-link.html" (dict "url" $link.url "label" (.Inner | strings.TrimSpace)) -}}
