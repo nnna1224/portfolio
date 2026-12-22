@@ -1,0 +1,11 @@
+{{ define "main" }}
+  {{- /* ノートのページ（docs/spec/notes.adoc の NB-03） */}}
+  <main class="notebook">
+    <article>
+      <h1>{{ .Title }}</h1>
+      <p>{{ partial "notebook-date.html" . }}</p>
+      {{ .Content }}
+    </article>
+    <p><a href="{{ .Parent.RelPermalink }}">ノートの一覧へ</a></p>
+  </main>
+{{ end }}

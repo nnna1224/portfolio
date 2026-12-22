@@ -1,0 +1,193 @@
+/* ノートの欄のノート風：和紙の背景に横罫線とドット（docs/spec/notes.adoc、ADR-0007）。
+   セレクタはすべて .notebook で始め、ほかのページには効かせない（NB-04）。演出は書かない（NB-12）。
+   本文の行・罫線・ブロックの高さと上下の余白をすべて行間 g の倍数にして、文字を罫線に載せる（NB-10） */
+
+.notebook {
+  /* 紙の寸法（NB-11）。寸法の数値はここにだけ書き、ほかの宣言は変数を参照する */
+  /* 行間 g = 罫線の間隔。hugo.toml の params.notebook.gap と同じ値 */
+  --nb-gap: 34px;
+  /* ドットの間隔 2g */
+  --nb-dot-pitch: 68px;
+  /* 文字の大きさ f = round(0.6g) */
+  --nb-font: 20px;
+  /* 罫線の位置：行ボックスの上端から漢字の字面の下端まで round(g/2 + 0.556f) */
+  --nb-rule: 28px;
+  --nb-ink-rule: rgba(60, 52, 36, 0.13);
+  --nb-ink-dot: rgba(60, 52, 36, 0.3);
+  --nb-kinari: rgba(205, 194, 167, 0.14);
+
+  min-height: 100dvh;
+  /* 上の余白を g の倍数にして、罫線の周期の原点を本文の 1 行目の行ボックスの上端に揃える（NB-09） */
+  padding-block: calc(2 * var(--nb-gap));
+  padding-inline: max(1rem, (100% - 680px) / 2);
+  color: #1f1f1f;
+  font-size: var(--nb-font);
+  line-height: var(--nb-gap);
+  /* 上から：ドット、罫線（紙と一緒に動く）、繊維と粒のノイズ（紙と一緒に動く）、和紙の光 2 つ（画面に固定） */
+  background-color: #f7f5ee;
+  background-image:
+    radial-gradient(
+      circle 1.3px at 50% calc(var(--nb-rule) + 0.5px),
+      var(--nb-ink-dot) 70%,
+      transparent
+    ),
+    linear-gradient(
+      transparent var(--nb-rule),
+      var(--nb-ink-rule) var(--nb-rule) calc(var(--nb-rule) + 1px),
+      transparent calc(var(--nb-rule) + 1px)
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .2' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .46 0 0 0 0 .28 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 30% 25%, rgba(255, 253, 246, 0.6), transparent 60%),
+    radial-gradient(ellipse at 80% 85%, var(--nb-kinari), transparent 55%);
+  background-size:
+    var(--nb-dot-pitch) var(--nb-gap),
+    100% var(--nb-gap),
+    260px 260px,
+    160px 160px,
+    auto,
+    auto;
+  /* ドットのタイルの中心を紙の横の中心に置く（NB-07） */
+  background-position:
+    50% 0,
+    0 0,
+    0 0,
+    0 0,
+    0 0,
+    0 0;
+  background-repeat: repeat, repeat, repeat, repeat, no-repeat, no-repeat;
+  background-attachment: scroll, scroll, scroll, scroll, fixed, fixed;
+}
+
+/* ブロック：行の高さと上下の余白は g の倍数（NB-10） */
+.notebook h1 {
+  margin-block: 0;
+  font-size: 1.5em;
+  font-weight: normal;
+  line-height: calc(2 * var(--nb-gap));
+}
+
+.notebook :is(h2, h3) {
+  margin-block: var(--nb-gap) 0;
+  font-weight: normal;
+  line-height: var(--nb-gap);
+}
+
+.notebook h2 {
+  font-size: 1.2em;
+}
+
+.notebook h3 {
+  font-size: 1em;
+}
+
+.notebook :is(p, ul, ol, blockquote, pre) {
+  margin-block: 0 var(--nb-gap);
+}
+
+.notebook :is(ul, ol) {
+  padding-inline-start: 1.5em;
+}
+
+.notebook li > :is(ul, ol) {
+  margin-block: 0;
+}
+
+.notebook blockquote {
+  margin-inline: 0;
+  padding-inline-start: 1em;
+  border-inline-start: 3px solid var(--nb-ink-rule);
+}
+
+.notebook pre {
+  /* 横スクロールバーで下の文字がずれないよう折り返す */
+  white-space: pre-wrap;
+  font-size: 0.85em;
+  line-height: var(--nb-gap);
+}
+
+/* 日本語の等幅フォントがない環境でも、日本語は本文の書体で出す（豆腐にしない） */
+.notebook :is(code, pre) {
+  font-family: ui-monospace, monospace, "Noto Sans JP";
+}
+
+/* インラインの要素：行ボックスを g より高くしない */
+.notebook :is(a, code, sup, sub, small) {
+  line-height: 1;
+  vertical-align: baseline;
+}
+
+.notebook sup {
+  position: relative;
+  inset-block-start: -0.5em;
+  font-size: 0.75em;
+}
+
+.notebook sub {
+  position: relative;
+  inset-block-start: 0.25em;
+  font-size: 0.75em;
+}
+
+/* 一覧：1 項目 1 行。長い題名は末尾を省く（NB-02） */
+.notebook .notebook-list {
+  padding-inline-start: 0;
+  list-style: none;
+}
+
+.notebook .notebook-list li {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 画像：枠の高さを、表示の幅から g の倍数に丸める（NB-14〜NB-16） */
+.notebook figure {
+  container-type: inline-size;
+  margin-block: var(--nb-gap);
+  margin-inline: 0;
+}
+
+.notebook figure img {
+  display: block;
+  width: min(100%, var(--nb-w));
+  /* round() に対応しない環境の代わり：元の大きさから計算した行数（NB-15） */
+  height: calc(var(--nb-rows) * var(--nb-gap));
+  /* biome-ignore lint/suspicious/noDuplicateProperties: 上は round() に対応しない環境の代わり（NB-15） */
+  height: max(
+    var(--nb-gap),
+    round(nearest, calc(min(100cqi, var(--nb-w)) * var(--nb-ratio)), var(--nb-gap))
+  );
+  object-fit: cover;
+}
+
+.notebook figcaption {
+  line-height: var(--nb-gap);
+}
+
+/* 表：横線はノートの罫線を使い、各行の高さを g にする（NB-17〜NB-19）。
+   包む要素の高さはテンプレートが (行数 + 1) × g に固定し、最後の 1 行分の空きにスクロールバーを出す */
+.notebook .notebook-table {
+  margin-block: var(--nb-gap) 0;
+  padding-bottom: var(--nb-gap);
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.notebook table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+.notebook :is(th, td) {
+  padding-block: 0;
+  padding-inline: 0.5em;
+  border-inline: 1px solid var(--nb-ink-rule);
+  font-weight: normal;
+  line-height: var(--nb-gap);
+  white-space: nowrap;
+}
+
+.notebook th {
+  background-color: var(--nb-kinari);
+}

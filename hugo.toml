@@ -22,3 +22,20 @@ disableKinds = ["taxonomy", "term"]
     source = "vendor"
     target = "static/vendor"
     files = ["! SHA256SUMS"]
+
+# ノートの欄の行間 g（px）。画像の行数と表の高さを計算するテンプレートが読む。
+# assets/css/notebook.css の --nb-gap と同じ値にする（docs/spec/notes.adoc の NB-11）
+[params.notebook]
+  gap = 34
+
+[markup.goldmark]
+  # 段落に単独で置いた画像を <p> で包まない。render hook が <figure> にする（NB-20）
+  [markup.goldmark.parser]
+    wrapStandAloneImageWithinParagraph = false
+  # 本文の上付き（x^2^）。下付き（~）は打ち消し線（~~）とぶつかるので有効にしない
+  [markup.goldmark.extensions.extras.superscript]
+    enable = true
+
+# コードブロックに配色の style を書かない（暗い背景がノートの罫線を隠すため）。配色の CSS は持たない
+[markup.highlight]
+  noClasses = false

@@ -1,0 +1,15 @@
+{{ define "main" }}
+  {{- /* ノートの欄の一覧（docs/spec/notes.adoc の NB-02）。1 項目 1 行、日付の新しい順 */}}
+  <main class="notebook">
+    <h1>{{ .Title }}</h1>
+    {{- with .Pages.ByDate.Reverse }}
+      <ul class="notebook-list">
+        {{- range . }}
+          <li>{{ partial "notebook-date.html" . }} <a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
+        {{- end }}
+      </ul>
+    {{- else }}
+      <p>まだノートはありません</p>
+    {{- end }}
+  </main>
+{{ end }}

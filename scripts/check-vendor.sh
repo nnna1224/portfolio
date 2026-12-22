@@ -12,10 +12,35 @@ echo "[VND-02] Open Props と同じディレクトリに、著作権表示を含
 grep -q "MIT License" vendor/open-props/LICENSE
 grep -q "Copyright (c) 2021 Adam Argyle" vendor/open-props/LICENSE
 
-echo "[FNT-03] CSS の url() は自サイトのフォントだけを参照する"
-urls=$(grep -ohE 'url\([^)]*\)' assets/css/*.css)
-if [ "$urls" != 'url("../vendor/noto-sans-jp/NotoSansJP-Regular.otf")' ]; then
-  echo "想定外の url()：" >&2
-  echo "$urls" >&2
+echo "[FNT-03] CSS の url() は自サイトの相対パスと data: だけで、外部の URL を参照しない"
+# url() を 1 つずつ取り出す。引用符の対で取り出すので、data: の SVG の中の url(%23f) で切れない
+css_urls() {
+  grep -ohE "url\(\"[^\"]*\"\)|url\('[^']*'\)|url\([^\"')][^)]*\)" "$@" |
+    sed -E "s/^url\(['\"]?//; s/['\"]?\)$//"
+}
+# 許さない URL を出力する：スキーム（http: など）つき、// で始まる、/ で始まる（自サイトの相対パスでない）
+disallowed() {
+  grep -vE '^data:' | grep -E '^([A-Za-z][A-Za-z0-9+.-]*:|/)' || true
+}
+example() {
+  local css=$1 want=$2 got
+  got=$(printf "%s\n" "$css" | css_urls | disallowed)
+  if [ "$got" != "$want" ]; then
+    echo "例が合わない：$css → 「$got」（期待：「$want」）" >&2
+    exit 1
+  fi
+}
+example 'a { src: url("../vendor/noto-sans-jp/NotoSansJP-Regular.otf"); }' ''
+example "a { background: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect filter='url(%23f)'/%3E%3C/svg%3E\"); }" ''
+example 'a { background: url("https://example.com/a.png"), url(x.png); }' 'https://example.com/a.png'
+example "a { background: url('//cdn.example.com/a.png'); }" '//cdn.example.com/a.png'
+example 'a { background: url(/a.png); }' '/a.png'
+example "a { background: url(\"data:image/svg+xml,%3Csvg%3E%3Crect filter='url(%23f)'/%3E%3C/svg%3E\"), url(http://x.test/b); }" 'http://x.test/b'
+
+bad=$(css_urls assets/css/*.css | disallowed)
+if [ -n "$bad" ]; then
+  echo "外部の URL を参照している：" >&2
+  echo "$bad" >&2
   exit 1
 fi
+grep -qF 'url("../vendor/noto-sans-jp/NotoSansJP-Regular.otf")' assets/css/main.css

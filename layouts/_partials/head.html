@@ -1,9 +1,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} | {{ site.Title }}{{ end }}</title>
-{{- /* Open Props（無改変）の後にサイトの CSS を続けて 1 ファイルにする（ADR-0004） */}}
+{{- /* Open Props（無改変）の後にサイトの CSS を続けて 1 ファイルにする（ADR-0004）。notebook.css は .notebook の下だけに効く（ADR-0007） */}}
 {{- $css := slice
   (resources.Get "vendor/open-props/open-props.min.css")
   (resources.Get "css/main.css")
+  (resources.Get "css/notebook.css")
   | resources.Concat "css/site.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">

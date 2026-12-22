@@ -28,7 +28,7 @@ Node.js と npm は使わない。選んだ理由は [ADR-0001](docs/adr/0001-ad
 
 テストのコマンドが `test` ではなく `tests` なのは、bash の組み込みコマンド `test` が優先されて呼べないため。
 
-ドキュメントは [docs/README.md](docs/README.md)。
+ドキュメントは [docs/README.md](docs/README.md)。ノート（`/notes/`）の書き方は [docs/how-to/write-a-note.md](docs/how-to/write-a-note.md)。
 
 ## サードパーティの配布物
 `vendor/` に無改変で置き、ライセンス文書と一緒に `/vendor/<name>/` から配信する。無改変であることは `check` が `vendor/SHA256SUMS` で確かめる（[ADR-0004](docs/adr/0004-vendor-third-party-assets.adoc)）。
