@@ -88,6 +88,10 @@ disableKinds = ["taxonomy", "term"]
   [[params.top.focus]]
     name = "広報"
     description = "チラシ、動画作成"
+  # コンタクト（TOP-14）。keys は params.social の key をこの順に並べる（仮の文）
+  [params.top.contact]
+    lead = "制作や研究のご相談は、X か GitHub からお気軽にどうぞ。（仮の文）"
+    keys = ["x", "github", "youtube", "pixiv"]
 
 # 作品の種類。この順で一覧のまとまりを作る（works.adoc の WK-02・WK-04）
 [[params.works.kinds]]

@@ -488,6 +488,18 @@ echo "[TOP-06] Top の main に /about/ と /works/ へのリンクがある"
 grep -qxF /about/ <<< "$(attr href <<< "$top")"
 grep -qxF /works/ <<< "$(attr href <<< "$top")"
 
+echo "[TOP-11] Top は 身分証カード（h1）→ 作品 → コンタクト の順"
+test "$(grep -oE "<h1|<section class=(\"[^\"]*\"|[^ >]*) id=$q?[a-z]+" <<< "$top" | sed -E "s/.*id=[\"]?//" | tr "\n" " ")" = "<h1 works contact "
+
+echo "[TOP-14] コンタクトに、params.top.contact.keys の順で外部リンク（新しいタブ・noopener）がある"
+want=""
+for k in $(sed -nE 's/^ *keys = \[(.*)\]$/\1/p' hugo.toml | tr -d '",'); do
+  want+="$(awk -v k="$k" '/^\[\[params.social\]\]/{f=0} $0 ~ "key = \""k"\"" {f=1} f && /url = /{gsub(/.*url = "|"$/, ""); print; exit}' hugo.toml) "
+done
+contact=$(sed -E "s#.*<section class=${q}[^>]*contact${q} id=${q}contact[^>]*>##; s#</section>.*##" <<< "$top")
+test "$(attr href <<< "$contact" | grep '^https://' | tr '\n' ' ')" = "$want"
+test "$(grep -oF 'rel=noopener' <<< "$contact" | wc -l)" -eq "$(wc -w <<< "$want")"
+
 echo "[AB-01] About の <h2> が README の節の順で、それぞれに id があり、折りたたまない"
 about=$(part main "$pub/about/index.html")
 h2=$(grep -oE '<h2 id=[^>]+>[^<]+' <<< "$about" | sed -E 's/.*>//' | tr '\n' ' ')

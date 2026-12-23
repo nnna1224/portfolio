@@ -1,5 +1,5 @@
 {{ define "main" }}
-  {{- /* Top（docs/spec/top.adoc）：身分証カード（表示名・肩書き・経験）・代表作・入り口 */}}
+  {{- /* Top（docs/spec/top.adoc）：身分証カード（表示名・肩書き・経験）・作品・コンタクト */}}
   {{- $top := site.Params.top }}
   {{- $names := slice }}{{ range $top.focus }}{{ $names = $names | append .name }}{{ end }}
   {{- if or (lt (len $names) 3) (gt (len $names) 8) }}
@@ -11,6 +11,12 @@
   {{- $card := hugo.Data.idcard }}
   {{- $works := partial "work/all.html" . }}
   {{- $featured := sort (where $works "featured" true) "featuredKey" }}
+  {{- $contact := $top.contact }}
+  {{- $links := slice }}
+  {{- range $contact.keys }}
+    {{- $k := . }}
+    {{- with index (where site.Params.social "key" $k) 0 }}{{ $links = $links | append . }}{{ else }}{{ errorf "params.top.contact.keys: %s が params.social にありません" $k }}{{ end }}
+  {{- end }}
   <main class="page top">
     {{- /* カードの傾きは Elm のアイランドが CSS の変数 --tilt-x・--tilt-y を書く（TOP-09・TOP-10、ADR-0010） */}}
     <div data-elm-island="Islands.Parallax" hidden></div>
@@ -92,6 +98,16 @@
         </ol>
       {{- end }}
       <a class="more-link" href="{{ relURL "works/" }}">作品をすべて見る</a>
+    </section>
+    {{- /* コンタクト：一文と、外部のリンク（params.top.contact.keys の順。TOP-14） */}}
+    <section class="top-section contact" id="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">コンタクト</h2>
+      <p class="contact-lead">{{ $contact.lead }}</p>
+      <ul class="contact-links">
+        {{- range $links }}
+          <li>{{ partial "external-link.html" . }}</li>
+        {{- end }}
+      </ul>
     </section>
   </main>
 {{ end }}
