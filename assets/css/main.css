@@ -24,10 +24,6 @@
   navigation: auto;
 }
 
-:root {
-  font-family: "Noto Sans JP", sans-serif;
-}
-
 *,
 *::before,
 *::after {
@@ -38,86 +34,205 @@ body {
   margin: 0;
 }
 
-/* --- 共通の枠とページ（docs/spec/site.adoc）。ノートの紙（.notebook）と同じ生成りの地色に合わせ、簡素にする --- */
+/* --- 共通の枠とページ（docs/spec/site.adoc）。白い地・黒い文字・細い罫で、飾りを足さずに組む。
+   書体は自己ホストした Noto Sans JP だけにし、どの端末でも同じに見せる（ADR-0005） --- */
 :root {
-  --site-ink: #1f1f1f;
-  --site-muted: #5f5a4e;
-  --site-paper: #f7f5ee;
-  --site-line: rgba(60, 52, 36, 0.13);
-  --site-accent: #7a4a2a;
+  --site-ink: #111;
+  --site-muted: #666;
+  --site-paper: #fff;
+  --site-line: #111;
+  --site-hairline: #ddd;
+  --site-accent: #c8102e;
+  --header-h: 4.5rem;
+  font-family: "Noto Sans JP", sans-serif;
   color: var(--site-ink);
   background-color: var(--site-paper);
   line-height: 1.8;
 }
 
 a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+a:hover {
   color: var(--site-accent);
 }
 
-/* ヘッダー：JS を使わず、狭い画面では折り返す（SITE-04、QAS-SITE-1） */
+h1,
+h2,
+h3 {
+  line-height: 1.4;
+}
+
+/* ヘッダー：JS を使わず、狭い画面では折り返す（SITE-04、QAS-SITE-1）。
+   ヘッダー・フッター・Top は広い幅、ほかのページの本文は読みやすい幅にする */
 .site-header nav,
 .site-footer,
 .page {
-  max-width: 960px;
+  max-width: 1080px;
   margin-inline: auto;
-  padding-inline: var(--size-4);
+  padding-inline: var(--size-5);
 }
 
+.site-header nav,
+.site-footer,
+.top {
+  max-width: 1440px;
+  padding-inline: clamp(var(--size-4), 4vw, var(--size-9));
+}
+
+/* 余白を広く取り、下に細い罫を 1 本。ページを移っても動かさない（View Transitions で同じ要素として扱う） */
 .site-header {
-  border-bottom: 1px solid var(--site-line);
+  view-transition-name: site-header;
+}
+
+.site-header::after {
+  content: "";
+  display: block;
+  height: 1px;
+  background-color: var(--site-hairline);
+  transform-origin: left;
 }
 
 .site-header nav {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--size-2) var(--size-5);
+  gap: var(--size-1) var(--size-7);
+  min-height: var(--header-h);
   padding-block: var(--size-3);
 }
 
+/* 項目は右へ寄せる */
 .site-header ul {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--size-4);
-  margin: 0;
+  gap: var(--size-2) var(--size-7);
+  margin: 0 0 0 auto;
   padding: 0;
   list-style: none;
 }
 
 .site-header a {
-  color: inherit;
+  color: var(--site-ink);
   text-decoration: none;
 }
 
 .site-name {
-  font-size: var(--font-size-3);
-  font-weight: 700;
+  font-size: var(--font-size-2);
+  letter-spacing: 0.2em;
 }
 
-/* 今いるページと、その親の欄（SITE-03） */
-.site-header [aria-current] {
-  border-bottom: 2px solid var(--site-accent);
+/* 項目：字間を空けた小さな文字。触れると下線が左から伸び、離れると右へ抜ける。
+   今いるページと、その親の欄（SITE-03）には下線を引いたままにする */
+.site-header ul a {
+  display: inline-block;
+  padding-block: 0.2em;
+  background: linear-gradient(currentColor, currentColor) no-repeat 100% 100% / 0 1px;
+  font-size: var(--font-size-0);
+  letter-spacing: 0.16em;
+  transition: background-size 0.5s var(--ease-out-4);
+}
+
+.site-header ul a:is(:hover, :focus-visible, [aria-current]) {
+  background-position: 0 100%;
+  background-size: 100% 1px;
 }
 
 .site-footer {
-  padding-block: var(--size-6);
-  border-top: 1px solid var(--site-line);
-  color: var(--site-muted);
+  padding-block: var(--size-7);
+  border-top: 1px solid var(--site-hairline);
   font-size: var(--font-size-0);
 }
 
 .site-footer .social-links {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--size-2) var(--size-4);
+  gap: var(--size-2) var(--size-5);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+.site-footer small {
+  color: var(--site-muted);
+}
+
 .page {
-  padding-block: var(--size-7);
+  padding-block: var(--size-8);
+}
+
+/* 先頭のメディア（WK-08・WK-12）。文章・絵文字は画像と同じ 16:9 の枠に置く */
+.hero {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hero-thumb {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.hero-text,
+.hero-emoji {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  padding: var(--size-3);
+  background-color: #f2f2f2;
+  text-align: center;
+}
+
+.hero-text {
+  font-size: var(--font-size-4);
+}
+
+.hero-emoji {
+  font-size: var(--font-size-8);
+}
+
+/* 作品のカード（WK-03・TOP-04）。枠を付けず、画像と題名で見せる */
+.work-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--size-8) var(--size-6);
+  padding: 0;
+  list-style: none;
+}
+
+.work-card {
+  display: block;
+  height: 100%;
+  text-decoration: none;
+}
+
+.work-card .hero {
+  transition: opacity 0.3s var(--ease-out-3);
+}
+
+.work-card:hover .hero {
+  opacity: 0.85;
+}
+
+.work-card-body {
+  display: grid;
+  gap: var(--size-1);
+  padding-top: var(--size-3);
+}
+
+.work-card-body > strong {
+  font-size: var(--font-size-3);
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.work-card-meta {
+  color: var(--site-muted);
+  font-size: var(--font-size-0);
 }
 
 /* Top（docs/spec/top.adoc） */
@@ -146,7 +261,7 @@ a {
 
 .focus li {
   padding: var(--size-3);
-  border: 1px solid var(--site-line);
+  border: 1px solid var(--site-hairline);
   border-radius: var(--radius-2);
 }
 
@@ -160,66 +275,13 @@ a {
   gap: var(--size-5);
 }
 
-/* 作品のカード（WK-03・TOP-04） */
-.work-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: var(--size-5);
-  padding: 0;
-  list-style: none;
-}
-
-.work-card {
-  display: block;
-  height: 100%;
-  overflow: hidden;
-  border: 1px solid var(--site-line);
-  border-radius: var(--radius-2);
-  background-color: #fff;
-  color: inherit;
-  text-decoration: none;
-}
-
-.work-card-body {
-  display: grid;
-  gap: var(--size-1);
-  padding: var(--size-3);
-}
-
-.work-card-meta {
-  color: var(--site-muted);
-  font-size: var(--font-size-0);
-}
-
-/* 先頭のメディア（WK-08・WK-12）。文章・絵文字は画像と同じ 16:9 の枠に置く */
-.hero {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.hero-thumb {
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-}
-
-.hero-text,
-.hero-emoji {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 16 / 9;
-  padding: var(--size-3);
-  background-color: #ece6d6;
-  text-align: center;
-}
-
-.hero-text {
+/* 本文の見出し：上に罫を引く */
+.prose h2 {
+  margin-block: var(--size-8) var(--size-5);
+  padding-top: var(--size-3);
+  border-top: 2px solid var(--site-line);
   font-size: var(--font-size-4);
-  font-weight: 700;
-}
-
-.hero-emoji {
-  font-size: var(--font-size-8);
+  font-weight: 400;
 }
 
 .work > .hero {
@@ -256,17 +318,15 @@ a {
   max-width: 72ch;
 }
 
+.prose h2 {
+  max-width: none;
+}
+
 /* 本文の表（Credits など）は狭い画面で横にスクロールする */
 .prose table {
   display: block;
   max-width: 100%;
   overflow-x: auto;
-}
-
-.prose h2 {
-  margin-block-start: var(--size-7);
-  padding-bottom: var(--size-1);
-  border-bottom: 1px solid var(--site-line);
 }
 
 .skills {
@@ -289,7 +349,7 @@ a {
 
 .timeline :is(th, td) {
   padding: var(--size-1) var(--size-3);
-  border-bottom: 1px solid var(--site-line);
+  border-bottom: 1px solid var(--site-hairline);
   text-align: start;
   vertical-align: top;
 }

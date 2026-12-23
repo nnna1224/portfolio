@@ -2,7 +2,7 @@
 baseURL = "/"
 locale = "ja"
 defaultContentLanguage = "ja"
-title = "原凪利"
+title = "nnna1224"
 # 分類（タグなど）は使うと決めるまで出力しない
 disableKinds = ["taxonomy", "term"]
 
