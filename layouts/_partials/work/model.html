@@ -120,6 +120,7 @@
   {{- $work = dict
     "title" $p.Title
     "url" $p.RelPermalink
+    "slug" $p.File.ContentBaseName
     "kind" $fm.kind
     "kindLabel" $kindLabel
     "summary" $fm.summary

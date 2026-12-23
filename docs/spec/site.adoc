@@ -207,7 +207,7 @@ Feature: サイト全体の枠
 |本番のビルド結果に `index.html`・`about/index.html`・`works/index.html`・`notes/index.html`・`credits/index.html`・`schedule/index.html`（`schedule.adoc`）・`404.html` がある。
 
 |SITE-02
-|すべてのページ（404 を含む）の `<header>` の `<nav>` に、サイト名（`/` へのリンク）と、About（`/about/`）・Works（`/works/`）・Notes（`/notes/`）へのリンクがこの順にある。
+|すべてのページ（404 を含む）の `<header>` の `<nav>` に、サイト名（`/` へのリンク。左にアイコン `assets/images/icon.svg`（利用者のデザイン。背景の白い四角だけを消して透過にした）を置く。同じアイコンを favicon にする）と、About（`/about/`）・Works（`/works/`）・Notes（`/notes/`）へのリンクがこの順にある。
 
 |SITE-03
 |ナビゲーションで、今いるページの項目に `aria-current="page"`、今いる欄の親の項目に `aria-current="true"` が付く。Top と 404 では 3 項目のどれにも付かない。

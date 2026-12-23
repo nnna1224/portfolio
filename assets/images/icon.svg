@@ -1,0 +1,27 @@
+<svg width="600" height="600" viewBox="0 0 600 600" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g clip-path="url(#clip0_8_29)">
+<use xlink:href="#stroke0_8_29" fill="black"/>
+<mask id="stroke1_8_29" maskUnits="userSpaceOnUse" x="101" y="131" width="342" height="431" fill="black">
+<rect fill="white" x="101" y="131" width="342" height="431"/>
+<use xlink:href="#stroke0_8_29"/>
+</mask>
+<path d="M102.2 561V132.6H164.6L393.2 487.2H395.6C394.4 468 391.4 413.4 391.4 374.4V132.6H441.8V561H378.8L149.6 205.2H147.2C149.6 233.4 152 277.8 152 321.6V561H102.2Z" stroke-width="2" stroke="black" mask="url(#stroke1_8_29)"/>
+<rect x="429" y="296" width="330" height="20" transform="rotate(160 429 296)" fill="black"/>
+<rect x="112" y="395" width="329" height="25" fill="black"/>
+<rect x="329" y="274" width="5" height="144" fill="black"/>
+<rect x="204" y="270" width="5" height="144" fill="black"/>
+<rect x="106" y="274" width="329" height="15" fill="black"/>
+<rect x="106" y="131.6" width="329" height="10" fill="black"/>
+<rect x="106" y="532" width="329" height="30" fill="black"/>
+<rect x="416.5" y="279.5" width="104" height="227" stroke-width="5" stroke="black"/>
+<rect x="493" y="277" width="30" height="232" fill="black"/>
+<rect x="421" y="499" width="99" height="10" fill="black"/>
+<path d="M271 39C328.974 39 377.728 78.468 391.863 132H371.032C357.499 89.6592 317.831 59 271 59C213.01 59 166 106.01 166 164C166 178.265 168.847 191.865 174 204.266V242.844C156.496 221.335 146 193.894 146 164C146 94.9644 201.964 39 271 39Z" fill="black"/>
+</g>
+<defs>
+<clipPath id="clip0_8_29">
+<rect width="600" height="600" fill="white"/>
+</clipPath>
+<path id="stroke0_8_29" d="M102.2 561V132.6H164.6L393.2 487.2H395.6C394.4 468 391.4 413.4 391.4 374.4V132.6H441.8V561H378.8L149.6 205.2H147.2C149.6 233.4 152 277.8 152 321.6V561H102.2Z"/>
+</defs>
+</svg>

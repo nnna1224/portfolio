@@ -1,0 +1,16 @@
+{{- /*
+  作品の一覧の 1 行（works.adoc の WK-03）。行全体が作品ページへのリンク。
+  期間・題名・一行の概要・担当と、サムネイル（広い画面では触れたときに現れる）を持つ
+*/ -}}
+<a class="work-card" href="{{ .url }}">
+  <span class="work-row-period">{{ .period.label }}</span>
+  <span class="work-card-body">
+    <strong>{{ .title }}</strong>
+    <span>{{ .summary }}</span>
+  </span>
+  <span class="work-row-side">
+    {{- with .roles }}<span class="work-card-meta">{{ delimit . "、" }}</span>{{ end }}
+    {{ partial "work/hero.html" (dict "hero" .hero "thumb" true) }}
+  </span>
+</a>
+{{- /**/ -}}

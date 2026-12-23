@@ -3,6 +3,10 @@
 <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} | {{ site.Title }}{{ end }}</title>
 {{- /* ページの説明（site.adoc の SITE-09）：description、作品は summary、なければサイトの既定の説明 */}}
 <meta name="description" content="{{ or .Params.summary .Description site.Params.description }}">
+{{- /* favicon：ヘッダーと同じアイコン（利用者のデザイン。背景の白い四角だけを消して透過にした） */}}
+{{- with resources.Get "images/icon.svg" | fingerprint }}
+<link rel="icon" href="{{ .RelPermalink }}" type="image/svg+xml">
+{{- end }}
 {{- if eq .Kind "404" }}
 <meta name="robots" content="noindex">
 {{- end }}

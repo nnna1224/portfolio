@@ -3,7 +3,8 @@
     作品のページ（docs/spec/works.adoc の WK-09）：先頭のメディア → 作品名 → メタデータ → リンク → 本文 → 一覧へ戻る。
     video があれば先頭に YouTube のプレーヤーを置く（WK-16）。youtube-nocookie.com に固定し、遅延読み込み・自動再生なし。
     Referer を消さない（referrerpolicy を書かない）。プレーヤーの上に要素を重ねず、CSS で改変しない（.work-video）。
-    allow は YouTube の埋め込みコードの値から autoplay を除いたもの（自動再生しない）
+    allow は YouTube の埋め込みコードの値から autoplay を除いたもの（自動再生しない）。
+    メタデータは項目ごとに dt・dd を div でまとめ、広い画面では横一列の帯にする
   */}}
   {{- with partial "work/model.html" . }}
   <main class="page work">
@@ -12,24 +13,24 @@
     {{- else }}
       {{ partial "work/hero.html" (dict "hero" .hero) }}
     {{- end }}
-    <h1>{{ .title }}</h1>
+    <h1 class="work-title">{{ .title }}</h1>
     <dl class="work-meta">
-      <dt>種類</dt><dd>{{ .kindLabel }}</dd>
-      {{- with .genre }}<dt>ジャンル</dt><dd>{{ . }}</dd>{{ end }}
-      <dt>期間</dt><dd>{{ .period.label }}</dd>
-      <dt>人数</dt><dd>{{ if eq .teamSize 1 }}個人制作{{ else }}チーム制作（{{ .teamSize }} 人）{{ end }}</dd>
-      {{- with .roles }}<dt>担当</dt><dd>{{ delimit . "、" }}</dd>{{ end }}
-      {{- with .tech }}<dt>使用技術</dt><dd>{{ delimit . "、" }}</dd>{{ end }}
+      <div><dt>種類</dt><dd>{{ .kindLabel }}</dd></div>
+      {{- with .genre }}<div><dt>ジャンル</dt><dd>{{ . }}</dd></div>{{ end }}
+      <div><dt>期間</dt><dd>{{ .period.label }}</dd></div>
+      <div><dt>人数</dt><dd>{{ if eq .teamSize 1 }}個人制作{{ else }}チーム制作（{{ .teamSize }} 人）{{ end }}</dd></div>
+      {{- with .roles }}<div><dt>担当</dt><dd>{{ delimit . "、" }}</dd></div>{{ end }}
+      {{- with .tech }}<div><dt>使用技術</dt><dd>{{ delimit . "、" }}</dd></div>{{ end }}
     </dl>
     {{- with .links }}
-      <ul>
+      <ul class="work-links">
         {{- range . }}
           <li>{{ if .external }}{{ partial "external-link.html" . }}{{ else }}<a href="{{ .url }}">{{ .label }}</a>{{ end }}</li>
         {{- end }}
       </ul>
     {{- end }}
     <div class="prose">{{ $.Content }}</div>
-    <p><a href="{{ $.Parent.RelPermalink }}">作品の一覧へ</a></p>
+    <p><a class="more-link back-link" href="{{ $.Parent.RelPermalink }}">作品の一覧へ</a></p>
   </main>
   {{- end }}
 {{ end }}

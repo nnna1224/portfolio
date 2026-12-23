@@ -1,5 +1,8 @@
 {{ define "main" }}
-  {{- /* 作品の一覧（docs/spec/works.adoc の WK-02・WK-03）：種類の順にまとめ、先頭に目次。作品のない種類は出さない */}}
+  {{- /*
+    作品の一覧（docs/spec/works.adoc の WK-02・WK-03）：種類の順にまとめ、先頭に目次。作品のない種類は出さない。
+    形はリスト（利用者の判断、2026-12-23）：1 行に 1 作品。まとまりと行は、最初に画面に入ったときに 1 回だけ現れる（Islands.Reveal）
+  */}}
   {{- $works := partial "work/all.html" . }}
   {{- $groups := slice }}
   {{- range $kind := site.Params.works.kinds }}
@@ -7,19 +10,25 @@
       {{- $groups = $groups | append (dict "key" $kind.key "label" $kind.label "works" (sort . "listKey")) }}
     {{- end }}
   {{- end }}
+  {{- $reveal := slice }}
+  {{- range $groups }}
+    {{- $reveal = $reveal | append (printf "group-%s" .key) }}
+    {{- range .works }}{{ $reveal = $reveal | append (printf "row-%s" .slug) }}{{ end }}
+  {{- end }}
   <main class="page works">
-    <h1>{{ .Title }}</h1>
+    {{- with $reveal }}<div data-elm-island="Islands.Reveal" data-flags='{{ dict "ids" . | jsonify }}' hidden></div>{{ end }}
+    <h1 class="page-title">{{ .Title }}</h1>
     {{- with $groups }}
       <nav aria-label="種類">
-        <ul>
-          {{- range . }}<li><a href="#{{ .key }}">{{ .label }}</a></li>{{ end }}
+        <ul class="works-toc">
+          {{- range . }}<li><a href="#{{ .key }}">{{ .label }}<span>{{ len .works }}</span></a></li>{{ end }}
         </ul>
       </nav>
       {{- range . }}
-        <section>
+        <section class="works-group" id="group-{{ .key }}" data-reveal>
           <h2 id="{{ .key }}">{{ .label }}</h2>
-          <ul class="work-cards">
-            {{- range .works }}<li>{{ partial "work/card.html" . }}</li>{{ end }}
+          <ul class="work-rows">
+            {{- range .works }}<li id="row-{{ .slug }}" data-reveal>{{ partial "work/row.html" . }}</li>{{ end }}
           </ul>
         </section>
       {{- end }}

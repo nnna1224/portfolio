@@ -5,7 +5,9 @@
 {{- $here := .RelPermalink -}}
 <header class="site-header">
   <nav aria-label="サイト">
-    <a class="site-name" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
+    {{- /* 左端：アイコン（利用者のデザイン。背景の白い四角だけを消して透過にした）とサイト名。アイコンは飾りなので alt を空にし、名前は文字で読む */}}
+    {{- $icon := resources.Get "images/icon.svg" | fingerprint }}
+    <a class="site-name" href="{{ site.Home.RelPermalink }}"><img class="site-icon" src="{{ $icon.RelPermalink }}" width="32" height="32" alt="">{{ site.Title }}</a>
     <ul>
       {{- range slice (dict "name" "About" "path" "about/") (dict "name" "Works" "path" "works/") (dict "name" "Notes" "path" "notes/") }}
         {{- $url := relURL .path }}
