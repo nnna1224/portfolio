@@ -1810,15 +1810,25 @@ body:has(.top) .site-header li + li + li {
 }
 
 /* --- 作品のページ（WK-09）：先頭のメディアを広く、メタデータを横一列の帯に、本文は読みやすい幅 --- */
-/* 先頭の画像は、開いたときに少し寄った状態から引く。動画（YouTube のプレーヤー）は CSS で改変しないので動かさない（WK-16） */
-.work > .hero {
-  animation: photo-settle 1.4s var(--ease-out-5) backwards;
+/* 動きは控えめにする（利用者の判断、2026-12-23）：開いたときに、先頭の画像・題・メタデータが短く順に薄く現れるだけ。
+   寄り引き・ぼかし・持ち上がりはしない。動画（YouTube のプレーヤー）は CSS で改変しないので動かさない（WK-16） */
+.work > .hero,
+.work > .work-title,
+.work > .work-meta {
+  animation: fade-in 0.6s var(--ease-out-3) var(--d, 0s) backwards;
+}
+
+.work > .work-title {
+  --d: 0.1s;
+}
+
+.work > .work-meta {
+  --d: 0.2s;
 }
 
 .work-title {
   margin-block: var(--size-9) var(--size-7);
   font-size: var(--font-size-6);
-  animation-delay: 0.3s;
 }
 
 .work-meta {
@@ -1828,7 +1838,6 @@ body:has(.top) .site-header li + li + li {
   margin: 0;
   padding-block: var(--size-5);
   border-block: 1px solid var(--site-hairline);
-  animation: rise-in 1s var(--ease-out-4) 0.5s backwards;
 }
 
 .work-meta dt {
