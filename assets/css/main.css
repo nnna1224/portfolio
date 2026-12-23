@@ -1127,6 +1127,147 @@ body:has(.top) .site-header li + li + li {
   transition-delay: 1.1s;
 }
 
+/* 3. 画面に入ったとき：作品（1 本ずつ）とコンタクトは、最初に画面に入ったときに 1 回だけ、
+   時間で決まった動きで現れる（TOP-12）。Elm のアイランド（Islands.Reveal）が、まだ見えていない要素の --in を 0（隠す）、
+   見えた要素を 1（動き出す）にし、子はスタイルクエリで親の --in を見る。一度 1 になれば戻らない。
+   JS がないときは -1 で、隠さず動かさない */
+@property --in {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: -1;
+}
+
+/* 見出し：ぼけて広がった字間から、締まって定まる */
+@keyframes heading-in {
+  from {
+    opacity: 0;
+    letter-spacing: 1.1em;
+    filter: blur(6px);
+  }
+}
+
+@keyframes rule-grow {
+  from {
+    scale: 0 1;
+  }
+}
+
+/* 写真の前を墨の帯が横切り、帯が抜けると写真が少し寄った状態から引く */
+@keyframes block-pass {
+  from {
+    scale: 0 1;
+    transform-origin: var(--from);
+  }
+  45% {
+    scale: 1 1;
+    transform-origin: var(--from);
+  }
+  55% {
+    scale: 1 1;
+    transform-origin: var(--to);
+  }
+  to {
+    scale: 0 1;
+    transform-origin: var(--to);
+  }
+}
+
+/* 寄った分（1.12 倍）だけ周りを切り、写真の枠の大きさは変えない */
+@keyframes photo-settle {
+  from {
+    opacity: 0;
+    scale: 1.12;
+    clip-path: inset(5.36%);
+  }
+  1% {
+    opacity: 1;
+  }
+  to {
+    scale: 1;
+    clip-path: inset(0);
+  }
+}
+
+/* 行の下から、下端を基準に持ち上がる */
+@keyframes line-up {
+  from {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 0.6em;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@container style(--in: 0) {
+  .top-section > :not(.work-cards),
+  .work-cards > li > *,
+  .contact-links > li {
+    opacity: 0;
+  }
+}
+
+/* 作品は、写真の前を墨の帯が横切り、帯が抜けると写真が少し寄った状態から引き、文字が順に上がる。
+   コンタクトは一文とリンクが順に上がる */
+@container style(--in: 1) {
+  .top-section > h2 {
+    animation: heading-in 1.4s var(--ease-out-5) backwards;
+  }
+
+  .top-section > h2::after {
+    animation: rule-grow 1.6s var(--ease-in-out-4) 0.3s backwards;
+  }
+
+  .top-section > :is(.more-link, .contact-lead) {
+    animation: rise-in 1s var(--ease-out-4) 0.4s backwards;
+  }
+
+  .contact-links > li {
+    animation: rise-in 1s var(--ease-out-4) calc(0.5s + var(--n, 0) * 0.08s) backwards;
+  }
+
+  .works-pick .work-card::before {
+    animation: block-pass 1.1s var(--ease-in-out-4) var(--d, 0s) backwards;
+  }
+
+  .works-pick .work-card .hero {
+    animation: photo-settle 1.4s var(--ease-out-5) calc(var(--d, 0s) + 0.5s) backwards;
+  }
+
+  .works-pick .work-card-body > strong {
+    animation: line-up 0.9s var(--ease-out-5) calc(var(--d, 0s) + 0.7s) backwards;
+  }
+
+  .works-pick .work-card-body > span {
+    animation: rise-in 0.9s var(--ease-out-4) calc(var(--d, 0s) + 0.85s) backwards;
+  }
+}
+
+.contact-links > li:nth-child(2) {
+  --n: 1;
+}
+
+.contact-links > li:nth-child(3) {
+  --n: 2;
+}
+
+.contact-links > li:nth-child(4) {
+  --n: 3;
+}
+
+.contact-links > li:nth-child(n + 5) {
+  --n: 4;
+}
+
+/* 横に並んだ作品が同時に画面に入ったときは、左から少しずつ遅らせる */
+.works-pick .work-cards > li:nth-child(2) {
+  --d: 0.12s;
+}
+
+.works-pick .work-cards > li:nth-child(3) {
+  --d: 0.24s;
+}
+
 /* 本文の見出し：上に罫を引く */
 .prose h2 {
   margin-block: var(--size-8) var(--size-5);
@@ -1146,10 +1287,25 @@ body:has(.top) .site-header li + li + li {
   list-style: none;
 }
 
+/* 写真の上に、現れるときに横切る墨の帯（止まった状態では幅 0）を重ねる */
 .works-pick .work-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
+}
+
+.works-pick .work-card .hero,
+.works-pick .work-card::before {
+  grid-area: 1 / 1;
+}
+
+.works-pick .work-card::before {
+  --from: left;
+  --to: right;
+  content: "";
+  z-index: 1;
+  background-color: var(--site-ink);
+  scale: 0 1;
 }
 
 /* 種類・期間 → 題名 → 概要 → 担当 の順に読む */

@@ -17,9 +17,18 @@
     {{- $k := . }}
     {{- with index (where site.Params.social "key" $k) 0 }}{{ $links = $links | append . }}{{ else }}{{ errorf "params.top.contact.keys: %s が params.social にありません" $k }}{{ end }}
   {{- end }}
+  {{- /* 画面に入ったときに 1 回だけ現れる要素（TOP-12） */}}
+  {{- $reveal := slice "works" }}
+  {{- range $i, $w := $featured }}{{ $reveal = $reveal | append (printf "work-%d" (add $i 1)) }}{{ end }}
+  {{- $reveal = $reveal | append "contact" }}
   <main class="page top">
-    {{- /* カードの傾きは Elm のアイランドが CSS の変数 --tilt-x・--tilt-y を書く（TOP-09・TOP-10、ADR-0010） */}}
+    {{- /*
+      Top：身分証カード → 作品 → コンタクト（利用者の判断、2026-12-23）。
+      カードの傾きは Elm のアイランドが CSS の変数 --tilt-x・--tilt-y を書く（TOP-09・TOP-10、ADR-0010）。
+      作品とコンタクトは、最初に画面に入ったときに 1 回だけ現れる（Islands.Reveal が --in を書く。TOP-12）
+    */}}
     <div data-elm-island="Islands.Parallax" hidden></div>
+    <div data-elm-island="Islands.Reveal" data-flags='{{ dict "ids" $reveal | jsonify }}' hidden></div>
     {{- /* 最初の画面：身分証カード。カードは裏返せる（表に名前・肩書き・経験・研究、裏に経歴と実績）。裏返すのはチェックボックスの状態を CSS が読む（ADR-0006） */}}
     <section class="top-hero" aria-label="身分証">
       <div class="idcard-stage">
@@ -88,19 +97,19 @@
       </div>
       <a class="hero-scroll" href="#works"><span>Scroll</span></a>
     </section>
-    <section class="top-section works-pick" id="works" aria-labelledby="works-title">
+    <section class="top-section works-pick" id="works" data-reveal aria-labelledby="works-title">
       <h2 id="works-title">作品</h2>
       {{- with $featured }}
         <ol class="work-cards">
-          {{- range $w := . }}
-            <li>{{ partial "work/card.html" $w }}</li>
+          {{- range $i, $w := . }}
+            <li id="work-{{ add $i 1 }}" data-reveal>{{ partial "work/card.html" $w }}</li>
           {{- end }}
         </ol>
       {{- end }}
       <a class="more-link" href="{{ relURL "works/" }}">作品をすべて見る</a>
     </section>
     {{- /* コンタクト：一文と、外部のリンク（params.top.contact.keys の順。TOP-14） */}}
-    <section class="top-section contact" id="contact" aria-labelledby="contact-title">
+    <section class="top-section contact" id="contact" data-reveal aria-labelledby="contact-title">
       <h2 id="contact-title">コンタクト</h2>
       <p class="contact-lead">{{ $contact.lead }}</p>
       <ul class="contact-links">
