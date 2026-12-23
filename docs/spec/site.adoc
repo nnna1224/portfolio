@@ -204,7 +204,7 @@ Feature: サイト全体の枠
 |ID |要件
 
 |SITE-01
-|本番のビルド結果に `index.html`・`about/index.html`・`works/index.html`・`notes/index.html`・`credits/index.html`・`404.html` がある。
+|本番のビルド結果に `index.html`・`about/index.html`・`works/index.html`・`notes/index.html`・`credits/index.html`・`schedule/index.html`（`schedule.adoc`）・`404.html` がある。
 
 |SITE-02
 |すべてのページ（404 を含む）の `<header>` の `<nav>` に、サイト名（`/` へのリンク）と、About（`/about/`）・Works（`/works/`）・Notes（`/notes/`）へのリンクがこの順にある。
@@ -316,7 +316,7 @@ Feature: Credits
 |===
 |ID |検査 |方法
 
-|SITE-01 |`scripts/check-site.sh` |本番のビルド結果の確認（6 つのファイルがある）
+|SITE-01 |`scripts/check-site.sh` |本番のビルド結果の確認（7 つのファイルがある）
 |SITE-02 |`scripts/check-site.sh` |本番のビルド結果の全 HTML で、`<header>` の `<nav>` の `href` が `baseURL` を前に付けた `/`・`/about/`・`/works/`・`/notes/` の順
 |SITE-03 |`scripts/check-site.sh` |例（`/about/` の About に `aria-current="page"`、作品ページの Works に `aria-current="true"`、`index.html` と `404.html` に `aria-current` がない）
 |SITE-04 |`scripts/check-site.sh` |`layouts/_partials/site-header.html` と `layouts/_partials/site-footer.html`（実装で名前が変わったら合わせる）に `<script` と ` on[a-z]*=` がない。`islands.html` は対象外（SITE-04 の本文）。見え方は QAS-SITE-1

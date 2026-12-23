@@ -321,8 +321,8 @@ variant_fails() {
   grep -qF "$2" "$tmp/v-$1/stderr"
 }
 
-echo "[SITE-01] Top・About・Works・Notes・404・Credits のページが出力される"
-for f in index.html about/index.html works/index.html notes/index.html 404.html credits/index.html; do
+echo "[SITE-01] Top・About・Works・Notes・404・Credits・予定のページが出力される"
+for f in index.html about/index.html works/index.html notes/index.html 404.html credits/index.html schedule/index.html; do
   test -f "$pub/$f"
 done
 
@@ -605,9 +605,10 @@ for l in /vendor/open-props/LICENSE /vendor/noto-sans-jp/OFL.txt /vendor/noto-se
   test -f "$pub$l"
 done
 
-echo "[CR-03] 外部サービスの節に youtube-nocookie.com と、新しいタブで開く Google プライバシーポリシーへのリンクがある"
+echo "[CR-03] 外部サービスの節に youtube-nocookie.com・calendar.google.com と、新しいタブで開く Google プライバシーポリシーへのリンクがある"
 privacy=$(credits_section privacy)
 grep -qF 'youtube-nocookie.com' <<< "$privacy"
+grep -qF 'calendar.google.com' <<< "$privacy"
 grep -qE "<a href=${q}https://policies.google.com/privacy$q target=${q}_blank$q rel=${q}noopener$q>" <<< "$privacy"
 
 echo "[CR-04] 作品の利用条件の節に空でない文がある"
@@ -732,3 +733,22 @@ grep -qE '(^|[}])[^{}]*\.work-video[^{}]*\{[^}]*min-height:200px' <<< "$main_css
 not grep -qE '\.work-video[^{}]*::?(before|after)' <<< "$main_css"
 not grep -qE '(^|[}])[^{}]*\.work-video[^{}]*\{[^}]*(filter|transform|clip|mask|opacity|mix-blend-mode|position):' <<< "$main_css"
 not grep -qE "position:(absolute|fixed)" <<< "$main_css" # プレーヤーの上に重ねられる要素を作らない
+
+echo "[SC-01] 予定のページに、Google カレンダーの埋め込み（calendar.google.com に固定、ID と時間帯だけ）の iframe が 1 つある"
+sched=$(part main "$pub/schedule/index.html")
+test "$(grep -oF '<iframe' <<< "$sched" | wc -l)" -eq 1
+grep -qE "<iframe src=${q}https://calendar.google.com/calendar/embed\?ctz=Asia%2FTokyo&(amp;)?src=ja.japanese%23holiday%40group.v.calendar.google.com$q" <<< "$sched"
+
+echo "[SC-02] iframe は遅延読み込みで title を持ち、幅・高さの下限は 500px（狭い画面では横にスクロール）。Referer を消さない"
+iframe=$(grep -oE '<iframe [^>]*>' <<< "$sched")
+grep -qE "loading=${q}lazy$q" <<< "$iframe"
+grep -qE 'title="[^"]+"' <<< "$iframe"
+not grep -qF 'referrerpolicy' <<< "$iframe"
+grep -qE '\.schedule-frame iframe\{[^}]*min-width:500px' <<< "$main_css"
+grep -qE '\.schedule-frame iframe\{[^}]*height:max\(500px' <<< "$main_css"
+grep -qE '\.schedule-frame\{[^}]*overflow-x:auto' <<< "$main_css"
+
+echo "[SC-03] カレンダーの ID でない値（URL など）ではビルドが失敗する"
+variant sc-url
+sed -i 's#^  calendar = .*#  calendar = "https://evil.example/x"#' "$tmp/v-sc-url/hugo.toml"
+variant_fails sc-url 'Google カレンダーの ID'

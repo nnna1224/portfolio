@@ -6,7 +6,7 @@
 |---|---|---|
 | Tutorials | 学ぶ | （予定）初回セットアップ |
 | How-to | 達成する | [how-to/add-feature-slice.md](how-to/add-feature-slice.md), [how-to/add-vendored-library.md](how-to/add-vendored-library.md), [how-to/replace-font.md](how-to/replace-font.md), [how-to/write-a-note.md](how-to/write-a-note.md)、コマンド一覧は [README](../README.md#コマンド) |
-| Reference | 調べる | [spec/foundation.adoc](spec/foundation.adoc), [spec/site.adoc](spec/site.adoc), [spec/top.adoc](spec/top.adoc), [spec/about.adoc](spec/about.adoc), [spec/works.adoc](spec/works.adoc), [spec/notes.adoc](spec/notes.adoc), [architecture/c4.adoc](architecture/c4.adoc)、第三者の配布物は [README](../README.md#サードパーティの配布物) |
+| Reference | 調べる | [spec/foundation.adoc](spec/foundation.adoc), [spec/site.adoc](spec/site.adoc), [spec/top.adoc](spec/top.adoc), [spec/about.adoc](spec/about.adoc), [spec/works.adoc](spec/works.adoc), [spec/notes.adoc](spec/notes.adoc), [spec/schedule.adoc](spec/schedule.adoc), [architecture/c4.adoc](architecture/c4.adoc)、第三者の配布物は [README](../README.md#サードパーティの配布物) |
 | Explanation | 理解する | [adr/](adr/) |
 
 ## ADR 一覧

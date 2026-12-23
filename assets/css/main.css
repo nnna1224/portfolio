@@ -1307,6 +1307,26 @@ body:has(.top) .site-header li + li + li {
   --d: 0.24s;
 }
 
+/* 予定（schedule.adoc）：Google カレンダーの月表示。Google のヘルプが案内する大きさ（幅・高さとも 500 以上）を下限にし、
+   狭い画面では横にスクロールする（SC-02） */
+.schedule-frame {
+  max-width: 72rem;
+  overflow-x: auto;
+}
+
+.schedule-frame iframe {
+  display: block;
+  width: 100%;
+  min-width: 500px;
+  height: max(500px, 70vh);
+  border: 1px solid var(--site-hairline);
+}
+
+.schedule-note {
+  color: var(--site-muted);
+  font-size: var(--font-size-0);
+}
+
 /* 本文の見出し：上に罫を引く */
 .prose h2 {
   margin-block: var(--size-8) var(--size-5);

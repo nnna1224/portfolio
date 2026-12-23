@@ -14,7 +14,8 @@ description: このサイトで使っている第三者の配布物・外部サ�
 ## 外部サービスとプライバシー {#privacy}
 
 一部のページ（動画のある作品のページ）は、YouTube の埋め込みプレーヤー（youtube-nocookie.com）を使用しています。
-YouTube による情報の取り扱いは [Google プライバシーポリシー](https://policies.google.com/privacy) をご覧ください。
+予定のページは、Google カレンダーの埋め込み（calendar.google.com）を使用しています。
+YouTube と Google カレンダーによる情報の取り扱いは [Google プライバシーポリシー](https://policies.google.com/privacy) をご覧ください。
 
 ## 作品の利用条件 {#terms}
 

@@ -1,0 +1,99 @@
+= 仕様：予定（/schedule/）
+:toc:
+
+作者の予定を、Google カレンダーの公開カレンダーから月表示で見せるページ。手軽さを優先して、まず Google の埋め込み（`iframe`）で載せる（利用者の判断、2026-12-23）。見た目をサイトに合わせたくなったら、ビルドのときに iCal を取り込む形（毎日の自動のビルドが要る）に切り替える。共通の枠は `site.adoc`、外部通信の基準は ADR-0008。
+
+== 採用した原則
+* REQ-EM・REQ-BDD：ルール・例と、Given / When / Then。
+* REQ-DM：カレンダーの ID の形を不変条件にする。
+* REQ-IM・REQ-SM・REQ-ST は採用しない。1 ページだけで、ページは状態を持たないため。
+
+== 決まったこと（利用者の回答、2026-12-23）
+* 予定は Google カレンダーから載せる。方式は `iframe` の埋め込み。
+* 置き場所は個別のページ（`/schedule/`）。Top に置くと「30 秒で何者かが分かる」の流れを切り、外部との通信が Top でも起きるため（推奨案を利用者が受けた）。Top のコンタクトの節から「予定を見る」でつなぐ。ヘッダーのナビゲーション（SITE-02）には足さない。
+* 表示は月表示。
+* カレンダーの ID は仮の値でよい。いまは Google の「日本の祝日」の公開カレンダー（`ja.japanese#holiday@group.v.calendar.google.com`）を置いている。
+
+== Example Mapping
+* ルール：カレンダーは `hugo.toml` の `params.schedule.calendar` に ID だけで書く。`iframe` の `src` は `https://calendar.google.com/calendar/embed` に固定し、問い合わせは `src`（ID）と `ctz`（時間帯、`Asia/Tokyo`）だけ。ID でない値（URL など）はビルドを失敗させる（任意の URL を `iframe` に入れられないようにする）。
+** 例：`ja.japanese#holiday@group.v.calendar.google.com` → 通る。`https://evil.example/x` → ビルドが失敗する。
+* ルール：Google のヘルプは、埋め込みの大きさを「幅・高さとも 500 以上」で選ぶよう案内している（下の出典）。`iframe` の幅と高さの下限を 500px にし、狭い画面では枠の中で横にスクロールする。
+* ルール：月表示は Google の埋め込みの既定の表示なので、表示の形を指定する問い合わせは付けない。
+* ルール：サイト用のカレンダーは、普段使いのカレンダーと別に作って公開する。公開したカレンダーは検索で見つかることがある（下の出典）。詳細を見せたくない予定は「予定の有無のみを表示」を選べる。これは運用の約束で、検査しない。
+
+出典（2026-12-23 に確認。Google カレンダー ヘルプ）：
+
+* "Add a calendar to your website"（https://support.google.com/calendar/answer/41207?hl=en）："Your calendar is only visible to people you share it with."、"To make your calendar visible to everyone, make your calendar public."、"Select dimensions where the width and height are each at least 500."。埋め込みを制限する記述はない。
+* "Create & manage a public Google calendar"（https://support.google.com/calendar/answer/37083?hl=en）："If this website is searchable, people can find your calendar in search results."、"If you don't want other people to read the details of your events, select See only free/busy (hide details)."、Google Workspace のアカウントは "Your domain's administrator may restrict your sharing settings."（大学のアカウントでは公開できないことがある）。
+
+== 振る舞い（BDD）
+[source,gherkin]
+----
+Feature: 予定
+
+  Scenario: 月表示
+    Given params.schedule.calendar が公開カレンダーの ID
+    When /schedule/ を開く
+    Then Google カレンダーの月表示が 1 つ埋め込まれている
+
+  Scenario: ID でない値
+    Given params.schedule.calendar が URL
+    When サイトをビルドする
+    Then ビルドは失敗し、ID だけを書くよう示す
+
+  Scenario: 狭い画面
+    Given 画面の幅が 390px
+    When /schedule/ を開く
+    Then カレンダーは幅 500px で、枠の中で横にスクロールできる
+----
+
+== 要件
+[cols="1,5"]
+|===
+|ID |要件
+
+|SC-01
+|`schedule/index.html` の `main` に `iframe` が 1 つあり、`src` は `https://calendar.google.com/calendar/embed` に、カレンダーの ID（`src`）と時間帯（`ctz`）だけを付けたもの。
+
+|SC-02
+|`iframe` は `loading="lazy"` と `title` を持ち、Referer を消す参照元ポリシーを書かない。幅と高さの下限は 500px で、狭い画面では枠の中で横にスクロールする。
+
+|SC-03
+|`params.schedule.calendar` が `<文字>@<ドメイン>` の形（英数字と `._%+#-`）でなければ、ビルドを失敗させる。
+
+|SC-04
+|Credits の外部サービスの節に、Google カレンダーの埋め込み（`calendar.google.com`）を使うことを書く（`site.adoc` の CR-03 に足す）。
+|===
+
+== 品質特性シナリオ
+[cols="1,2,2,3,4"]
+|===
+|ID |刺激 |環境 |応答 |測定
+
+|QAS-SC-1（SC-01・SC-02）
+|予定のページを開く
+|1280×800 と 390×844 の画面、ネットワークのある環境
+|月表示のカレンダーが見え、狭い画面では横にスクロールして全体を見られる
+|ヘッドレス Chromium での目視（2026-12-23 に 1440×900 で確認）。`check` はネットワークに依存させないので入れない
+|===
+
+== トレーサビリティ
+[cols="1,3,3"]
+|===
+|ID |検査 |方法
+
+|SC-01 |`scripts/check-site.sh` |本番のビルド結果の `iframe` の数と `src` の値（仮の値の ID）
+|SC-02 |`scripts/check-site.sh` |`iframe` の `loading`・`title`、`referrerpolicy` がない。`main.css` の `.schedule-frame iframe` の `min-width:500px`・`height:max(500px`、`.schedule-frame` の `overflow-x:auto`
+|SC-03 |`scripts/check-site.sh` |`calendar` を URL にした一時サイトでビルドが失敗し、エラー文に「Google カレンダーの ID」がある
+|SC-04 |`scripts/check-site.sh` |CR-03 の検査に `calendar.google.com` を足した
+|===
+
+== 未決事項
+[cols="1,3,3"]
+|===
+|ID |問い |推奨案
+
+|Q-SC-1
+|埋め込みの表示の言語（いまは Google の既定で、英語で表示されることがある）
+|サイト用のカレンダーを作ったら、Google の埋め込みのカスタマイズの画面で選んだ値をそのまま写す
+|===
