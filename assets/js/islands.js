@@ -7,5 +7,18 @@ for (const node of document.querySelectorAll("[data-elm-island]")) {
     continue;
   }
   const flags = node.dataset.flags === undefined ? null : JSON.parse(node.dataset.flags);
-  island.init({ node, flags });
+  const app = island.init({ node, flags });
+
+  // Elm では受け取れない window のイベントを、そのポートを持つアイランドにだけ渡す（ADR-0010）。
+  // 傾きのない端末（beta・gamma が null）は何も送らない
+  if (app.ports?.deviceOrientation) {
+    addEventListener("deviceorientation", (event) => {
+      if (event.beta === null || event.gamma === null) return;
+      app.ports.deviceOrientation.send({
+        beta: event.beta,
+        gamma: event.gamma,
+        angle: screen.orientation?.angle ?? 0,
+      });
+    });
+  }
 }

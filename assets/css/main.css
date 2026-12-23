@@ -245,6 +245,22 @@ h3 {
   padding-block-start: 0;
   /* 裏返しの途中（3D）や傾きで一瞬はみ出しても、横のスクロールバーを出さない */
   overflow-x: clip;
+  transition:
+    --tilt-x 0.9s var(--ease-out-3),
+    --tilt-y 0.9s var(--ease-out-3);
+}
+
+/* カードの傾き（-1〜1）。Elm のアイランドが .top に書き、ここで滑らかにつなぐ（TOP-09・TOP-10、ADR-0010） */
+@property --tilt-x {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --tilt-y {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
 }
 
 /* 1. 最初の画面：身分証カードを中央に置き、上下に余白を取る。下の端に続きがあることを示す印 */
@@ -370,25 +386,28 @@ h3 {
 
 /* 影：3D で描いたカードの形（傾いた形、裏返しの途中の細い形）に、そのまま落とす。光は左上で固定。
    デザインの影は (14, 14) ずらし・ぼかし 20・不透明度 0.16（広げる 3 は filter では書けないので省く）。
-   裏返しの途中はカードが持ち上がるので（--lift）、影は遠く・広く・淡くなる */
+   裏返しの途中はカードが持ち上がるので（--lift）、影は遠く・広く・淡くなる。傾けた向きと逆に少しずれる */
 .idcard-body {
   --lift: sin(var(--flip) * 180deg);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   perspective: 2400px;
   filter: drop-shadow(
-    calc((14 + 36 * var(--lift)) * var(--u)) calc((14 + 50 * var(--lift)) * var(--u))
+    calc((14 + 36 * var(--lift)) * var(--u) - var(--tilt-x) * 6px)
+      calc((14 + 50 * var(--lift)) * var(--u) - var(--tilt-y) * 4px)
       calc((20 + 50 * var(--lift)) * var(--u)) rgb(0 0 0 / calc(0.16 - 0.05 * var(--lift)))
   );
 }
 
-/* 表と裏は同じ格子の 1 マスに重ねる。裏返すときは手前に持ち上げてから回す */
+/* 表と裏は同じ格子の 1 マスに重ねる。カーソルの位置（端末の傾き）に向けてわずかに傾け、
+   裏返すときは手前に持ち上げてから回す */
 .idcard-inner {
   grid-area: 1 / 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   transform-style: preserve-3d;
-  transform: translateZ(calc(var(--lift) * 90 * var(--u))) rotateY(calc(var(--flip) * 180deg));
+  transform: rotateX(calc(var(--tilt-y) * -5deg)) rotateY(calc(var(--tilt-x) * 7deg))
+    translateZ(calc(var(--lift) * 90 * var(--u))) rotateY(calc(var(--flip) * 180deg));
 }
 
 .idcard-face {
@@ -413,6 +432,39 @@ h3 {
   /* 見えていない面は、裏返しの途中で読み上げとフォーカスからも外す */
   /* 回転が 90 度を過ぎる時刻（裏返しの時間 1.2s × 進みが半分になる 0.43）で入れ替える。早いとカードが一瞬消える */
   transition: visibility 0s 0.5s;
+}
+
+/* 面の陰と艶：傾けると、奥へ下がった側がわずかに暗くなり、写真と帯の上を光の筋が動く */
+.idcard-face::before,
+.idcard-face::after {
+  content: "";
+  grid-area: 1 / 1;
+  border-radius: calc(38 * var(--u));
+  pointer-events: none;
+}
+
+.idcard-face::before {
+  background: linear-gradient(
+    to right,
+    rgb(0 0 0 / calc(0.03 * max(0, -1 * var(--tilt-x)))),
+    transparent 35% 65%,
+    rgb(0 0 0 / calc(0.03 * max(0, var(--tilt-x))))
+  );
+}
+
+/* 光の筋は 2 本。止まった状態では面の外にあり、傾けた向きに応じて片方が面に入る */
+.idcard-face::after {
+  background:
+    linear-gradient(
+      110deg,
+      transparent 24%,
+      rgb(255 255 255 / 0.85) 28%,
+      transparent 32% 68%,
+      rgb(255 255 255 / 0.85) 72%,
+      transparent 76%
+    )
+    calc(50% + var(--tilt-x) * 25%) 0 / 300% 100% no-repeat;
+  mix-blend-mode: soft-light;
 }
 
 /* 既定の余白を消す。詳細度を 0 にし、下の配置の規則と各要素の規則に負けるようにする */
@@ -745,8 +797,8 @@ h3 {
 }
 
 /* --- 動き（ADR-0006）。CSS だけで書き、対応しないブラウザでは動きがないだけで、止まった見た目は同じ。
-   開いたときは、カードが奥から起き上がって置かれ、記号・帯・文字・写真・QR コードが順に刷られる。
-   止まった状態の値（傾き・裏返しで変わる値）を上書きしないよう、fill は backwards にする --- */
+   開いたときは、カードが奥から起き上がって置かれ、記号・帯・文字・写真・QR コードが順に刷られ、
+   最後に光の筋が一度通る。止まった状態の値（傾き・裏返しで変わる値）を上書きしないよう、fill は backwards にする --- */
 @keyframes rise-in {
   from {
     opacity: 0;
@@ -811,8 +863,18 @@ h3 {
   }
 }
 
+/* 光の筋：右から左へ一度通る */
+@keyframes sheen-pass {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
 /* 1. 開いたとき：カードが奥から起き上がって置かれ、記号・帯・文字・写真・QR コードが順に刷られ、
-   約 1.4 秒で出そろう */
+   最後に光の筋が一度通る（約 1.4 秒で出そろう） */
 .idcard {
   animation: card-rise 0.9s var(--ease-out-5) backwards;
 }
@@ -851,6 +913,10 @@ h3 {
 
 .idcard-qr > li + li {
   animation-delay: 0.85s;
+}
+
+.idcard-front::after {
+  animation: sheen-pass 1.1s var(--ease-in-out-3) 1.1s backwards;
 }
 
 .idcard-stage > :is(.idcard-flip, .more-link) {

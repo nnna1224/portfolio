@@ -12,6 +12,8 @@
   {{- $works := partial "work/all.html" . }}
   {{- $featured := sort (where $works "featured" true) "featuredKey" }}
   <main class="page top">
+    {{- /* カードの傾きは Elm のアイランドが CSS の変数 --tilt-x・--tilt-y を書く（TOP-09・TOP-10、ADR-0010） */}}
+    <div data-elm-island="Islands.Parallax" hidden></div>
     {{- /* 最初の画面：身分証カード。カードは裏返せる（表に名前・肩書き・経験・研究、裏に経歴と実績）。裏返すのはチェックボックスの状態を CSS が読む（ADR-0006） */}}
     <section class="top-hero" aria-label="身分証">
       <div class="idcard-stage">
