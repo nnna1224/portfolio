@@ -1,5 +1,5 @@
 {{ define "main" }}
-  {{- /* Top（docs/spec/top.adoc）：表示名・肩書き・経験・代表作・入り口 */}}
+  {{- /* Top（docs/spec/top.adoc）：身分証カード（表示名・肩書き・経験）・代表作・入り口 */}}
   {{- $top := site.Params.top }}
   {{- $names := slice }}{{ range $top.focus }}{{ $names = $names | append .name }}{{ end }}
   {{- if or (lt (len $names) 3) (gt (len $names) 8) }}
@@ -8,15 +8,78 @@
   {{- if ne (len $names) (len (uniq $names)) }}
     {{- errorf "params.top.focus: 経験の name が重複しています" }}
   {{- end }}
+  {{- $card := hugo.Data.idcard }}
+  {{- $works := partial "work/all.html" . }}
+  {{- $featured := sort (where $works "featured" true) "featuredKey" }}
   <main class="page top">
-    <h1>{{ site.Params.author.name }} <span class="handle">{{ site.Params.author.handle }}</span></h1>
-    <p class="tagline">{{ $top.tagline }}</p>
-    <ul class="focus">
-      {{- range $top.focus }}
-        <li><strong>{{ .name }}</strong>{{ with .description }} <span>{{ . }}</span>{{ end }}</li>
-      {{- end }}
-    </ul>
-    {{- with sort (where (partial "work/all.html" .) "featured" true) "featuredKey" }}
+    {{- /* 最初の画面：身分証カード。カードは裏返せる（表に名前・肩書き・経験・研究、裏に経歴と実績）。裏返すのはチェックボックスの状態を CSS が読む（ADR-0006） */}}
+    <section class="top-hero" aria-label="身分証">
+      <div class="idcard-stage">
+        <input class="idcard-toggle" type="checkbox" id="idcard-flip">
+        <div class="idcard">
+          <div class="idcard-body">
+            <div class="idcard-inner">
+              <div class="idcard-face idcard-front">
+                <div class="idcard-head">
+                  <p class="idcard-title">{{ site.Params.author.handle }} {{ $card.title }}</p>
+                  <p class="idcard-number">{{ $card.number }}</p>
+                </div>
+                <div class="idcard-main">
+                  <p class="idcard-affiliation">{{ range $card.affiliation }}<span>{{ . }}</span>{{ end }}</p>
+                  <h1 class="idcard-name">{{ site.Params.author.name }} <span class="visually-hidden">{{ site.Params.author.handle }}</span></h1>
+                  <p class="idcard-roles tagline">{{ $card.roles }}</p>
+                  <p class="idcard-label idcard-label-experience">経験：</p>
+                  <ul class="focus">
+                    {{- range $top.focus -}}
+                      <li><strong>{{ .name }}</strong>{{ with .description }} <span>{{ . }}</span>{{ end }}</li>
+                    {{- end -}}
+                  </ul>
+                  <p class="idcard-stack">{{ range $card.stack }}<span>{{ replace . "  " "\u00a0\u00a0" }}</span>{{ end }}</p>
+                  <p class="idcard-label idcard-label-research">研究：</p>
+                  <p class="idcard-research">{{ $card.research }}</p>
+                </div>
+                <div class="idcard-side">
+                  {{- with $card.portrait }}
+                    {{- $img := resources.Get .image }}
+                    <img class="idcard-portrait" src="{{ $img.RelPermalink }}" width="{{ $img.Width }}" height="{{ $img.Height }}" alt="{{ .alt }}">
+                  {{- end }}
+                  <p class="idcard-birthday">{{ $card.birthday }}</p>
+                  <ul class="idcard-qr">
+                    {{- range $card.qr }}
+                      {{- $link := index (where site.Params.social "key" .key) 0 }}
+                      {{- if not $link }}{{ errorf "data/idcard.toml: social の key（%s）が params.social にありません" .key }}{{ end }}
+                      {{- $img := resources.Get .image }}
+                      <li>
+                        <a href="{{ $link.url }}" target="_blank" rel="noopener">
+                          <img src="{{ $img.RelPermalink }}" width="{{ $img.Width }}" height="{{ $img.Height }}" alt="" loading="lazy">
+                          <span>{{ .label }}</span>
+                        </a>
+                      </li>
+                    {{- end }}
+                  </ul>
+                </div>
+              </div>
+              <div class="idcard-face idcard-back">
+                {{- range slice (dict "title" "経歴" "rows" $card.history) (dict "title" "実績" "rows" $card.achievements) }}
+                  <section class="idcard-list">
+                    <h3>{{ .title }}</h3>
+                    <ul>
+                      {{- range $i, $r := .rows }}
+                        <li style="--i: {{ $i }}"><span>{{ $r.date }}</span>{{ "\u00a0\u00a0" }}{{ replace $r.text "  " "\u00a0\u00a0" }}</li>
+                      {{- end }}
+                    </ul>
+                  </section>
+                {{- end }}
+                <p class="idcard-serial" aria-hidden="true">{{ $card.serial }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <label class="idcard-flip" for="idcard-flip"><span class="idcard-flip-front">裏返す</span><span class="idcard-flip-back">表に戻す</span></label>
+        <a class="more-link" href="{{ relURL "about/" }}">About を読む</a>
+      </div>
+    </section>
+    {{- with $featured }}
       <section>
         <h2>代表作</h2>
         <ul class="work-cards">
@@ -24,9 +87,6 @@
         </ul>
       </section>
     {{- end }}
-    <p class="next">
-      <a href="{{ relURL "about/" }}">About を読む</a>
-      <a href="{{ relURL "works/" }}">作品をすべて見る</a>
-    </p>
+    <a class="more-link" href="{{ relURL "works/" }}">作品をすべて見る</a>
   </main>
 {{ end }}

@@ -61,10 +61,9 @@ disableKinds = ["taxonomy", "term"]
   name = "原凪利"
   handle = "nnna1224"
 
-# Top の肩書きと経験（top.adoc の TOP-02・TOP-03）。文はサンプルで、作者が後で書く。
+# Top（top.adoc）。focus は身分証カードの経験（TOP-03）。肩書き（TOP-02）はカードの行で、data/idcard.toml の roles。
 # 経験は 3〜8 項目。範囲の外か name の重複でビルドが失敗する。description は括弧の中の補足で、空でもよい
 [params.top]
-  tagline = "山梨大学でコンピュータ科学を学ぶ学生。体験に寄り添うゲームと Web を作り、自然言語処理を研究しています。（仮の文）"
   [[params.top.focus]]
     name = "ゲームプログラミング"
     description = "Unity、Java"

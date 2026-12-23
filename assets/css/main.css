@@ -235,44 +235,513 @@ h3 {
   font-size: var(--font-size-0);
 }
 
-/* Top（docs/spec/top.adoc） */
-.top h1 {
-  margin-block: 0;
-  font-size: var(--font-size-7);
+/* --- Top（docs/spec/top.adoc）。身分証カード → 作品 → コンタクト の順に並べる。
+   レイアウトは余白活用型：要素を絞り、余白を広く取る（利用者の判断、2026-12-23） --- */
+.top {
+  --serif: "Noto Serif JP", serif;
+  --green: #69a193;
+  /* カードの左上の記号（身分証のデザインの 3 つの部品を 1 つの図形にしたもの） */
+  --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='203 117 95.241 96'%3E%3Cpath fill='%2369A193' d='M215.103 117L276.551 152.477L264.448 173.44L203 137.963ZM203 192.037L265.424 155.997L277.526 176.96L215.103 213ZM298.241 165L274.035 178.975L249.83 164.999L274.035 151.025Z'/%3E%3C/svg%3E");
+  padding-block-start: 0;
+  /* 裏返しの途中（3D）や傾きで一瞬はみ出しても、横のスクロールバーを出さない */
+  overflow-x: clip;
 }
 
-.top .handle {
-  color: var(--site-muted);
-  font-size: var(--font-size-3);
-  font-weight: 400;
-}
-
-.top .tagline {
-  font-size: var(--font-size-3);
-}
-
-.focus {
+/* 1. 最初の画面：身分証カードを中央に置き、上下に余白を取る。下の端に続きがあることを示す印 */
+.top-hero {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: var(--size-3);
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  min-height: calc(100svh - var(--header-h));
+  padding-top: var(--size-7);
+}
+
+/* 次のページへの入り口（About を読む・作品をすべて見る）。触れると下線が伸び、矢印が進む */
+.more-link {
+  justify-self: end;
+  padding-block: 0.2em;
+  background: linear-gradient(currentColor, currentColor) no-repeat 100% 100% / 0 1px;
+  font-family: var(--serif);
+  font-size: var(--font-size-2);
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  transition: background-size 0.6s var(--ease-out-4);
+}
+
+.more-link::after {
+  content: " →";
+  display: inline-block;
+  transition: translate 0.5s var(--ease-out-4);
+}
+
+.more-link:is(:hover, :focus-visible) {
+  background-position: 0 100%;
+  background-size: 100% 1px;
+}
+
+.more-link:is(:hover, :focus-visible)::after {
+  translate: 0.3em 0;
+}
+
+/* 身分証カード。下に About への入り口（左）と裏返すボタン（右） */
+.idcard-stage {
+  align-self: center;
+  justify-self: center;
+  /* カードが画面の高さに収まる幅（16:9）。下の入り口と印の分を引く */
+  width: min(100%, 60rem, max(36rem, calc((100svh - var(--header-h) - 12rem) * 16 / 9)));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "card card"
+    "more flip";
+  align-items: center;
+  gap: var(--size-5);
+}
+
+.idcard-stage > .more-link {
+  grid-area: more;
+  justify-self: start;
+}
+
+/* 狭い画面：カードは縮めると文字が読めないので 720px のまま横にスクロールする */
+@media (width < 50rem) {
+  .top-hero {
+    min-height: auto;
+  }
+
+  .idcard-stage {
+    align-self: start;
+    width: auto;
+    justify-self: stretch;
+    overflow-x: auto;
+    margin-inline: calc(-1 * clamp(var(--size-4), 4vw, var(--size-9)));
+    padding: var(--size-2) clamp(var(--size-4), 4vw, var(--size-9)) var(--size-5);
+    grid-template-columns: 720px;
+    grid-template-areas:
+      "card"
+      "flip"
+      "more";
+    justify-items: start;
+  }
+}
+
+/* 画面には出さず、読み上げには残す。position を使わない（WK-16 の検査が main.css の absolute・fixed を禁じるため） */
+.visually-hidden,
+.idcard-toggle {
+  display: inline-block;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.idcard-toggle {
+  grid-area: flip;
+  justify-self: start;
+}
+
+/* --- 身分証カード：利用者のデザイン（SVG、2026-12-22。カードの外寸 1600×900）と同じ見た目にする。
+   寸法はすべてデザインの px で書き、--u（カードの幅の 1/1600）を掛けてカードの幅に合わせて拡大・縮小する。
+   各要素はカードの面の格子の 1 マスに重ね、--x・--y（カードの左上からの、デザインの px）の位置に置く --- */
+/* 裏返しの進み（0 が表、1 が裏）。カードの回転と影の縮みを、この 1 つの値から決める */
+@property --flip {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.idcard {
+  --u: calc(100cqi / 1600);
+  grid-area: card;
+  justify-self: stretch;
+  display: grid;
+  /* 面の文字は折り返さないので、列の幅を中身に合わせて広げない */
+  grid-template-columns: minmax(0, 1fr);
+  container: idcard / inline-size;
+  /* 持ち上げて回し、置くときにわずかに行き過ぎて戻る */
+  transition: --flip 1.2s cubic-bezier(0.6, 0, 0.25, 1.12);
+}
+
+.idcard-toggle:checked ~ .idcard {
+  --flip: 1;
+}
+
+/* 影：3D で描いたカードの形（傾いた形、裏返しの途中の細い形）に、そのまま落とす。光は左上で固定。
+   デザインの影は (14, 14) ずらし・ぼかし 20・不透明度 0.16（広げる 3 は filter では書けないので省く）。
+   裏返しの途中はカードが持ち上がるので（--lift）、影は遠く・広く・淡くなる */
+.idcard-body {
+  --lift: sin(var(--flip) * 180deg);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  perspective: 2400px;
+  filter: drop-shadow(
+    calc((14 + 36 * var(--lift)) * var(--u)) calc((14 + 50 * var(--lift)) * var(--u))
+      calc((20 + 50 * var(--lift)) * var(--u)) rgb(0 0 0 / calc(0.16 - 0.05 * var(--lift)))
+  );
+}
+
+/* 表と裏は同じ格子の 1 マスに重ねる。裏返すときは手前に持ち上げてから回す */
+.idcard-inner {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--lift) * 90 * var(--u))) rotateY(calc(var(--flip) * 180deg));
+}
+
+.idcard-face {
+  --green: #69a193;
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template: 100% / 100%;
+  aspect-ratio: 16 / 9;
+  /* デザインの枠は線の幅 2・角の半径 39 で、全体の不透明度 0.8 */
+  border: calc(2 * var(--u)) solid rgb(0 0 0 / 0.8);
+  border-radius: calc(40 * var(--u));
+  background-color: #fff;
+  color: #000;
+  font-family: "Noto Serif JP", serif;
+  font-kerning: normal;
+  /* 続く約物（「）、」など）の間を詰めない。デザインは詰めていない */
+  text-spacing-trim: space-all;
+  /* 和文と英数字の間に空きを足さない。デザインは足していない */
+  text-autospace: no-autospace;
+  white-space: nowrap;
+  backface-visibility: hidden;
+  /* 見えていない面は、裏返しの途中で読み上げとフォーカスからも外す */
+  /* 回転が 90 度を過ぎる時刻（裏返しの時間 1.2s × 進みが半分になる 0.43）で入れ替える。早いとカードが一瞬消える */
+  transition: visibility 0s 0.5s;
+}
+
+/* 既定の余白を消す。詳細度を 0 にし、下の配置の規則と各要素の規則に負けるようにする */
+:where(.idcard-face :is(p, ul, h1, h3)) {
+  margin: 0;
   padding: 0;
+  font-weight: 400;
   list-style: none;
 }
 
-.focus li {
-  padding: var(--size-3);
-  border: 1px solid var(--site-hairline);
-  border-radius: var(--radius-2);
+/* まとまりの枠は消し、中の要素を面の格子に直接置く */
+.idcard-head,
+.idcard-main,
+.idcard-side,
+.idcard-qr,
+.idcard-list {
+  display: contents;
 }
 
-.focus strong {
+/* 配置の共通の規則。詳細度を 0 にし、要素ごとの規則（中央揃えなど）が勝つようにする */
+:where(
+  .idcard-face > *,
+  .idcard-face :is(.idcard-head, .idcard-main, .idcard-side, .idcard-list) > *,
+  .idcard-qr > li
+),
+.idcard-head::before,
+.idcard-head::after {
+  grid-area: 1 / 1;
+  align-self: start;
+  justify-self: start;
+  margin: calc((var(--y) - 2) * var(--u)) 0 0 calc((var(--x) - 2) * var(--u));
+  font-size: calc(var(--fs, 24) * var(--u));
+  line-height: calc(var(--lh, 34) * var(--u));
+}
+
+/* 表：左上の記号（1 つの図形）と、見出しの下の帯 */
+.idcard-head::before {
+  --x: 43;
+  --y: 27;
+  content: "";
+  width: calc(95.241 * var(--u));
+  height: calc(96 * var(--u));
+  background: var(--mark) 0 0 / 100% 100% no-repeat;
+}
+
+.idcard-head::after {
+  --x: 138;
+  --y: 108;
+  content: "";
+  width: calc(1393 * var(--u));
+  height: calc(15 * var(--u));
+  background-color: var(--green);
+  transform-origin: left;
+}
+
+.idcard-title {
+  --x: 170.24;
+  --y: 52.2;
+  --fs: 40;
+  --lh: 40;
+}
+
+.idcard-number {
+  --x: 1374.25;
+  --y: 55.69;
+  --fs: 36;
+  --lh: 36;
+}
+
+.idcard-affiliation {
+  --x: 170.16;
+  --y: 142.3;
+  --fs: 32;
+  --lh: 46;
+}
+
+.idcard-affiliation span,
+.idcard-stack span {
   display: block;
 }
 
-.next {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--size-5);
+/* 見出しの既定の行の高さ（h3 { line-height: 1.4 }）より、カードの行の高さを優先する */
+.idcard-face :is(h1, h3) {
+  line-height: calc(var(--lh, 34) * var(--u));
+}
+
+/* 名前：デザインは姓と名の間に全角の空白がある */
+.idcard-name {
+  --x: 170.19;
+  --y: 246.98;
+  --fs: 48;
+  --lh: 48;
+}
+
+.idcard-name::first-letter {
+  margin-inline-end: 1em;
+}
+
+/* 肩書き：「会長」の後で折り返す幅（1 行目は 732、次の語が入らない 750） */
+.idcard-roles {
+  --x: 170.17;
+  --y: 324.13;
+  --fs: 28;
+  --lh: 40;
+  width: calc(745 * var(--u));
+  white-space: normal;
+}
+
+.idcard-label-experience {
+  --x: 170.05;
+  --y: 497.02;
+}
+
+.idcard-label-research {
+  --x: 170.17;
+  --y: 738.99;
+}
+
+/* 経験：名前（補足）を読点でつなげ、デザインと同じく 2 項目目と 4 項目目の後で改行する。
+   名前と補足の間の空白（HTML の空白）は、文字の大きさを 0 にして消す。
+   補足のない項目は空白も出さない（名前と読点の間に要素の切れ目がないと、デザインと同じく「ン、」などが詰まる） */
+.focus {
+  --x: 194.05;
+  --y: 530.73;
+}
+
+/* li の中の空白は大きさ 0 にし、行の高さに効かせない（中の strong・span と区切りの記号は本文の大きさ） */
+.focus li {
+  display: inline;
+  font-size: 0;
+  line-height: 0;
+}
+
+.focus li > *,
+.focus li::after {
+  font-size: calc(24 * var(--u));
+  line-height: calc(34 * var(--u));
+}
+
+.focus strong {
+  font-weight: 400;
+}
+
+.focus li > span::before {
+  content: "（";
+}
+
+.focus li > span::after {
+  content: "）";
+}
+
+.focus li:not(:last-child)::after {
+  content: "、";
+}
+
+.focus li:is(:nth-child(2), :nth-child(4)):not(:last-child)::after {
+  content: "、\A";
+  white-space: pre;
+}
+
+/* 「など」の前はデザインと同じく半角の空白 2 つ（文字の大きさを 0 にした li の空白とは別に、ここで幅を持たせる） */
+.focus li:last-child::after {
+  content: "\a0\a0など";
+}
+
+.idcard-stack {
+  --x: 194.07;
+  --y: 651.8;
+}
+
+.idcard-research {
+  --x: 194.07;
+  --y: 772.73;
+}
+
+/* 表の右：イラスト（293.25×391。元の正方形を高さに合わせ、左右の中央を切り抜く）・生年月日・QR コード */
+.idcard-portrait {
+  --x: 1237.75;
+  --y: 171;
+  width: calc(293.25 * var(--u));
+  height: calc(391 * var(--u));
+  object-fit: cover;
+}
+
+.idcard-birthday {
+  --x: 1237.75;
+  --y: 574.82;
+  --lh: 24;
+  width: calc(293.25 * var(--u));
+  text-align: center;
+}
+
+.idcard-qr > li {
+  --y: 733;
+  --fs: 12;
+  --lh: 17;
+  width: calc(96 * var(--u));
+}
+
+.idcard-qr > li:first-child {
+  --x: 1317;
+}
+
+.idcard-qr > li:last-child {
+  --x: 1435;
+}
+
+/* 「ACL Anthology（論文）」は幅 96 で「（」の前で折り返す */
+.idcard-qr a {
+  display: grid;
+  justify-items: center;
+  gap: calc(0.4 * var(--u));
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
+}
+
+.idcard-qr img {
+  display: block;
+  width: calc(96 * var(--u));
+  height: calc(96 * var(--u));
+}
+
+/* 裏：見出しは中央。行は日付と本文 */
+.idcard-back {
+  rotate: y 180deg;
+  visibility: hidden;
+}
+
+.idcard-list h3 {
+  --x: 2;
+  --fs: 36;
+  --lh: 36;
+  justify-self: stretch;
+  text-align: center;
+}
+
+.idcard-list:first-of-type h3 {
+  --y: 79.02;
+}
+
+/* 経歴の行を 2 つ（中学校）除いたので、デザインの位置から 2 行分（74）上げる。行と見出しの間はデザインのまま */
+.idcard-list:last-of-type h3 {
+  --y: 429.92;
+}
+
+.idcard-list ul {
+  --x: 170.1;
+  --fs: 26;
+  --lh: 37;
+}
+
+.idcard-list:first-of-type ul {
+  --y: 139.48;
+}
+
+.idcard-list:last-of-type ul {
+  --y: 490.48;
+}
+
+/* 右下の黒い帯。下の端はカードの枠の線に 1 かかる */
+.idcard-serial {
+  --x: 1066;
+  --y: 839;
+  --fs: 32;
+  --lh: 32;
+  box-sizing: border-box;
+  width: calc(488 * var(--u));
+  height: calc(60 * var(--u));
+  margin-bottom: calc(-1 * var(--u));
+  padding: calc(13.5 * var(--u)) 0 0 calc(42.85 * var(--u));
+  background-color: #000;
+  color: #fff;
+}
+
+/* 裏返したら、表を隠して裏を見せる */
+.idcard-toggle:checked ~ .idcard .idcard-front {
+  visibility: hidden;
+}
+
+.idcard-toggle:checked ~ .idcard .idcard-back {
+  visibility: visible;
+}
+
+/* 裏返すボタン（チェックボックスのラベル） */
+.idcard-flip {
+  grid-area: flip;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.45em 1.2em;
+  border: 1px solid var(--site-ink);
+  border-radius: var(--radius-round);
+  background-color: var(--site-paper);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.idcard-flip::before {
+  content: "↻";
+  display: inline-block;
+  transition: rotate 0.8s var(--ease-spring-2);
+}
+
+.idcard-flip:hover {
+  background-color: var(--site-ink);
+  color: var(--site-paper);
+}
+
+.idcard-toggle:focus-visible ~ .idcard-flip {
+  outline: 2px solid var(--site-accent);
+  outline-offset: 3px;
+}
+
+.idcard-toggle:checked ~ .idcard-flip::before {
+  rotate: 180deg;
+}
+
+.idcard-flip-back,
+.idcard-toggle:checked ~ .idcard-flip .idcard-flip-front {
+  display: none;
+}
+
+.idcard-toggle:checked ~ .idcard-flip .idcard-flip-back {
+  display: inline;
 }
 
 /* 本文の見出し：上に罫を引く */

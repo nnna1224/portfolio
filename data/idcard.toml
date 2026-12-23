@@ -1,0 +1,73 @@
+# Top のプロフィールの身分証カード（docs/spec/top.adoc）。利用者のデザイン（2026-12-22）から。
+# 名前・ハンドル名は hugo.toml の params.author、経験（focus）は params.top から読む。
+# 外部リンクの URL は書かず、params.social の key で参照する（site.adoc の SITE-06）
+
+title = "身分証"
+number = "20031224"
+affiliation = [
+  "山梨大学 医工農学総合教育部（修士課程）工学専攻",
+  "コンピュータ理工学コース（豊浦・ノヴァコフスキ研究室） 所属",
+]
+# 肩書き。「会長」の後の改行は、カードの CSS が行の幅で作る
+roles = "G^2 部員（2024年度部長）、C. Clambon collective 会長 ハーツテクノロジー株式会社 学生アルバイト"
+# 行はデザインのとおりに分ける
+stack = [
+  "Rust、Python、C++、C#、Java、Nim、Lua、TypeScript、Docker/Podman、Git/GitHub、",
+  "LaTeX、Markdown、Shellscript(POSIX)  など",
+]
+research = "LLMとNMTモデルを使用した低資源言語（アイヌ語など）の機械翻訳精度向上手法の提案"
+birthday = "平成 15 年 12 月 24 日生"
+# 裏面の右下の帯（飾り）
+serial = "20220420260304202803"
+
+# assets/ からのパス
+[portrait]
+  image = "images/idcard/portrait.jpg"
+  alt = "顔写真の代わりのイラスト（茶色の髪と赤い目の人物）"
+
+[[qr]]
+  key = "g2"
+  image = "images/idcard/qr-g2.jpg"
+  label = "G^2公式サイト"
+
+[[qr]]
+  key = "acl"
+  image = "images/idcard/qr-acl.jpg"
+  label = "ACL Anthology（論文）"
+
+# 裏面。日付と本文の間は 2 つの空白で、本文の中の空白もデザインのとおり（2 つの所がある）。
+# 続く空白は、テンプレートが改行しない空白にして、HTML の圧縮で 1 つにまとまらないようにする
+[[history]]
+  date = "2019年4月"
+  text = "愛知県立名古屋南高等学校 普通科  入学"
+[[history]]
+  date = "2022年3月"
+  text = "愛知県立名古屋南高等学校 普通科  卒業"
+[[history]]
+  date = "2022年4月"
+  text = "山梨大学 工学部 コンピュータ理工学科  入学"
+[[history]]
+  date = "2026年3月"
+  text = "山梨大学 工学部 コンピュータ理工学科  卒業"
+[[history]]
+  date = "2026年4月"
+  text = "山梨大学 医工農学総合教育部（修士課程）工学専攻 コンピュータ理工学コース 入学"
+[[history]]
+  date = "2028年3月"
+  text = "山梨大学 医工農学総合教育部（修士課程）工学専攻 コンピュータ理工学コース 卒業見込み"
+
+[[achievements]]
+  date = "2021年度"
+  text = "名古屋南高校 陸上部 部長"
+[[achievements]]
+  date = "2024年1月"
+  text = "第32回やまなし文学賞 小説部門 候補作品"
+[[achievements]]
+  date = "2024年度"
+  text = "山梨大学公認サークル G^2 代表"
+[[achievements]]
+  date = "2026年10月"
+  text = "国際学会（WMT2026）にて研究発表 @ブダペスト"
+[[achievements]]
+  date = "2027年度"
+  text = "一般サークル C. Clambon Collective 会長"

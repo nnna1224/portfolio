@@ -410,11 +410,11 @@ grep -qF 'notes/typo-link/index.html → #skils' "$typo/anchors"
 
 echo "[TOP-01] Top の main に <h1> が 1 つあり、本名とハンドル名を含む"
 top=$(part main "$pub/index.html")
-test "$(grep -oF '<h1>' <<< "$top" | wc -l)" -eq 1
-grep -qE '<h1>原凪利 <span[^>]*>nnna1224</span></h1>' <<< "$top"
+test "$(grep -oE '<h1[ >]' <<< "$top" | wc -l)" -eq 1
+grep -qE '<h1[^>]*>原凪利 <span[^>]*>nnna1224</span></h1>' <<< "$top"
 
 echo "[TOP-02] <h1> の直後に、改行を含まない空でない肩書きがある"
-grep -qE "</h1><p class=${q}tagline$q>[^<]+</p>" <<< "$top"
+grep -qE "</h1><p class=\"([^\"]* )?tagline\">[^<]+</p>" <<< "$top"
 
 echo "[TOP-03] 経験は 3〜8 項目で、範囲の外か重複ならビルドが失敗する"
 n=$(grep -oE "<ul class=${q}focus$q>(<li><strong>[^<]*</strong>( <span>[^<]+</span>)?</li>)*" <<< "$top" | grep -oF "<li>" | wc -l)
