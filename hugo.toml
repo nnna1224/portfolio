@@ -112,9 +112,9 @@ disableKinds = ["taxonomy", "term"]
 
 # 外部リンクの置き場所。URL はここにだけ書き、フッターと About が読む（site.adoc の SITE-06・SITE-07）
 # 予定のページ（schedule.adoc）。calendar は Google カレンダーの公開カレンダーの ID（埋め込みコードの src= の値）。
-# 仮の値として、Google の「日本の祝日」の公開カレンダーを置いている。サイト用のカレンダーを作ったら差し替える
+# サイト用に作ったカレンダー（一般公開にしておく）
 [params.schedule]
-  calendar = "ja.japanese#holiday@group.v.calendar.google.com"
+  calendar = "0d37b6e8b8bf6de13b7c8b40dad71eb92ea9ddf82425127021c74d1a8c15e152@group.calendar.google.com"
   ctz = "Asia/Tokyo"
 
 [[params.social]]

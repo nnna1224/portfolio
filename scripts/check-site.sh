@@ -737,7 +737,12 @@ not grep -qE "position:(absolute|fixed)" <<< "$main_css" # プレーヤーの上
 echo "[SC-01] 予定のページに、Google カレンダーの埋め込み（calendar.google.com に固定、ID と時間帯だけ）の iframe が 1 つある"
 sched=$(part main "$pub/schedule/index.html")
 test "$(grep -oF '<iframe' <<< "$sched" | wc -l)" -eq 1
-grep -qE "<iframe src=${q}https://calendar.google.com/calendar/embed\?ctz=Asia%2FTokyo&(amp;)?src=ja.japanese%23holiday%40group.v.calendar.google.com$q" <<< "$sched"
+# 期待する src は hugo.toml の ID から組み立てる（@ と # は URL の中で %40・%23 になる）
+cal=$(sed -nE 's/^ *calendar = "(.*)"$/\1/p' hugo.toml)
+cal=${cal//@/%40}
+cal=${cal//#/%23}
+cal=${cal//./\\.}
+grep -qE "<iframe src=${q}https://calendar\.google\.com/calendar/embed\?ctz=Asia%2FTokyo&(amp;)?src=$cal$q" <<< "$sched"
 
 echo "[SC-02] iframe は遅延読み込みで title を持ち、幅・高さの下限は 500px（狭い画面では横にスクロール）。Referer を消さない"
 iframe=$(grep -oE '<iframe [^>]*>' <<< "$sched")

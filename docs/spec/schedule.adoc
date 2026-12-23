@@ -12,7 +12,7 @@
 * 予定は Google カレンダーから載せる。方式は `iframe` の埋め込み。
 * 置き場所は個別のページ（`/schedule/`）。Top に置くと「30 秒で何者かが分かる」の流れを切り、外部との通信が Top でも起きるため（推奨案を利用者が受けた）。Top のコンタクトの節から「予定を見る」でつなぐ。ヘッダーのナビゲーション（SITE-02）には足さない。
 * 表示は月表示。
-* カレンダーの ID は仮の値でよい。いまは Google の「日本の祝日」の公開カレンダー（`ja.japanese#holiday@group.v.calendar.google.com`）を置いている。
+* カレンダーの ID は仮の値でよい。はじめは Google の「日本の祝日」の公開カレンダーを置き、2026-12-23 に利用者がサイト用に作ったカレンダーに差し替えた。
 
 == Example Mapping
 * ルール：カレンダーは `hugo.toml` の `params.schedule.calendar` に ID だけで書く。`iframe` の `src` は `https://calendar.google.com/calendar/embed` に固定し、問い合わせは `src`（ID）と `ctz`（時間帯、`Asia/Tokyo`）だけ。ID でない値（URL など）はビルドを失敗させる（任意の URL を `iframe` に入れられないようにする）。
@@ -82,7 +82,7 @@ Feature: 予定
 |===
 |ID |検査 |方法
 
-|SC-01 |`scripts/check-site.sh` |本番のビルド結果の `iframe` の数と `src` の値（仮の値の ID）
+|SC-01 |`scripts/check-site.sh` |本番のビルド結果の `iframe` の数と、`src` の値が `hugo.toml` の ID から組み立てた URL と同じ
 |SC-02 |`scripts/check-site.sh` |`iframe` の `loading`・`title`、`referrerpolicy` がない。`main.css` の `.schedule-frame iframe` の `min-width:500px`・`height:max(500px`、`.schedule-frame` の `overflow-x:auto`
 |SC-03 |`scripts/check-site.sh` |`calendar` を URL にした一時サイトでビルドが失敗し、エラー文に「Google カレンダーの ID」がある
 |SC-04 |`scripts/check-site.sh` |CR-03 の検査に `calendar.google.com` を足した
