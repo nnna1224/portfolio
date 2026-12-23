@@ -1,7 +1,7 @@
 = 仕様：サイト全体のページ構成
 :toc:
 
-サイト全体のページ一覧、共通の枠（ヘッダー・ナビゲーション・フッター）、外部リンク、404 の要件。各ページの中身は `top.adoc`・`about.adoc`・`works.adoc`・`notes.adoc` に分ける。
+サイト全体のページ一覧、共通の枠（ヘッダー・ナビゲーション・フッター）、外部リンク、404 の要件。各ページの中身は `top.adoc`・`about.adoc`・`works.adoc`・`schedule.adoc` に分ける。
 
 内容は作者の GitHub プロフィール README に「ある程度準拠」する（利用者の方針、2026-12-22）。構成は、ゲームプログラマー志望の学生向けのポートフォリオの助言記事（Zenn）の考え方を参考にする：見る側には数分しかないので *最初の 30 秒で何ができる人かが伝わり*、深く見たい人は深く見られる構造にする。
 
@@ -28,7 +28,6 @@ flowchart LR
   V --> I2[作品ごとに担当と技術的な判断を確かめる] --> D2[Works：作品ページのテンプレート]
   V --> I3[経歴と技術の幅を確かめる] --> D3[About：README 準拠の自己紹介・経験・技術・年表]
   P --> I4[作品や活動を外部のサービスでも追う] --> D4[フッターの外部リンク（X・YouTube・pixiv・GitHub・G^2）]
-  P --> I5[日々の記録を読む] --> D5[Notes（既存）]
   V --> I6[迷わずにページを行き来する] --> D6[全ページ共通のナビゲーションと 404]
   O --> I7[リンク切れを気にせず更新する] --> D7[サイト内のリンクの検査]
 ----
@@ -42,9 +41,9 @@ flowchart LR
 |About |`/about/` |深く知りたい人向け。README の自己紹介・何をしているか・研究・経験・技術スタック・活動の年表・外部リンク |`about.adoc`
 |Works（一覧） |`/works/` |作品を種類ごとに見渡す。サムネイル・題名・種類・期間・一行の概要 |`works.adoc`
 |Works（作品） |`/works/<slug>/` |1 作品を深く見る。先頭のメディア・概要・担当・こだわり・振り返り・リンク |`works.adoc`
-|Notes |`/notes/` と `/notes/<名前>/` |日々の記録（既存）。この仕様ではナビゲーションへの組み込みだけを扱う |`notes.adoc`
+|Schedule |`/schedule/` |予定を Google カレンダーの埋め込みで月表示する。ナビゲーションからリンクする（ADR-0012） |`schedule.adoc`
 |Credits |`/credits/` |同梱している第三者の配布物のライセンス、外部サービスとプライバシー、作品の利用条件。フッターからリンクする |この仕様（CR-01〜05）
-|404 |`/404.html` |存在しない URL から、Top・Works・Notes へ戻す |この仕様（SITE-08）
+|404 |`/404.html` |存在しない URL から、Top・Works へ戻す |この仕様（SITE-08）
 |===
 
 ほかに考えられるページと、その扱い（利用者の決定、2026-12-22：はじめは「とりあえず 5 つで良い。確認してみて必要になったら追加する」、のちに「credit ページは作ります」）：
@@ -58,6 +57,7 @@ flowchart LR
 |Credits |同梱している第三者の配布物のライセンス、外部サービスとプライバシー、作品の利用条件 |作る（利用者の決定、2026-12-22：「credit ページは作ります」）。中身は CR-01〜05
 |Now / Timeline |今取り組んでいること・活動の年表 |独立させない。About の「活動の年表」に入れ、Top には R2 で「いま取り組んでいること」を数行出す
 |English |英語版（README には英語版がある） |作らない（利用者の決定、2026-12-22）
+|Notes・News |ブログ・お知らせ |作らない。更新が止まるとサイト全体が止まって見えるため（利用者の決定、2026-12-23。ADR-0012）。作品の記事は作品ページの本文に書く
 |===
 
 == User Story Mapping
@@ -65,26 +65,26 @@ flowchart LR
 |===
 |活動 |ステップ |ストーリー
 
-|サイトに来る |最初の画面を見る |US-S1 どのページにも、サイト名（Top へのリンク）と About・Works・Notes へのナビゲーションがある（R1）
+|サイトに来る |最初の画面を見る |US-S1 どのページにも、サイト名（Top へのリンク）と About・Works・Schedule へのナビゲーションがある（R1）
 | |今いる場所を知る |US-S2 ナビゲーションで、今いるページ（とその親の欄）が分かる（R1）
 |外部で追う |リンクを開く |US-S3 どのページのフッターにも、X・YouTube・pixiv・GitHub・G^2 へのリンクがある（R1）
-|迷う |存在しない URL を開く |US-S4 404 のページから Top・Works・Notes へ戻れる（R1）
+|迷う |存在しない URL を開く |US-S4 404 のページから Top・Works へ戻れる（R1）
 |共有する |リンクを貼る |US-S5 各ページに固有の題名と説明（`<meta name="description">`）がある（R1）。OGP の画像つきのカードで表示される（後で作るかもしれない。R1 の範囲外）
 |作者が更新する |リンクを確かめる |US-S6 サイト内のリンク切れは `check` が見つける（R1）
 | |外部リンクを変える |US-S7 外部リンクは 1 か所に書けば、フッターと About の両方が変わる（R1）
 |権利を知る |Credits を開く |US-S8 フッターから Credits を開き、同梱物のライセンス・外部サービスとプライバシー・作品の利用条件を読む（R1）
 |===
 
-* R1：Top・About・Works・Notes・404 が共通の枠でつながり、公開できる最小の範囲。
-* R2 以降（必要になったら）：OGP、Top の「いま取り組んでいること」と最新のノート（`top.adoc`）、作品の種類での絞り込み（`works.adoc`）。ほかのページも必要になったら追加する。
+* R1：Top・About・Works・Schedule・404 が共通の枠でつながり、公開できる最小の範囲。
+* R2 以降（必要になったら）：OGP、Top の「いま取り組んでいること」（`top.adoc`）、作品の種類での絞り込み（`works.adoc`）。ほかのページも必要になったら追加する。
 
 == ドメインモデル
 [cols="1,3,1"]
 |===
 |名詞 |値と不変条件 |ID
 
-|ページの種類 |`Top \| About \| WorksList \| Work \| NotesList \| Note \| NotFound`。それぞれちょうど 1 つの欄（`Top`・`About`・`Works`・`Notes`・なし）に属する。`NotFound` はどの欄にも属さない |SITE-03
-|ナビゲーションの項目 |About（`/about/`）・Works（`/works/`）・Notes（`/notes/`）の 3 つ、この順。サイト名は Top（`/`）へのリンク |SITE-02
+|ページの種類 |`Top \| About \| WorksList \| Work \| Schedule \| NotFound`。それぞれちょうど 1 つの欄（`Top`・`About`・`Works`・`Schedule`・なし）に属する。`NotFound` はどの欄にも属さない |SITE-03
+|ナビゲーションの項目 |About（`/about/`）・Works（`/works/`）・Schedule（`/schedule/`）の 3 つ、この順（Notes は ADR-0012 でなくし、Schedule を入れた）。サイト名は Top（`/`）へのリンク |SITE-02
 |外部リンク `SocialLink` |`{ key, label, url }`。`key` は `github \| x \| youtube \| pixiv \| g2 \| acl` のどれかで重複しない。`url` は `https://` で始まる |SITE-06、SITE-07
 |外部リンクの置き場所 |1 か所（`hugo.toml` の `[[params.social]]`。置き場所の名前は実装で決めてよい）。テンプレートに外部リンクの URL を直接書かない |SITE-06
 |===
@@ -108,22 +108,21 @@ flowchart LR
 
 * ADR-0004（Decision・Alternatives A）：第三者の配布物は `vendor/<name>/` に無改変で同梱する。取り込むのは「まず CSS とフォント。第三者の JS は、使う前に ADR で判断する（実行されるコードなので）」（ADR-0004 の 17 行目。AGENTS.md にも同じ趣旨の記述）。CDN から読み込む案を退けた理由は「閲覧者の情報を第三者に送り、外部の可用性に依存する」（ADR-0004 の 27 行目）。
 * ADR-0005（Decision 2）と FNT-03（`foundation.adoc`）：フォントに外部 CDN（Google Fonts API）を使わない。理由は「閲覧者の情報を第三者に送らず、外部サービスの可用性に左右されないため」（ADR-0005 の 21 行目）。サイトの CSS（`assets/css/*.css`）の `url()` は自サイトの相対パスと `data:` だけ（FNT-03、ADR-0007 で `data:` を補記）。ADR-0007 の 11 行目も目的を「閲覧者の情報を第三者に送らず、外部サービスの可用性に左右されないこと」と書いている。
-* NB-16（`notes.adoc`）：ノートの本文の画像は、ページのリソースでなければ（外部の URL を含む）ビルドを失敗させる。幅と高さを取って罫線に揃えるため。
+* NB-16（以前の `notes.adoc`。ADR-0012 で取り除いた）：ノートの本文の画像は、ページのリソースでなければ（外部の URL を含む）ビルドを失敗させていた。幅と高さを取って罫線に揃えるため。
 * `docs/architecture/c4.adoc` の 14 行目：「閲覧時に外部サービスへの通信はない（ADR-0004、ADR-0005）」。これは構成図の説明で、今の構成の実態を書いたもの。出典に挙げた ADR の本文が定めている範囲（第三者の配布物・フォント・CSS の `url()`）より広く言い切っており、サイト全体の規則として決めた記録はなかった。ADR-0008 で基準を決め、この行を書き換えた。
 
-閲覧時の外部通信の基準は ADR-0008 で決めた（2026-12-22）：閲覧時の外部通信は禁止せず、禁止するのは過度な通信、規約違反、危険な通信。上の 4 つ（ADR-0004・ADR-0005・FNT-03・NB-16）は変えない。適用例は作品の動画（`works.adoc` の WK-16）。技術スタックのアイコン（skillicons.dev）は、ロゴの商標を調べた結果、使わないことにした（ADR-0008 の取り下げた適用例）。
+閲覧時の外部通信の基準は ADR-0008 で決めた（2026-12-22）：閲覧時の外部通信は禁止せず、禁止するのは過度な通信、規約違反、危険な通信。上の ADR-0004・ADR-0005・FNT-03 は変えない（NB-16 は ADR-0012 でノートの欄ごと取り除いた）。適用例は作品の動画（`works.adoc` の WK-16）。技術スタックのアイコン（skillicons.dev）は、ロゴの商標を調べた結果、使わないことにした（ADR-0008 の取り下げた適用例）。
 
 == Example Mapping
 .US-S1・US-S2 ナビゲーション
 * ルール：ヘッダーはすべてのページ（404 を含む）にあり、`<header>` の中の `<nav>` にサイト名と 3 項目を置く。
 ** 見た目（2026-12-23）：上下に余白を取り、下に細い罫（`--site-hairline`）を 1 本。サイト名と項目は字間を空けた小さな文字。項目に触れると下線が左から伸びて右へ抜け、今いるページと親の欄には下線を引いたままにする。ページを移ってもヘッダーは動かさない（View Transitions で同じ要素として扱う）。
-* ルール：今いるページの項目に `aria-current="page"`、今いる欄の親の項目（作品ページのときの Works、ノートのページのときの Notes）に `aria-current="true"` を付け、見た目でも区別する。
+* ルール：今いるページの項目に `aria-current="page"`、今いる欄の親の項目（作品ページのときの Works）に `aria-current="true"` を付け、見た目でも区別する。
 ** 例：`/works/horror-game/` を開く → Works の項目に `aria-current="true"`。
 ** 例：`/` を開く → 3 項目のどれにも `aria-current` がない（サイト名が Top を表す）。
 * ルール：ヘッダーはスクロールしても画面の上に付いたまま、常に見えている（CSS の `position: sticky`。SITE-15。利用者の決定、2026-12-23）。ページ内のリンクで飛んだ先はヘッダーの高さだけ下げ、隠れないようにする。
 * ルール：JS を使わない。開閉するメニュー（ハンバーガー）を作らず、狭い画面では折り返す。3 項目と短いサイト名なら、幅 320px でも 2 行以内に収まる見込み（QAS-SITE-1）。
-* ルール：Notes のページの「ノート風」は `main` の中だけに効く（NB-04）。ヘッダーとフッターはノート風にしない。
-* 決定：ナビゲーションの表記は英語（About / Works / Notes）（利用者の決定、2026-12-22）。
+* 決定：ナビゲーションの表記は英語（About / Works / Schedule）（利用者の決定、2026-12-22。Schedule は 2026-12-23）。
 
 .US-S3・US-S7 外部リンク
 * ルール：フッターに外部リンクを初期値の表の順に並べ、著作権表示（`© <年> <表示名>`）を置く。その下に、全ページ共通で Credits（`/credits/`）へのリンクを置く（SITE-12）。YouTube のプライバシーの記載は Credits に置く（CR-03。利用者の決定、2026-12-22）。ヘッダーのナビには Credits を足さない（推奨案）。
@@ -133,7 +132,7 @@ flowchart LR
 
 .US-S4 404
 * ルール：`layouts/404.html` から `public/404.html` を出力する。Cloudflare Pages と GitHub Pages はどちらも、存在しない URL にこのファイルを返す。
-* ルール：共通のヘッダーとフッター、「ページが見つかりません」の見出し、Top・Works・Notes へのリンクを持つ。`<meta name="robots" content="noindex">` を付ける。
+* ルール：共通のヘッダーとフッター、「ページが見つかりません」の見出し、Top・Works へのリンクを持つ。`<meta name="robots" content="noindex">` を付ける。
 * ルール：404 のページのリンクは、どの深さの URL で表示されても解決するよう、`baseURL` を前に付けた絶対パス（`baseURL` が `/` なら `/` から始まるパス）にする。相対パス（`../works/`）にしない。
 ** 例：`/works/no-such/` で 404 のページが返る → 「作品一覧へ」のリンクは `/works/` で、`../works/` ではない。
 
@@ -152,17 +151,17 @@ flowchart LR
 Feature: サイト全体の枠
 
   Scenario: どのページにもナビゲーションがある
-    Given Top・About・Works・作品ページ・Notes・ノートのページ・404 のページがある
+    Given Top・About・Works・作品ページ・Schedule・404 のページがある
     When それぞれのページを開く
-    Then ヘッダーにサイト名（/ へのリンク）と About・Works・Notes のリンクがこの順にある
+    Then ヘッダーにサイト名（/ へのリンク）と About・Works・Schedule のリンクがこの順にある
 
   Scenario: 作品ページでは Works が親の欄として示される
     When /works/horror-game/ を開く
-    Then Works の項目に aria-current="true" があり、About と Notes の項目にはない
+    Then Works の項目に aria-current="true" があり、About と Schedule の項目にはない
 
   Scenario: Top では今いる欄の印がない
     When / を開く
-    Then About・Works・Notes の項目のどれにも aria-current がない
+    Then About・Works・Schedule の項目のどれにも aria-current がない
 
   Scenario: 狭い画面
     Given 画面の幅が 320px
@@ -181,7 +180,7 @@ Feature: サイト全体の枠
 
   Scenario: 存在しない URL
     When /works/no-such/ を開く
-    Then 404 のページが返り、/ と /works/ と /notes/ へのリンクがある
+    Then 404 のページが返り、/ と /works/ へのリンクがある
 
   Scenario: サイト内のリンク切れ
     Given 本文に存在しないページ /works/typo/ へのリンクがある
@@ -205,10 +204,10 @@ Feature: サイト全体の枠
 |ID |要件
 
 |SITE-01
-|本番のビルド結果に `index.html`・`about/index.html`・`works/index.html`・`notes/index.html`・`credits/index.html`・`schedule/index.html`（`schedule.adoc`）・`404.html` がある。
+|本番のビルド結果に `index.html`・`about/index.html`・`works/index.html`・`schedule/index.html`（`schedule.adoc`）・`credits/index.html`・`404.html` があり、`notes/` はない（ADR-0012）。
 
 |SITE-02
-|すべてのページ（404 を含む）の `<header>` の `<nav>` に、サイト名（`/` へのリンク。左にアイコン `assets/images/icon.svg`（利用者のデザイン。背景の白い四角だけを消して透過にした）を置く。同じアイコンを favicon にする）と、About（`/about/`）・Works（`/works/`）・Notes（`/notes/`）へのリンクがこの順にある。
+|すべてのページ（404 を含む）の `<header>` の `<nav>` に、サイト名（`/` へのリンク。左にアイコン `assets/images/icon.svg`（利用者のデザイン。背景の白い四角だけを消して透過にした）を置く。同じアイコンを favicon にする）と、About（`/about/`）・Works（`/works/`）・Schedule（`/schedule/`）へのリンクがこの順にある。
 
 |SITE-03
 |ナビゲーションで、今いるページの項目に `aria-current="page"`、今いる欄の親の項目に `aria-current="true"` が付く。Top と 404 では 3 項目のどれにも付かない。
@@ -226,7 +225,7 @@ Feature: サイト全体の枠
 |外部リンクの `url` は `https://` で始まり、`key` は重複しない。外部リンクは新しいタブで開く：`target="_blank"` と `rel="noopener"` を付ける。`noreferrer` は付けない。
 
 |SITE-08
-|`404.html` は、共通のヘッダーとフッター、見出し、`/`・`/works/`・`/notes/` へのリンク（`baseURL` を前に付けた絶対パス）、`<meta name="robots" content="noindex">` を持つ。
+|`404.html` は、共通のヘッダーとフッター、見出し、`/`・`/works/` へのリンク（`baseURL` を前に付けた絶対パス）、`<meta name="robots" content="noindex">` を持つ。
 
 |SITE-09
 |すべてのページに `<meta name="description">` があり、中身は空でない。ページの `description`（作品は `summary`）があればそれを、なければサイトの既定の説明を使う。
@@ -299,7 +298,7 @@ Feature: Credits
 |どのページかを開く
 |幅 320px と 1280px の画面、JS を無効にしたブラウザ
 |ナビゲーションの 4 つのリンク（サイト名を含む）がすべて見え、押せる。ヘッダーは 2 行以内
-|ヘッドレス Chromium での実測と目視。`check` には入れない（`notes.adoc` の品質特性シナリオと同じ理由）
+|ヘッドレス Chromium での実測と目視。`check` には入れない（nixpkgs の Chromium は Linux だけを対象にしているが、`flake.nix` は darwin も対象にしており、どの環境でも同じ `check` を通したいため。ブラウザを起動すると `check` も重くなる）
 
 |QAS-SITE-2（SITE-05・SITE-07・CR-03・ADR-0008）
 |公開する前
@@ -309,8 +308,7 @@ Feature: Credits
 |===
 
 == 他の仕様への影響
-* `notes.adoc`：「範囲外」にあった欄への入り口（ナビゲーションからの `/notes/` へのリンク）を、この仕様の SITE-02 で扱う。ヘッダーとフッターは `main`（紙）の外に置くので、NB-04（ノート風は欄の `main` だけ）は変わらない。紙の `min-height: 100dvh`（US-3）は保つので、ヘッダーとフッターの分だけページが画面より長くなる。
-* `notes.adoc` の検査の一時サイト（ノートの欄だけのサイト）も共通の枠を持つ。SITE-02 の検査は本番のビルド結果で行い、一時サイトでは行わない。
+* `schedule.adoc`：予定のページをナビゲーション（SITE-02）に入れた（ADR-0012）。Notes の欄（以前の `notes.adoc`）は ADR-0012 でなくした。
 * `docs/architecture/c4.adoc` の Level 1 の閲覧時の外部通信の説明は ADR-0008 に合わせて書き換えた（2026-12-22）。Level 2 の `public/` の説明は、ページを実装したときに更新する。
 
 == トレーサビリティ
@@ -320,15 +318,15 @@ Feature: Credits
 |===
 |ID |検査 |方法
 
-|SITE-01 |`scripts/check-site.sh` |本番のビルド結果の確認（7 つのファイルがある）
-|SITE-02 |`scripts/check-site.sh` |本番のビルド結果の全 HTML で、`<header>` の `<nav>` の `href` が `baseURL` を前に付けた `/`・`/about/`・`/works/`・`/notes/` の順
-|SITE-03 |`scripts/check-site.sh` |例（`/about/` の About に `aria-current="page"`、作品ページの Works に `aria-current="true"`、`index.html` と `404.html` に `aria-current` がない）
+|SITE-01 |`scripts/check-site.sh` |本番のビルド結果の確認（6 つのファイルがあり、`notes/` がない）
+|SITE-02 |`scripts/check-site.sh` |本番のビルド結果の全 HTML で、`<header>` の `<nav>` の `href` が `baseURL` を前に付けた `/`・`/about/`・`/works/`・`/schedule/` の順
+|SITE-03 |`scripts/check-site.sh` |例（`/about/` の About に `aria-current="page"`、`/schedule/` の Schedule に `aria-current="page"`、作品ページの Works に `aria-current="true"`、`index.html` と `404.html` に `aria-current` がない）
 |SITE-04 |`scripts/check-site.sh` |`layouts/_partials/site-header.html` と `layouts/_partials/site-footer.html`（実装で名前が変わったら合わせる）に `<script` と ` on[a-z]*=` がない。`islands.html` は対象外（SITE-04 の本文）。見え方は QAS-SITE-1
 |SITE-05 |`scripts/check-site.sh` |本番のビルド結果の全 HTML の `<footer>` に、置き場所の全 URL がその順にあり、`©` がある
 |SITE-06 |`scripts/check-site.sh` |`layouts/` を外部リンクのドメインで検索して 0 件。置き場所の X の URL を変えた一時サイトで、フッターと About の URL が変わる（例）
 |SITE-07 |`scripts/check-site.sh` |`hugo.toml` の置き場所の静的な確認（`https://` で始まる・`key` の重複なし）と、ビルド結果の外部リンクの `<a>` すべてに `target="_blank"` と、`rel` に `noopener` があり、`noreferrer` がない。本文の `http://` のリンクでビルドが失敗する（`testdata/broken/http-link.md`。`layouts/_markup/render-link.html`）
-|SITE-08 |`scripts/check-site.sh` |本番のビルド結果の `404.html` の例（見出し・`baseURL` を前に付けた 3 つの絶対パスのリンク・`noindex`）
-|SITE-09 |`scripts/check-site.sh` |本番のビルド結果の全 HTML に、中身が空でない `<meta name="description"` がある。選び方は本番のビルド結果の例で確かめる：`description` のある About はその文、ない Notes の一覧は `hugo.toml` の既定の説明、作品（3D アクションゲーム）は `summary`
+|SITE-08 |`scripts/check-site.sh` |本番のビルド結果の `404.html` の例（見出し・`baseURL` を前に付けた 2 つの絶対パスのリンク・`noindex`）
+|SITE-09 |`scripts/check-site.sh` |本番のビルド結果の全 HTML に、中身が空でない `<meta name="description"` がある。選び方は本番のビルド結果の例で確かめる：`description` のある About はその文、ない 404 は `hugo.toml` の既定の説明、作品（3D アクションゲーム）は `summary`
 |SITE-10 |`scripts/check-site.sh` |本番のビルド結果の全 HTML のサイト内の `href`・`src` を `public/` のパスに直して存在を確かめる（`baseURL` を取り除き、`/x/` は `x/index.html`）。`baseURL` をサブパス（`https://example.com/portfolio/`）にした一時ビルドでも確かめる。存在しないリンクを書いた見本（`testdata/broken/site/typo-link.md`）で失敗し、リンク元のページとリンク先を示すことも確かめる
 |SITE-11 |`scripts/check-site.sh` |本番のビルド結果の全 HTML の `href="#…"` に対応する `id` がある。`testdata/broken/site/typo-link.md` の `#skils` で失敗し、ページとリンク先を示すことも確かめる
 |SITE-12 |`scripts/check-site.sh` |本番のビルド結果の全 HTML の `<footer>` に、`baseURL` を前に付けた `/credits/` へのリンクがある。ヘッダーの `<nav>` に `/credits/` がない
@@ -350,11 +348,11 @@ Feature: Credits
 * README のアクセスカウンターはサイトに入れない。
 * 技術スタックのアイコン（skillicons.dev）は使わない。いったん直接参照すると決めたが、ロゴの商標を調べた結果、使わないことにした（`about.adoc`、ADR-0008）。
 * 表示名は本名を主に、ハンドル名 nnna1224 を副にする（「どうせ論文とかで出るから」。Q-SITE-2）。本名はリポジトリの README.md の表記（原凪利 / Nagito Hara）。
-* ナビゲーションの表記は英語（About / Works / Notes）（Q-SITE-3 を決定）。
+* ナビゲーションの表記は英語（About / Works / Notes）（Q-SITE-3 を決定）。2026-12-23 に Notes をなくし、Schedule を入れた（ADR-0012）。
 * 閲覧時の外部との通信は禁止しない。禁止するのは過度な通信、規約違反、危険な通信（ADR-0008）。
 * 作品の動画は YouTube の iframe で埋め込んでよい（`works.adoc`、ADR-0008）。
 * 決定した Q-SITE-1〜7 は未決事項の表から外し、ID は振り直さない。
-* R1 のページは Top・About・Works（作品ページを含む）・Notes・Credits・404 の 6 つ（Q-SITE-1。はじめは「とりあえず 5 つで良い。確認してみて必要になったら追加する」とし、のちに Credits を加えた）。Research・Contact・Now はいまは作らず、必要になったら追加する。
+* R1 のページは Top・About・Works（作品ページを含む）・Notes・Credits・404 の 6 つ（Q-SITE-1。はじめは「とりあえず 5 つで良い。確認してみて必要になったら追加する」とし、のちに Credits を加えた）。2026-12-23 に Notes をなくし（ADR-0012）、予定（Schedule）をナビに入れた。Research・Contact・Now はいまは作らず、必要になったら追加する。
 * サイト名は「原凪利」（Q-SITE-2。「とりあえず」）。`hugo.toml` の `title` にする。
 * 連絡先は載せない（Q-SITE-4）。
 * 外部リンクは新しいタブで開く（Q-SITE-5。SITE-07）。

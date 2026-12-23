@@ -9,7 +9,7 @@
     {{- $icon := resources.Get "images/icon.svg" | fingerprint }}
     <a class="site-name" href="{{ site.Home.RelPermalink }}"><img class="site-icon" src="{{ $icon.RelPermalink }}" width="32" height="32" alt="">{{ site.Title }}</a>
     <ul>
-      {{- range slice (dict "name" "About" "path" "about/") (dict "name" "Works" "path" "works/") (dict "name" "Notes" "path" "notes/") }}
+      {{- range slice (dict "name" "About" "path" "about/") (dict "name" "Works" "path" "works/") (dict "name" "Schedule" "path" "schedule/") }}
         {{- $url := relURL .path }}
         {{- $current := cond (eq $here $url) "page" (cond (hasPrefix $here $url) "true" "") }}
         <li><a href="{{ $url }}"{{ with $current }} aria-current="{{ . }}"{{ end }}>{{ .name }}</a></li>

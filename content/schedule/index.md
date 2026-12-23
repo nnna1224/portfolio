@@ -1,5 +1,5 @@
 ---
-title: 予定
+title: Schedule
 description: 原凪利の予定（Google カレンダー）。（仮の文）
 ---
 

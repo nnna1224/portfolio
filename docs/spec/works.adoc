@@ -200,7 +200,7 @@ stateDiagram-v2
 
 .US-W9・US-W10 書く
 * ルール：作品はページバンドル（`content/works/<slug>/index.md` と同じディレクトリに画像）。`<slug>` が URL になる。
-* ルール：必須の項目がない・不変条件を破る作品は、ビルドを失敗させ、作品のパスと項目の名前を出す（NB-16 と同じく `errorf`）。
+* ルール：必須の項目がない・不変条件を破る作品は、ビルドを失敗させ、作品のパスと項目の名前を出す（`errorf`）。
 ** 例：`summary` がない → 「works/action-3d: summary がありません」のような出力で失敗。
 * ルール：下書き（`draft: true`）は検査の対象外（本番に出ないため。書きかけで保存できるように）。
 
@@ -361,7 +361,7 @@ Feature: Works
 |===
 
 == トレーサビリティ
-検査は `scripts/check-site.sh`。見本の作品（種類の違う 3 件以上。制作中・終了・同じ月・個人・チームを含む）は `testdata/works/` に、ビルドが失敗するはずの見本は `testdata/broken/works/` に置き、`notes.adoc` と同じく見本だけの一時サイトでビルドする。
+検査は `scripts/check-site.sh`。見本の作品（種類の違う 3 件以上。制作中・終了・同じ月・個人・チームを含む）は `testdata/works/` に、ビルドが失敗するはずの見本は `testdata/broken/works/` に置き、見本だけの一時サイトでビルドする。
 
 [cols="1,3,3"]
 |===

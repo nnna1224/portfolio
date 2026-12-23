@@ -9,7 +9,7 @@
   {{- end }}
   {{- $src := printf "https://calendar.google.com/calendar/embed?%s" (querify "src" $c.calendar "ctz" $c.ctz) }}
   <main class="page prose schedule">
-    <h1>{{ .Title }}</h1>
+    <h1 class="page-title">{{ .Title }}</h1>
     {{ .Content }}
     <div class="schedule-frame">
       <iframe src="{{ $src }}" title="{{ site.Params.author.name }}の予定（Google カレンダー）" loading="lazy"></iframe>

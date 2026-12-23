@@ -1,2 +1,2 @@
-{{- /* 検査用：ノート以外のページの本文を Hugo の既定の出力のまま出す（scripts/check-site.sh の NB-04） */}}
+{{- /* 検査用：本文を Hugo の既定の出力のまま出すページ（scripts/check-site.sh の SITE-07・SITE-10・SITE-11。本文のリンクの render hook を通す） */}}
 {{ define "main" }}<main>{{ .Content }}</main>{{ end }}

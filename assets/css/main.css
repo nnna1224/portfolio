@@ -126,6 +126,14 @@ html {
   list-style: none;
 }
 
+/* 狭い画面では間を詰め、項目と設定を 2 行目の 1 行に収める（ヘッダーは 2 行以内。QAS-SITE-1） */
+@media (width < 30rem) {
+  .site-header nav,
+  .site-header ul {
+    column-gap: var(--size-4);
+  }
+}
+
 .site-header a {
   color: var(--site-ink);
   text-decoration: none;

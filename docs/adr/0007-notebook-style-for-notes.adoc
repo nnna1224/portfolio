@@ -1,5 +1,5 @@
 = ADR-0007: ノート風はノートの欄だけに静的に使い、data: の SVG ノイズを許す
-:status: Accepted
+:status: Superseded by ADR-0012（ADR-0005 の決定 2 への `data:` の補記は残す）
 :date: 2026-12-21
 :amends: ADR-0005 の決定 2（`url()` の範囲）
 

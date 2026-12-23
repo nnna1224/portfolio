@@ -23,11 +23,6 @@ disableKinds = ["taxonomy", "term"]
     target = "static/vendor"
     files = ["! SHA256SUMS"]
 
-# ノートの欄の行間 g（px）。画像の行数と表の高さを計算するテンプレートが読む。
-# assets/css/notebook.css の --nb-gap と同じ値にする（docs/spec/notes.adoc の NB-11）
-[params.notebook]
-  gap = 34
-
 # Hugo 組み込みの埋め込み用 shortcode（youtube など）を止める。
 # 動画は作品の video からだけ埋め込み、WK-16 の検証（ID だけ・youtube-nocookie.com）を必ず通す
 [privacy]
@@ -41,14 +36,11 @@ disableKinds = ["taxonomy", "term"]
     disable = true
 
 [markup.goldmark]
-  # 段落に単独で置いた画像を <p> で包まない。render hook が <figure> にする（NB-20）
-  [markup.goldmark.parser]
-    wrapStandAloneImageWithinParagraph = false
   # 本文の上付き（x^2^）。下付き（~）は打ち消し線（~~）とぶつかるので有効にしない
   [markup.goldmark.extensions.extras.superscript]
     enable = true
 
-# コードブロックに配色の style を書かない（暗い背景がノートの罫線を隠すため）。配色の CSS は持たない
+# コードブロックに配色の style を書かない。配色の CSS も持たない（ノート風の罫線を隠さないために入れた。配色はまだ決めていない）
 [markup.highlight]
   noClasses = false
 
