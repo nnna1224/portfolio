@@ -83,9 +83,19 @@ h3 {
   padding-inline: clamp(var(--size-4), 4vw, var(--size-9));
 }
 
-/* 余白を広く取り、下に細い罫を 1 本。ページを移っても動かさない（View Transitions で同じ要素として扱う） */
+/* 余白を広く取り、下に細い罫を 1 本。ページを移っても動かさない（View Transitions で同じ要素として扱う）。
+   スクロールしても画面の上に付いたまま常に見せる（SITE-15）。下の本文が透けないよう地色を敷き、傾くカードより前に出す */
 .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: var(--site-paper);
   view-transition-name: site-header;
+}
+
+/* ページ内のリンクで飛んだ先が、上に付いたヘッダーに隠れないようにする */
+html {
+  scroll-padding-top: var(--header-h);
 }
 
 .site-header::after {

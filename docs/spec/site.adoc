@@ -120,6 +120,7 @@ flowchart LR
 * ルール：今いるページの項目に `aria-current="page"`、今いる欄の親の項目（作品ページのときの Works、ノートのページのときの Notes）に `aria-current="true"` を付け、見た目でも区別する。
 ** 例：`/works/horror-game/` を開く → Works の項目に `aria-current="true"`。
 ** 例：`/` を開く → 3 項目のどれにも `aria-current` がない（サイト名が Top を表す）。
+* ルール：ヘッダーはスクロールしても画面の上に付いたまま、常に見えている（CSS の `position: sticky`。SITE-15。利用者の決定、2026-12-23）。ページ内のリンクで飛んだ先はヘッダーの高さだけ下げ、隠れないようにする。
 * ルール：JS を使わない。開閉するメニュー（ハンバーガー）を作らず、狭い画面では折り返す。3 項目と短いサイト名なら、幅 320px でも 2 行以内に収まる見込み（QAS-SITE-1）。
 * ルール：Notes のページの「ノート風」は `main` の中だけに効く（NB-04）。ヘッダーとフッターはノート風にしない。
 * 決定：ナビゲーションの表記は英語（About / Works / Notes）（利用者の決定、2026-12-22）。
@@ -244,6 +245,9 @@ Feature: サイト全体の枠
 
 |SITE-14
 |「動き」を切ると、すべてのページで、CSS のアニメーションと遷移、ページ間の移動（View Transitions）の動き、Top のカードの傾き、画面に入ったときの登場（`top.adoc` の TOP-12）を止め、要素を最初から置いた状態で見せる。OS の「視差効果を減らす」（`prefers-reduced-motion`）には連動しない（利用者が OS の軽量化のためにこれを使っており、連動するとサイトの動きを確かめられないため。利用者の決定、2026-12-23。ADR-0011）。
+
+|SITE-15
+|すべてのページで、ヘッダー（サイト名・ナビゲーション・設定）はスクロールしても画面の上に付いたまま常に見えている。JS を使わず CSS（`position: sticky`、`top: 0`）で書き、下の本文が透けないよう地色（`--site-paper`）を敷く。ページ内のリンク（`#…`）で飛んだ先は、ヘッダーの高さ（`--header-h`）だけ下げて隠さない（利用者の決定、2026-12-23）。
 |===
 
 === Credits（/credits/）
@@ -335,6 +339,7 @@ Feature: Credits
 |CR-05 |`scripts/check-site.sh` |SITE-12 の検査と同じ（ヘッダーの `<nav>` に `/credits/` がない）
 |SITE-13 |`scripts/check-site.sh`・`elm/tests/SettingsTest.elm` |本番のビルド結果のすべてのページのヘッダーに `data-elm-island="Islands.Settings"` と `data-storage="site-settings"`。PBT：保存した設定を読み戻すと同じ、でたらめな文字列は既定。保存と読み戻しはヘッドレス Chromium で確かめた（切る → 再読み込み → 切ったまま）
 |SITE-14 |`elm/tests/SettingsTest.elm` |例：動きありなら CSS は空、動きなしならアニメーション・遷移・View Transitions・傾き・登場を止める宣言をすべて含む。見え方はヘッドレス Chromium での目視
+|SITE-15 |`scripts/check-site.sh` |`assets/css/main.css` の `.site-header` に `position: sticky`・`top: 0`・`z-index`・`background-color: var(--site-paper)` があり、`html` に `scroll-padding-top: var(--header-h)` がある。見え方（スクロールしても上に残る・幅 320px で 2 行のときも本文を読める）はブラウザでの目視
 |===
 
 == 範囲外

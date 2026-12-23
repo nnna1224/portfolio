@@ -508,6 +508,13 @@ for f in "${pages[@]}"; do
   part header "$f" | grep -qE "data-elm-island=$q?Islands.Settings$q? data-storage=$q?site-settings"
 done
 
+echo "[SITE-15] ヘッダーはスクロールしても画面の上に付いたまま（sticky・top:0・地色・前面）で、ページ内の飛び先はヘッダーの高さだけ下げる"
+site_css=$(squash assets/css/main.css)
+for d in 'position:sticky' 'top:0' 'z-index:' 'background-color:var\(--site-paper\)'; do
+  grep -qE "(^|[}])\.site-header\{[^}]*$d" <<< "$site_css"
+done
+grep -qE '(^|[}])html\{[^}]*scroll-padding-top:var\(--header-h\)' <<< "$site_css"
+
 echo "[AB-01] About の <h2> が README の節の順で、それぞれに id があり、折りたたまない"
 about=$(part main "$pub/about/index.html")
 h2=$(grep -oE '<h2 id=[^>]+>[^<]+' <<< "$about" | sed -E 's/.*>//' | tr '\n' ' ')
