@@ -153,37 +153,40 @@ html {
   height: 2rem;
 }
 
-/* サイト内の設定（SITE-13）：「動き」と、入・切を示す小さなスイッチ。押すと丸が左右に動く */
+/* サイト内の設定（SITE-13）：ナビの項目と区別するため、縦の罫で区切り、字間の狭い灰色の文字にする（大きさは項目と同じ）。入と切はスイッチの塗りと丸の位置で見分ける */
 .site-settings-motion {
   display: inline-flex;
   align-items: center;
   gap: 0.6em;
-  padding: 0.2em 0;
+  padding: 0.2em 0 0.2em var(--size-5);
   border: 0;
+  border-left: 1px solid var(--site-hairline);
   background: none;
   color: var(--site-muted);
   font: inherit;
   font-size: var(--font-size-0);
-  letter-spacing: 0.16em;
+  letter-spacing: 0.08em;
   cursor: pointer;
 }
 
+/* スイッチ：入なら墨で塗り、白い丸が右。切なら細い枠だけで、灰色の丸が左 */
 .site-settings-motion::after {
   content: "";
-  width: 2em;
-  height: 1.1em;
+  width: 2.2em;
+  height: 1.2em;
   border: 1px solid currentColor;
   border-radius: 1em;
   background:
-    radial-gradient(circle, currentColor 0 0.28em, transparent 0.3em) no-repeat 0 50% / 1.1em 1.1em;
-  transition: background-position 0.3s var(--ease-out-3);
-}
-
-.site-settings-motion[aria-pressed="true"] {
-  color: var(--site-ink);
+    radial-gradient(circle, currentColor 0 0.3em, transparent 0.32em) no-repeat 0 50% / 1.2em 1.2em;
+  transition:
+    background-position 0.3s var(--ease-out-3),
+    background-color 0.3s var(--ease-out-3);
 }
 
 .site-settings-motion[aria-pressed="true"]::after {
+  border-color: var(--site-ink);
+  background-color: var(--site-ink);
+  background-image: radial-gradient(circle, var(--site-paper) 0 0.3em, transparent 0.32em);
   background-position: 100% 50%;
 }
 

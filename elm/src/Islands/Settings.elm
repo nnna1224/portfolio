@@ -2,7 +2,7 @@ port module Islands.Settings exposing (main)
 
 {-| サイト内の設定（site.adoc の SITE-13・SITE-14、ADR-0011）。ヘッダーに置く。
 
-「動き」の切り替えボタンを出し、切ったときは動きを止める CSS を <style> に書く。
+「Motion」の切り替えボタンを出し（状態は aria-pressed と、スイッチの塗りと丸の位置で示す）、切ったときは動きを止める CSS を <style> に書く。
 設定は端末に保存する（assets/js/islands.js が localStorage を読み書きする。flags の stored と、ポート store）。
 
 -}
@@ -66,5 +66,5 @@ view settings =
                 )
             , Events.onClick MotionToggled
             ]
-            [ Html.text "動き" ]
+            [ Html.text "Motion" ]
         ]
