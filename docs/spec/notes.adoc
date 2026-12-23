@@ -316,7 +316,7 @@ Feature: ノートの欄
 |`g`（34px）・ドットの間隔（68px）・文字の大きさ（20px）・罫線の位置（28px）は、`.notebook` の CSS 変数として 1 か所に書き、ほかの宣言は変数を参照する。文字の大きさと罫線の位置はリテラルで書き、`--nb-*` の変数の宣言に `round()` を使わない（式は根拠のコメントにだけ書く。`round()` に対応しない環境で宣言ごと無視されないように）。画像の枠の高さの `round()`（NB-14）はこの制限の対象外。`g` はテンプレート（画像の `--nb-rows`、表を包む要素の高さ）でも使うので、`hugo.toml` の `[params.notebook]` に `gap = 34` を置き、テンプレートはそれを読む。CSS の `--nb-gap` はこの値と一致する。
 
 |NB-12
-|この欄に演出はない。`assets/css/notebook.css` に `animation`・`transition`・`@keyframes` を書かず、欄のページに Elm のアイランド（`data-elm-island`）を置かない。`prefers-reduced-motion` は対象外。
+|この欄に演出はない。`assets/css/notebook.css` に `animation`・`transition`・`@keyframes` を書かず、欄のページの `main` に Elm のアイランド（`data-elm-island`）を置かない（ヘッダーのサイト内の設定は共通の枠のもの。`site.adoc` の SITE-13）。`prefers-reduced-motion` は対象外。
 
 |NB-13
 |（R2）罫線は CSS の `mask` でところどころ途切れる。隙間の幅は 3〜12px、各マスクの層の「隙間の幅 ÷ 周期」の和は 10% 以下（描画率 ≥ 90%）。マスクは罫線の層だけにかけ、ドットと本文にはかけない。重なり順のため `.notebook` は `position: relative; isolation: isolate`。
@@ -392,7 +392,7 @@ Feature: ノートの欄
 |NB-09 |`scripts/check-site.sh` |CSS の静的な確認（罫線の位置がリテラル 28px（= round(34/2 + 0.556 × 20)）、紙の `padding-block` が `2g`）
 |NB-10 |`scripts/check-site.sh` |CSS の静的な確認（`.notebook` の下の `line-height`・`margin`・`padding`・`border` の上下の値が `g` の整数倍・0・`auto`、またはインラインの要素の `line-height: 1`。高さを固定する宣言は紙と画像だけ。インラインの要素に `line-height: 1` と `vertical-align: baseline`、`sup`・`sub` に `position: relative` と `inset-block-start`。`pre` に `white-space: pre-wrap`。`h1` の `line-height` が `2g`）。表示した位置は品質特性シナリオ QAS-NB-3
 |NB-11 |`scripts/check-site.sh` |静的な確認（`assets/css/notebook.css` で 34px・68px・20px・28px の数値が変数の宣言にだけ現れ、`--nb-*` の変数の宣言に `round(` を使わない。`hugo.toml` の `params.notebook.gap` と `--nb-gap` の値が一致し、`--nb-dot-pitch` がその 2 倍）
-|NB-12 |`scripts/check-site.sh` |静的な確認（`assets/css/notebook.css` に `animation`・`transition`・`@keyframes` がない）と一時サイトのビルド結果の確認（欄のページに `data-elm-island` がない）
+|NB-12 |`scripts/check-site.sh` |静的な確認（`assets/css/notebook.css` に `animation`・`transition`・`@keyframes` がない）と一時サイトのビルド結果の確認（欄のページの `main` に `data-elm-island` がない）
 |NB-13 |未実装（R2） |R2 で実装するときに検査を足す。予定の方法：CSS の静的な確認（罫線の層に `mask-image` があり、ドットの層にない。`.notebook` に `position: relative` と `isolation: isolate`。各層の隙間の幅と周期から比の和 ≤ 10%）と、見た目（行ごとに隙間がずれる）のブラウザでの目視
 |NB-14 |`scripts/check-site.sh` |一時サイトのビルド結果の確認（見本の画像 1200×800 が `<figure>` の中の `<img>` になり、`style` に `--nb-w: 1200px`・`--nb-ratio: 800/1200`）と CSS の静的な確認（`figure` に `container-type: inline-size`、`img` に `display: block`・`width: min(100%, var(--nb-w))`・`max()` と `round(nearest, …)` と `100cqi` の `height`・`object-fit: cover`）。表示の幅での丸めは品質特性シナリオ QAS-NB-3
 |NB-15 |`scripts/check-site.sh` |一時サイトのビルド結果の確認（`--nb-rows: 24` = round(800 / 34)）と CSS の静的な確認（`calc(var(--nb-rows) * var(--nb-gap))` の `height` が `round()` の `height` の直前にある）。品質特性シナリオ QAS-NB-1

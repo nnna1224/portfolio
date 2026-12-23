@@ -15,7 +15,7 @@
 * REQ-EM：ルール・例・疑問を整理する。疑問は「未決事項」に推奨案と一緒に書く。
 * REQ-BDD：振る舞いを Given / When / Then に書く。
 * REQ-DM：外部リンクとページの名詞を書き、不変条件に要件 ID を振る。
-* REQ-ST はこの仕様では採用しない。共通の枠は状態を持たない（静的な HTML で、開閉するメニューも作らない。SITE-04）。状態を持つのは作品の公開状態で、`works.adoc` に描く。
+* REQ-ST はこの仕様では採用しない。共通の枠は、サイト内の設定（SITE-13。入・切の 1 つの値だけで、Elm のアイランドに閉じる）のほかに状態を持たない（静的な HTML で、開閉するメニューも作らない。SITE-04）。状態を持つのは作品の公開状態で、`works.adoc` に描く。
 
 == Impact Mapping
 [source,mermaid]
@@ -213,7 +213,7 @@ Feature: サイト全体の枠
 |ナビゲーションで、今いるページの項目に `aria-current="page"`、今いる欄の親の項目に `aria-current="true"` が付く。Top と 404 では 3 項目のどれにも付かない。
 
 |SITE-04
-|共通の枠のテンプレート（ヘッダーとフッターを入れる部分テンプレート。実装で作る `layouts/_partials/site-header.html` と `layouts/_partials/site-footer.html` を予定の名前とする）は `<script>` と `on…` 属性を持たず、開閉するメニューを持たない。`layouts/_partials/islands.html` は `<script>` を含み `baseof.html` から全ページに入るが、Elm のアイランドを起動する仕組みで共通の枠ではないので、対象にしない。
+|共通の枠のテンプレート（ヘッダーとフッターを入れる部分テンプレート。実装で作る `layouts/_partials/site-header.html` と `layouts/_partials/site-footer.html` を予定の名前とする）は `<script>` と `on…` 属性を持たず、開閉するメニューを持たない。サイト内の設定（SITE-13）は Elm のアイランドの置き場所（`data-elm-island` の要素）だけをヘッダーに書く。`layouts/_partials/islands.html` は `<script>` を含み `baseof.html` から全ページに入るが、Elm のアイランドを起動する仕組みで共通の枠ではないので、対象にしない。
 
 |SITE-05
 |すべてのページの `<footer>` に、外部リンク（SITE-06 の置き場所の順）と著作権表示と、Credits へのリンク（SITE-12）がある。
@@ -238,6 +238,12 @@ Feature: サイト全体の枠
 
 |SITE-12
 |すべてのページの `<footer>` に、Credits（`/credits/`）へのリンクがある。ヘッダーのナビゲーション（SITE-02）には Credits を足さない（推奨案。利用者はナビへの追加の有無を決めていない）。
+
+|SITE-13
+|すべてのページのヘッダーに、サイト内の設定がある（Elm のアイランド `Islands.Settings`。JS がなければ出ない）。いまは「動き」の入・切のボタン（`aria-pressed`）だけ。設定は端末（`localStorage` の `site-settings`）に保存し、ページを移っても、次に開いても効く。保存がない・読めないときは「動きあり」。音を入れるときは、ここに項目を足す（利用者の予定、2026-12-23）。
+
+|SITE-14
+|「動き」を切ると、すべてのページで、CSS のアニメーションと遷移、ページ間の移動（View Transitions）の動き、Top のカードの傾き、画面に入ったときの登場（`top.adoc` の TOP-12）を止め、要素を最初から置いた状態で見せる。OS の「視差効果を減らす」（`prefers-reduced-motion`）には連動しない（利用者が OS の軽量化のためにこれを使っており、連動するとサイトの動きを確かめられないため。利用者の決定、2026-12-23。ADR-0011）。
 |===
 
 === Credits（/credits/）
@@ -327,11 +333,12 @@ Feature: Credits
 |CR-03 |`scripts/check-site.sh` |本番のビルド結果の外部サービスの節に `youtube-nocookie.com` の語と、`href="https://policies.google.com/privacy"` に `target="_blank"`・`rel="noopener"` のリンクがある
 |CR-04 |`scripts/check-site.sh` |本番のビルド結果の作品の利用条件の節に、空でない文がある
 |CR-05 |`scripts/check-site.sh` |SITE-12 の検査と同じ（ヘッダーの `<nav>` に `/credits/` がない）
+|SITE-13 |`scripts/check-site.sh`・`elm/tests/SettingsTest.elm` |本番のビルド結果のすべてのページのヘッダーに `data-elm-island="Islands.Settings"` と `data-storage="site-settings"`。PBT：保存した設定を読み戻すと同じ、でたらめな文字列は既定。保存と読み戻しはヘッドレス Chromium で確かめた（切る → 再読み込み → 切ったまま）
+|SITE-14 |`elm/tests/SettingsTest.elm` |例：動きありなら CSS は空、動きなしならアニメーション・遷移・View Transitions・傾き・登場を止める宣言をすべて含む。見え方はヘッドレス Chromium での目視
 |===
 
 == 範囲外
 * 各ページの見た目（レイアウト・色・動き）。リポジトリの README にある「雑誌でよく使われるレイアウトで、作品・ブログは写真を中心に、それ以外は文字を中心に見せる」方針を、設計の工程で具体にする。
-* `prefers-reduced-motion` への対応（ADR-0006 で未定。動きを足すときに決める）。
 * 公開先と `baseURL`（`hugo.toml` の注記のとおり未定）。
 
 == 決まったこと（利用者の回答、2026-12-22）

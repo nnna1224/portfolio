@@ -1,5 +1,5 @@
 {{- /*
-  共通のヘッダー（docs/spec/site.adoc の SITE-02〜SITE-04）。JS を使わず、狭い画面では折り返す。
+  共通のヘッダー（docs/spec/site.adoc の SITE-02〜SITE-04・SITE-13）。開閉するメニューは持たず、狭い画面では折り返す。
   今いるページの項目に aria-current="page"、今いる欄の親の項目に aria-current="true" を付ける
 */ -}}
 {{- $here := .RelPermalink -}}
@@ -13,6 +13,8 @@
         <li><a href="{{ $url }}"{{ with $current }} aria-current="{{ . }}"{{ end }}>{{ .name }}</a></li>
       {{- end }}
     </ul>
+    {{- /* サイト内の設定（動きの入・切。SITE-13・SITE-14、ADR-0011）。JS がなければ何も出ない */}}
+    <div data-elm-island="Islands.Settings" data-storage="site-settings"></div>
   </nav>
 </header>
 {{- /**/ -}}

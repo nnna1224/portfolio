@@ -1,6 +1,6 @@
 = ADR-0002: Modular Monolith と Vertical Slice、Elm のアイランド、Functional Core / Imperative Shell で構成する
 :status: Accepted
-:amended-by: ADR-0010（起動用の JS が、ポートを持つアイランドに deviceorientation を渡す）
+:amended-by: ADR-0010（起動用の JS が、ポートを持つアイランドに deviceorientation を渡す）、ADR-0011（data-storage を持つアイランドに、端末に保存した文字列を読み書きする）
 :date: 2026-12-21
 
 == Context

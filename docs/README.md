@@ -20,3 +20,4 @@
 - [0008 閲覧時の外部通信の基準](adr/0008-external-requests-at-view-time.adoc)
 - [0009 Top の身分証カードの書体 Noto Serif JP を無改変で自己ホストする](adr/0009-self-hosted-noto-serif-jp-for-idcard.adoc)
 - [0010 身分証カードの傾きを Elm のアイランドで書き、端末の傾きは起動用の JS がポートに渡す](adr/0010-parallax-island-and-device-orientation.adoc)
+- [0011 サイト内の設定（動きの入・切）を Elm のアイランドで持ち、OS の設定には連動しない](adr/0011-site-settings-island.adoc)

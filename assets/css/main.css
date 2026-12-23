@@ -106,7 +106,7 @@ h3 {
   padding-block: var(--size-3);
 }
 
-/* 項目は右へ寄せる */
+/* 項目は右へ寄せ、設定はその右に置く */
 .site-header ul {
   display: flex;
   flex-wrap: wrap;
@@ -124,6 +124,45 @@ h3 {
 .site-name {
   font-size: var(--font-size-2);
   letter-spacing: 0.2em;
+}
+
+/* サイト内の設定（SITE-13）：「動き」と、入・切を示す小さなスイッチ。押すと丸が左右に動く */
+.site-settings-motion {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.2em 0;
+  border: 0;
+  background: none;
+  color: var(--site-muted);
+  font: inherit;
+  font-size: var(--font-size-0);
+  letter-spacing: 0.16em;
+  cursor: pointer;
+}
+
+.site-settings-motion::after {
+  content: "";
+  width: 2em;
+  height: 1.1em;
+  border: 1px solid currentColor;
+  border-radius: 1em;
+  background:
+    radial-gradient(circle, currentColor 0 0.28em, transparent 0.3em) no-repeat 0 50% / 1.1em 1.1em;
+  transition: background-position 0.3s var(--ease-out-3);
+}
+
+.site-settings-motion[aria-pressed="true"] {
+  color: var(--site-ink);
+}
+
+.site-settings-motion[aria-pressed="true"]::after {
+  background-position: 100% 50%;
+}
+
+.site-settings-motion:focus-visible {
+  outline: 2px solid var(--site-accent);
+  outline-offset: 3px;
 }
 
 /* 項目：字間を空けた小さな文字。触れると下線が左から伸び、離れると右へ抜ける。
@@ -1130,7 +1169,7 @@ body:has(.top) .site-header li + li + li {
 /* 3. 画面に入ったとき：作品（1 本ずつ）とコンタクトは、最初に画面に入ったときに 1 回だけ、
    時間で決まった動きで現れる（TOP-12）。Elm のアイランド（Islands.Reveal）が、まだ見えていない要素の --in を 0（隠す）、
    見えた要素を 1（動き出す）にし、子はスタイルクエリで親の --in を見る。一度 1 になれば戻らない。
-   JS がないときは -1 で、隠さず動かさない */
+   JS がない・動きを切った（SITE-14）ときは -1 で、隠さず動かさない */
 @property --in {
   syntax: "<number>";
   inherits: true;

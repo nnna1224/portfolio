@@ -192,9 +192,12 @@ test "$gap" = 34
 rule '\.notebook' "--nb-gap:${gap}px"
 rule '\.notebook' "--nb-dot-pitch:$((2 * gap))px"
 
-echo "[NB-12] この欄に演出はない（animation・transition・@keyframes・アイランドがない）"
+echo "[NB-12] この欄に演出はない（animation・transition・@keyframes・main の中のアイランドがない）"
 not grep -qE 'animation|transition|@keyframes' "$nb_css"
-not grep -qF 'data-elm-island' "$s/notes/index.html" "$page"
+# ヘッダーのサイト内の設定（SITE-13）は欄の外なので、main の中だけを見る
+for f in "$s/notes/index.html" "$page"; do
+  not grep -qF "data-elm-island" <<< "$(tr '\n' ' ' < "$f" | grep -oE '<main[ >].*</main>')"
+done
 
 echo "[NB-14] 画像は <figure> の <img> になり、元の大きさを style に書き、枠の高さを表示時に g の倍数に丸める"
 img=$(grep -oE '<figure><img [^>]*>' "$page")
@@ -499,6 +502,11 @@ done
 contact=$(sed -E "s#.*<section class=${q}[^>]*contact${q} id=${q}contact[^>]*>##; s#</section>.*##" <<< "$top")
 test "$(attr href <<< "$contact" | grep '^https://' | tr '\n' ' ')" = "$want"
 test "$(grep -oF 'rel=noopener' <<< "$contact" | wc -l)" -eq "$(wc -w <<< "$want")"
+
+echo "[SITE-13] すべてのページのヘッダーに、サイト内の設定のアイランド（端末に保存する）がある"
+for f in "${pages[@]}"; do
+  part header "$f" | grep -qE "data-elm-island=$q?Islands.Settings$q? data-storage=$q?site-settings"
+done
 
 echo "[AB-01] About の <h2> が README の節の順で、それぞれに id があり、折りたたまない"
 about=$(part main "$pub/about/index.html")
