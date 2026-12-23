@@ -466,7 +466,7 @@ b=testdata/broken/works
 fw=testdata/featured/order-weight
 
 echo "[TOP-04] 代表作のカードは weight → 日付 → 題名の順で、サムネイル・題名・種類・概要・担当を持ち、下書きと weight 0 以下を扱う"
-test "$(cards "$pub/index.html")" = "/works/action-3d/ "
+test "$(cards "$pub/index.html")" = "/works/action-3d/ /works/g2-site/ /works/mt-research/ "
 for s in '<img class=' '3D アクションゲーム（サンプル）' 'ゲーム · ' 'サークルのチームで作った' '担当：'; do
   grep -qF "$s" <<< "$top"
 done

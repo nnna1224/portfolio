@@ -8,6 +8,8 @@ team_size: 1
 tech: [Python, PyTorch]
 hero:
   text: 低資源言語 × 機械翻訳
+featured: true
+weight: 3
 ---
 ## 背景と目的
 （仮の文）

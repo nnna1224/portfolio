@@ -11,6 +11,8 @@ tech: [Astro, TypeScript, GitHub Pages]
 hero:
   image: screen.png
   alt: サイトのトップページ（サンプルの画像）
+featured: true
+weight: 2
 ---
 ## 目的と利用者
 （仮の文）
