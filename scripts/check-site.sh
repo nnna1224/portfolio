@@ -13,10 +13,12 @@ cd "$pub"
 echo "[FNT-04] CSS が参照するフォントと、そのライセンス文書が配信される"
 css=$(find css -name 'site*.css' | head -n 1)
 test -n "$css"
-font=$(grep -oE 'url\(["]?[^")]*NotoSansJP-Regular\.otf["]?\)' "$css" | sed -E 's/url\(["]?([^")]*)["]?\)/\1/')
-test -n "$font"
-test -f "css/$font"
-test -f vendor/noto-sans-jp/OFL.txt
+for name in noto-sans-jp/NotoSansJP noto-serif-jp/NotoSerifJP; do
+  font=$(grep -oE "url\\([\"]?[^\")]*${name#*/}-Regular\\.otf[\"]?\\)" "$css" | sed -E 's/url\(["]?([^")]*)["]?\)/\1/')
+  test -n "$font"
+  test -f "css/$font"
+  test -f "vendor/${name%/*}/OFL.txt"
+done
 
 echo "[VND-03] Open Props のライセンス文書が配信される"
 test -f vendor/open-props/LICENSE
@@ -573,11 +575,12 @@ credits_section() {
 echo "[CR-01] Credits の <h2> が 3 つの節の順で、それぞれに id がある"
 test "$(grep -oE '<h2 id=[a-z]+>[^<]+' <<< "$credits" | sed -E 's/.*>//' | tr '\n' ' ')" = "第三者の配布物とライセンス 外部サービスとプライバシー 作品の利用条件 "
 
-echo "[CR-02] 第三者の配布物の節に Open Props と Noto Sans JP、ライセンス文書へのリンクがあり、文書が配信される"
+echo "[CR-02] 第三者の配布物の節に Open Props と Noto Sans JP・Noto Serif JP、ライセンス文書へのリンクがあり、文書が配信される"
 licenses=$(credits_section licenses)
 grep -qF 'Open Props' <<< "$licenses"
 grep -qF 'Noto Sans JP' <<< "$licenses"
-for l in /vendor/open-props/LICENSE /vendor/noto-sans-jp/OFL.txt; do
+grep -qF 'Noto Serif JP' <<< "$licenses"
+for l in /vendor/open-props/LICENSE /vendor/noto-sans-jp/OFL.txt /vendor/noto-serif-jp/OFL.txt; do
   grep -qxF "$l" <<< "$(attr href <<< "$licenses")"
   test -f "$pub$l"
 done

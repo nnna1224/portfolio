@@ -249,7 +249,7 @@ Feature: サイト全体の枠
 |`credits/index.html` の `main` に、「第三者の配布物とライセンス」「外部サービスとプライバシー」「作品の利用条件」の見出し（`<h2>`）がこの順にあり、それぞれに `id` がある。
 
 |CR-02
-|「第三者の配布物とライセンス」に、同梱している配布物（Open Props、Noto Sans JP）ごとに、名前・版・ライセンス名・著作権表示と、配信しているライセンス文書（`/vendor/open-props/LICENSE`、`/vendor/noto-sans-jp/OFL.txt`。VND-03・FNT-04）へのリンクがある。配布物の一覧は README の「サードパーティの配布物」の表と同じ内容にする。
+|「第三者の配布物とライセンス」に、同梱している配布物（Open Props、Noto Sans JP、Noto Serif JP）ごとに、名前・版・ライセンス名・著作権表示と、配信しているライセンス文書（`/vendor/open-props/LICENSE`、`/vendor/noto-sans-jp/OFL.txt`、`/vendor/noto-serif-jp/OFL.txt`。VND-03・FNT-04）へのリンクがある。配布物の一覧は README の「サードパーティの配布物」の表と同じ内容にする。
 
 |CR-03
 |「外部サービスとプライバシー」に、作品の動画に YouTube の埋め込みプレーヤー（`youtube-nocookie.com`）を使うこと（`works.adoc` の WK-16、ADR-0008）と、Google プライバシーポリシー（`https://policies.google.com/privacy`）へのリンクがある。リンクは外部リンクと同じく新しいタブで開く（SITE-07）。
@@ -271,7 +271,7 @@ Feature: Credits
 
   Scenario: ライセンス文書へのリンク
     When /credits/ を開く
-    Then Open Props の節に /vendor/open-props/LICENSE、Noto Sans JP の節に /vendor/noto-sans-jp/OFL.txt へのリンクがあり、どちらも 404 にならない
+    Then Open Props の節に /vendor/open-props/LICENSE、Noto Sans JP の節に /vendor/noto-sans-jp/OFL.txt、Noto Serif JP の節に /vendor/noto-serif-jp/OFL.txt へのリンクがあり、どれも 404 にならない
 
   Scenario: プライバシー
     When /credits/ を開く
@@ -321,7 +321,7 @@ Feature: Credits
 |SITE-11 |`scripts/check-site.sh` |本番のビルド結果の全 HTML の `href="#…"` に対応する `id` がある。`testdata/broken/site/typo-link.md` の `#skils` で失敗し、ページとリンク先を示すことも確かめる
 |SITE-12 |`scripts/check-site.sh` |本番のビルド結果の全 HTML の `<footer>` に、`baseURL` を前に付けた `/credits/` へのリンクがある。ヘッダーの `<nav>` に `/credits/` がない
 |CR-01 |`scripts/check-site.sh` |本番のビルド結果の `credits/index.html` の `<h2>` の順と `id`
-|CR-02 |`scripts/check-site.sh` |本番のビルド結果の第三者の配布物の節に「Open Props」「Noto Sans JP」と、2 つのライセンス文書へのリンクがあり、リンク先のファイルが `public/` にある（SITE-10 の検査とも重なる）
+|CR-02 |`scripts/check-site.sh` |本番のビルド結果の第三者の配布物の節に「Open Props」「Noto Sans JP」「Noto Serif JP」と、3 つのライセンス文書へのリンクがあり、リンク先のファイルが `public/` にある（SITE-10 の検査とも重なる）
 |CR-03 |`scripts/check-site.sh` |本番のビルド結果の外部サービスの節に `youtube-nocookie.com` の語と、`href="https://policies.google.com/privacy"` に `target="_blank"`・`rel="noopener"` のリンクがある
 |CR-04 |`scripts/check-site.sh` |本番のビルド結果の作品の利用条件の節に、空でない文がある
 |CR-05 |`scripts/check-site.sh` |SITE-12 の検査と同じ（ヘッダーの `<nav>` に `/credits/` がない）

@@ -21,7 +21,7 @@ flowchart LR
   subgraph build[ビルド時（Nix の devShell）]
     elm[elm/<br/>Features：純粋な Core<br/>Islands：Browser.element] -->|elm-islands| elmjs[assets/elm/islands.js]
     css[assets/css/<br/>main.css・notebook.css] --> hugo[Hugo<br/>content・layouts<br/>layouts/notes/_markup：ノートの画像と表]
-    vendor[vendor/<br/>Open Props・Noto Sans JP<br/>無改変・sha256 で照合] -->|マウント| hugo
+    vendor[vendor/<br/>Open Props・Noto Sans JP・Noto Serif JP<br/>無改変・sha256 で照合] -->|マウント| hugo
     elmjs --> hugo
   end
   hugo -->|hugo build| public[public/<br/>HTML（notes/：ノートの欄）<br/>css/site.*.css：Open Props ＋ main.css ＋ notebook.css<br/>js/islands.*.js：アイランドがあるときだけ<br/>vendor/：配布物とライセンス文書]

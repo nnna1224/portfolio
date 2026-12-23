@@ -10,6 +10,15 @@
   font-display: swap;
 }
 
+/* Top の身分証カードの書体：Noto Serif JP を無改変で自己ホストする（ADR-0009） */
+@font-face {
+  font-family: "Noto Serif JP";
+  src: url("../vendor/noto-serif-jp/NotoSerifJP-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* ページ間の移動を View Transitions でつなぐ（ADR-0006） */
 @view-transition {
   navigation: auto;

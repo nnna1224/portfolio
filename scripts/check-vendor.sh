@@ -7,6 +7,8 @@ echo "[VND-01][FNT-01] vendor/ の配布物は無改変（sha256 が vendor/SHA2
 echo "[FNT-02] フォントと同じディレクトリに、著作権表示を含む OFL.txt がある"
 grep -q "Copyright 2014-2021 Adobe" vendor/noto-sans-jp/OFL.txt
 grep -q "SIL OPEN FONT LICENSE Version 1.1" vendor/noto-sans-jp/OFL.txt
+grep -q "Copyright 2012 Google Inc." vendor/noto-serif-jp/OFL.txt
+grep -q "SIL OPEN FONT LICENSE Version 1.1" vendor/noto-serif-jp/OFL.txt
 
 echo "[VND-02] Open Props と同じディレクトリに、著作権表示を含む MIT ライセンスがある"
 grep -q "MIT License" vendor/open-props/LICENSE
@@ -44,3 +46,4 @@ if [ -n "$bad" ]; then
   exit 1
 fi
 grep -qF 'url("../vendor/noto-sans-jp/NotoSansJP-Regular.otf")' assets/css/main.css
+grep -qF 'url("../vendor/noto-serif-jp/NotoSerifJP-Regular.otf")' assets/css/main.css
