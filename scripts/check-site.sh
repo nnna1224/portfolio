@@ -416,26 +416,26 @@ grep -qE '<h1>原凪利 <span[^>]*>nnna1224</span></h1>' <<< "$top"
 echo "[TOP-02] <h1> の直後に、改行を含まない空でない肩書きがある"
 grep -qE "</h1><p class=${q}tagline$q>[^<]+</p>" <<< "$top"
 
-echo "[TOP-03] 得意分野は 3〜6 項目で、範囲の外か重複ならビルドが失敗する"
-n=$(grep -oE "<ul class=${q}focus$q>(<li><strong>[^<]*</strong> <span>[^<]*</span></li>)*" <<< "$top" | grep -oF "<li>" | wc -l)
-test "$n" -ge 3 && test "$n" -le 6
-# focus <名前> <残す項目の数> <2 項目目の名前を 1 項目目と同じにするか>：得意分野を書き換えた一時サイトの元を作る
+echo "[TOP-03] 経験は 3〜8 項目で、範囲の外か重複ならビルドが失敗する"
+n=$(grep -oE "<ul class=${q}focus$q>(<li><strong>[^<]*</strong>( <span>[^<]+</span>)?</li>)*" <<< "$top" | grep -oF "<li>" | wc -l)
+test "$n" -ge 3 && test "$n" -le 8
+# focus <名前> <残す項目の数> <2 項目目の名前を 1 項目目と同じにするか>：経験を書き換えた一時サイトの元を作る
 focus() {
   variant "$1"
   awk -v keep="$2" -v dup="$3" '
     /^  \[\[params\.top\.focus\]\]/ { n++; skip = n > keep }
-    /^\[|^# / && !/^  \[\[params\.top\.focus\]\]/ { skip = 0 }
+    /^ *\[|^ *# / && !/^  \[\[params\.top\.focus\]\]/ { skip = 0 }
     skip { next }
-    dup && /^    name = / && n == 2 { print "    name = \"UI/UX デザイン\""; next }
+    dup && /^    name = / && n == 2 { print "    name = \"ゲームプログラミング\""; next }
     { print }' hugo.toml > "$tmp/v-$1/hugo.toml"
 }
 focus focus-3 3 0 && build_variant focus-3
-focus focus-6 6 0 && build_variant focus-6
-focus focus-2 2 0 && variant_fails focus-2 '得意分野は 3〜6 項目にします（2 項目）'
-focus focus-7 6 0
-printf '\n[[params.top.focus]]\n  name = "7 項目目"\n  description = "見本"\n' >> "$tmp/v-focus-7/hugo.toml"
-variant_fails focus-7 '得意分野は 3〜6 項目にします（7 項目）'
-focus focus-dup 6 1 && variant_fails focus-dup '得意分野の name が重複'
+focus focus-8 8 0 && build_variant focus-8
+focus focus-2 2 0 && variant_fails focus-2 '経験は 3〜8 項目にします（2 項目）'
+focus focus-9 8 0
+printf '\n[[params.top.focus]]\n  name = "9 項目目"\n  description = "見本"\n' >> "$tmp/v-focus-9/hugo.toml"
+variant_fails focus-9 '経験は 3〜8 項目にします（9 項目）'
+focus focus-dup 8 1 && variant_fails focus-dup '経験の name が重複'
 
 # works_site <名前> <作品…>：作品の欄だけのサイトを $tmp/works-<名前> にビルドする（失敗したら非 0）
 works_site() {

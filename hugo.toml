@@ -61,28 +61,34 @@ disableKinds = ["taxonomy", "term"]
   name = "原凪利"
   handle = "nnna1224"
 
-# Top の肩書きと得意分野（top.adoc の TOP-02・TOP-03）。文はサンプルで、作者が後で書く。
-# 得意分野は 3〜6 項目。範囲の外か name の重複でビルドが失敗する
+# Top の肩書きと経験（top.adoc の TOP-02・TOP-03）。文はサンプルで、作者が後で書く。
+# 経験は 3〜8 項目。範囲の外か name の重複でビルドが失敗する。description は括弧の中の補足で、空でもよい
 [params.top]
   tagline = "山梨大学でコンピュータ科学を学ぶ学生。体験に寄り添うゲームと Web を作り、自然言語処理を研究しています。（仮の文）"
   [[params.top.focus]]
-    name = "UI/UX デザイン"
-    description = "ゲームや Web の画面と体験を設計する。（仮の文）"
+    name = "ゲームプログラミング"
+    description = "Unity、Java"
   [[params.top.focus]]
-    name = "ゲームシステムプログラミング"
-    description = "Unity と C# でゲームの仕組みを作る。（仮の文）"
+    name = "デスクトップアプリ開発"
+    description = "React、Rustなど"
   [[params.top.focus]]
-    name = "イラスト・ビジュアル素材"
-    description = "2D イラストとキャラクターデザイン。（仮の文）"
+    name = "Webプログラミング"
+    description = "TypeScriptなど"
   [[params.top.focus]]
-    name = "Web・開発インフラ"
-    description = "サイトの構築と、開発環境・手順の整備。（仮の文）"
+    name = "機械学習プログラミング"
+    description = "Python"
   [[params.top.focus]]
-    name = "自然言語処理（機械翻訳）の研究"
-    description = "低資源言語の機械翻訳を NMT と LLM で改善する。（仮の文）"
+    name = "UI/UXデザイン"
+    description = ""
   [[params.top.focus]]
-    name = "文章作品"
-    description = "小説などの文章を書く。（仮の文）"
+    name = "2Dイラスト"
+    description = ""
+  [[params.top.focus]]
+    name = "小説執筆"
+    description = ""
+  [[params.top.focus]]
+    name = "広報"
+    description = "チラシ、動画作成"
 
 # 作品の種類。この順で一覧のまとまりを作る（works.adoc の WK-02・WK-04）
 [[params.works.kinds]]

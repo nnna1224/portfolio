@@ -1,19 +1,19 @@
 {{ define "main" }}
-  {{- /* Top（docs/spec/top.adoc）：表示名・肩書き・得意分野・代表作・入り口 */}}
+  {{- /* Top（docs/spec/top.adoc）：表示名・肩書き・経験・代表作・入り口 */}}
   {{- $top := site.Params.top }}
   {{- $names := slice }}{{ range $top.focus }}{{ $names = $names | append .name }}{{ end }}
-  {{- if or (lt (len $names) 3) (gt (len $names) 6) }}
-    {{- errorf "params.top.focus: 得意分野は 3〜6 項目にします（%d 項目）" (len $names) }}
+  {{- if or (lt (len $names) 3) (gt (len $names) 8) }}
+    {{- errorf "params.top.focus: 経験は 3〜8 項目にします（%d 項目）" (len $names) }}
   {{- end }}
   {{- if ne (len $names) (len (uniq $names)) }}
-    {{- errorf "params.top.focus: 得意分野の name が重複しています" }}
+    {{- errorf "params.top.focus: 経験の name が重複しています" }}
   {{- end }}
   <main class="page top">
     <h1>{{ site.Params.author.name }} <span class="handle">{{ site.Params.author.handle }}</span></h1>
     <p class="tagline">{{ $top.tagline }}</p>
     <ul class="focus">
       {{- range $top.focus }}
-        <li><strong>{{ .name }}</strong> <span>{{ .description }}</span></li>
+        <li><strong>{{ .name }}</strong>{{ with .description }} <span>{{ . }}</span>{{ end }}</li>
       {{- end }}
     </ul>
     {{- with sort (where (partial "work/all.html" .) "featured" true) "featuredKey" }}
