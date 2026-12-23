@@ -1579,12 +1579,16 @@ body:has(.top) .site-header li + li + li {
   list-style: none;
 }
 
-/* 1 行：期間・題名と概要・担当（触れるとサムネイルに替わる）。下に細い罫。触れると墨の罫が左から伸びる */
+/* 1 行：サムネイル（いつも見せる）・期間と題名と概要・担当。下に細い罫。
+   触れると墨の罫が左から伸び、題名が少し進み、サムネイルが少し寄る */
 .work-rows .work-card {
   display: grid;
-  grid-template-columns: 10rem minmax(0, 1fr) 13rem;
-  align-items: center;
-  gap: var(--size-6);
+  grid-template-columns: 14rem minmax(0, 1fr) 12rem;
+  grid-template-areas:
+    "thumb period roles"
+    "thumb body roles";
+  align-content: center;
+  gap: var(--size-1) var(--size-6);
   padding-block: var(--size-5);
   border-bottom: 1px solid var(--site-hairline);
   background: linear-gradient(var(--site-ink), var(--site-ink)) no-repeat 100% 100% / 0 1px;
@@ -1597,7 +1601,30 @@ body:has(.top) .site-header li + li + li {
   background-size: 100% 1px;
 }
 
+.work-row-thumb {
+  grid-area: thumb;
+  overflow: hidden;
+}
+
+.work-row-thumb > .hero {
+  transition: scale 0.8s var(--ease-out-4);
+}
+
+.work-rows .work-card:is(:hover, :focus-visible) .work-row-thumb > .hero {
+  scale: 1.04;
+}
+
+.work-row-thumb > .hero-emoji {
+  font-size: var(--font-size-6);
+}
+
+.work-row-thumb > .hero-text {
+  font-size: var(--font-size-1);
+}
+
 .work-row-period {
+  grid-area: period;
+  align-self: end;
   color: var(--site-muted);
   font-size: var(--font-size-0);
   font-variant-numeric: tabular-nums;
@@ -1605,6 +1632,8 @@ body:has(.top) .site-header li + li + li {
 }
 
 .work-rows .work-card-body {
+  grid-area: body;
+  align-self: start;
   padding-top: 0;
 }
 
@@ -1623,71 +1652,24 @@ body:has(.top) .site-header li + li + li {
   translate: 0.4em 0;
 }
 
-/* 担当とサムネイルを同じ枠に重ね、触れると担当が消えてサムネイルが左から開く */
-.work-row-side {
-  display: grid;
-  align-items: center;
-}
-
-.work-row-side > * {
-  grid-area: 1 / 1;
-}
-
-.work-row-side > .work-card-meta {
+.work-row-roles {
+  grid-area: roles;
+  align-self: center;
   text-align: end;
-  transition: opacity 0.4s var(--ease-out-3);
 }
 
-.work-row-side > .hero {
-  clip-path: inset(0 100% 0 0);
-  transition: clip-path 0.7s var(--ease-in-out-4);
-}
-
-.work-rows .work-card:is(:hover, :focus-visible) .work-row-side > .work-card-meta {
-  opacity: 0;
-}
-
-.work-rows .work-card:is(:hover, :focus-visible) .work-row-side > .hero {
-  clip-path: inset(0);
-}
-
-.work-row-side > .hero-emoji {
-  font-size: var(--font-size-6);
-}
-
-.work-row-side > .hero-text {
-  font-size: var(--font-size-1);
-}
-
-/* 触れられない端末と狭い画面：サムネイルをいつも出し、左に小さく置く */
-@media (hover: none), (width < 50rem) {
+/* 狭い画面：サムネイルを左に小さく置き、担当は作品のページに任せる */
+@media (width < 50rem) {
   .work-rows .work-card {
     grid-template-columns: 8rem minmax(0, 1fr);
     grid-template-areas:
-      "side period"
-      "side body";
-    align-items: start;
-    gap: var(--size-1) var(--size-5);
+      "thumb period"
+      "thumb body";
+    gap: var(--size-1) var(--size-4);
   }
 
-  .work-row-period {
-    grid-area: period;
-  }
-
-  .work-rows .work-card-body {
-    grid-area: body;
-  }
-
-  .work-row-side {
-    grid-area: side;
-  }
-
-  .work-row-side > .work-card-meta {
+  .work-row-roles {
     display: none;
-  }
-
-  .work-row-side > .hero {
-    clip-path: none;
   }
 
   .work-rows .work-card-body > strong {
@@ -1818,8 +1800,8 @@ body:has(.top) .site-header li + li + li {
 }
 
 /* --- 作品のページ（WK-09）：先頭のメディアを広く、メタデータを横一列の帯に、本文は読みやすい幅 --- */
-.work > .hero,
-.work > .work-video {
+/* 先頭の画像は、開いたときに少し寄った状態から引く。動画（YouTube のプレーヤー）は CSS で改変しないので動かさない（WK-16） */
+.work > .hero {
   animation: photo-settle 1.4s var(--ease-out-5) backwards;
 }
 
@@ -1892,7 +1874,7 @@ body:has(.top) .site-header li + li + li {
 
 /* --- 画面に入ったとき（一覧・About）：Top と同じ仕組み（Islands.Reveal の --in）で、最初の 1 回だけ現れる --- */
 @container style(--in: 0) {
-  .works-group > *,
+  .works-group > h2,
   .about-section > * {
     opacity: 0;
   }
@@ -1917,13 +1899,18 @@ body:has(.top) .site-header li + li + li {
     animation: line-up 0.9s var(--ease-out-5) 0.15s backwards;
   }
 
-  .work-rows .work-card :is(.work-row-period, .work-card-body > span, .work-row-side) {
+  /* サムネイル：少し寄った状態から引いて定まる（作品のページの先頭のメディアと同じ） */
+  .work-row-thumb > .hero {
+    animation: photo-settle 1.4s var(--ease-out-5) backwards;
+  }
+
+  .work-rows .work-card :is(.work-row-period, .work-card-body > span, .work-row-roles) {
     animation: rise-in 0.9s var(--ease-out-4) 0.3s backwards;
   }
 }
 
 @container style(--in: 0) {
-  .work-rows > li > * {
+  .work-rows .work-card > * {
     opacity: 0;
   }
 }
