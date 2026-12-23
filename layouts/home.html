@@ -80,15 +80,18 @@
         <label class="idcard-flip" for="idcard-flip"><span class="idcard-flip-front">裏返す</span><span class="idcard-flip-back">表に戻す</span></label>
         <a class="more-link" href="{{ relURL "about/" }}">About を読む</a>
       </div>
+      <a class="hero-scroll" href="#works"><span>Scroll</span></a>
     </section>
-    {{- with $featured }}
-      <section>
-        <h2>代表作</h2>
-        <ul class="work-cards">
-          {{- range . }}<li>{{ partial "work/card.html" . }}</li>{{ end }}
-        </ul>
-      </section>
-    {{- end }}
-    <a class="more-link" href="{{ relURL "works/" }}">作品をすべて見る</a>
+    <section class="top-section works-pick" id="works" aria-labelledby="works-title">
+      <h2 id="works-title">作品</h2>
+      {{- with $featured }}
+        <ol class="work-cards">
+          {{- range $w := . }}
+            <li>{{ partial "work/card.html" $w }}</li>
+          {{- end }}
+        </ol>
+      {{- end }}
+      <a class="more-link" href="{{ relURL "works/" }}">作品をすべて見る</a>
+    </section>
   </main>
 {{ end }}

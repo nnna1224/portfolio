@@ -272,6 +272,53 @@ h3 {
   padding-top: var(--size-7);
 }
 
+.hero-scroll {
+  display: grid;
+  justify-items: center;
+  gap: var(--size-2);
+  padding-top: var(--size-6);
+  color: var(--site-muted);
+  font-size: var(--font-size-00);
+  letter-spacing: 0.3em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.hero-scroll::after {
+  content: "";
+  width: 1px;
+  height: 3rem;
+  background:
+    linear-gradient(var(--site-ink), var(--site-ink)) no-repeat 0 0 / 1px 30%,
+    var(--site-hairline);
+}
+
+/* 2・3. 節：小さな見出しと、右へ伸びる細い罫。節の間は広く空ける */
+.top-section {
+  display: grid;
+  gap: var(--size-9);
+  padding-top: var(--size-12);
+}
+
+.top-section > h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--size-5);
+  margin: 0;
+  font-family: var(--serif);
+  font-size: var(--font-size-3);
+  font-weight: 400;
+  letter-spacing: 0.3em;
+}
+
+.top-section > h2::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background-color: var(--site-line);
+  transform-origin: left;
+}
+
 /* 次のページへの入り口（About を読む・作品をすべて見る）。触れると下線が伸び、矢印が進む */
 .more-link {
   justify-self: end;
@@ -338,6 +385,10 @@ h3 {
       "flip"
       "more";
     justify-items: start;
+  }
+
+  .top-section {
+    padding-top: var(--size-10);
   }
 }
 
@@ -806,6 +857,12 @@ h3 {
   }
 }
 
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
 /* 文字を刷る：左から右へ現れる */
 @keyframes print-in {
   from {
@@ -873,8 +930,29 @@ h3 {
   }
 }
 
+@keyframes cue-run {
+  from {
+    background-position:
+      0 -40%,
+      0 0;
+  }
+  to {
+    background-position:
+      0 170%,
+      0 0;
+  }
+}
+
 /* 1. 開いたとき：カードが奥から起き上がって置かれ、記号・帯・文字・写真・QR コードが順に刷られ、
    最後に光の筋が一度通る（約 1.4 秒で出そろう） */
+.hero-scroll {
+  animation: fade-in 0.8s 1.2s backwards;
+}
+
+.hero-scroll::after {
+  animation: cue-run 2s var(--ease-in-out-3) 1.4s infinite;
+}
+
 .idcard {
   animation: card-rise 0.9s var(--ease-out-5) backwards;
 }
@@ -1008,6 +1086,70 @@ body:has(.top) .site-header li + li + li {
   border-top: 2px solid var(--site-line);
   font-size: var(--font-size-4);
   font-weight: 400;
+}
+
+/* --- 作品（Top の 2.）：横に 3 列。狭い画面では横にスクロールし、縦に長くしない（利用者の要望、2026-12-23） --- */
+.works-pick .work-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--size-7);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.works-pick .work-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+
+/* 種類・期間 → 題名 → 概要 → 担当 の順に読む */
+.works-pick .work-card-body {
+  gap: var(--size-2);
+  padding-top: var(--size-4);
+}
+
+.works-pick .work-card-body > strong {
+  order: 1;
+  font-family: var(--serif);
+  font-size: var(--font-size-4);
+  line-height: 1.4;
+  transition: color 0.3s;
+}
+
+.works-pick .work-card-body > :not(strong, .work-card-meta) {
+  order: 2;
+  line-height: 1.8;
+}
+
+.works-pick .work-card-meta ~ .work-card-meta {
+  order: 3;
+}
+
+.works-pick .work-card-meta {
+  letter-spacing: 0.05em;
+}
+
+.works-pick .work-card:hover .work-card-body > strong {
+  color: var(--site-accent);
+}
+
+@media (width < 50rem) {
+  .works-pick .work-cards {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(80%, 20rem);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    margin-inline: calc(-1 * clamp(var(--size-4), 4vw, var(--size-9)));
+    padding: 0 clamp(var(--size-4), 4vw, var(--size-9)) var(--size-4);
+    scroll-padding-inline: clamp(var(--size-4), 4vw, var(--size-9));
+  }
+
+  .works-pick .work-cards > li {
+    scroll-snap-align: start;
+  }
 }
 
 .work > .hero {

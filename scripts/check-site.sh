@@ -476,11 +476,11 @@ works_site featured-date testdata/featured/order-date/*
 test "$(cards "$tmp/works-featured-date/public/index.html")" = "/works/ended-new/ /works/ongoing/ /works/ended-old/ "
 works_fails $b/weight-zero 'weight は 1 以上で書きます'
 
-echo "[TOP-05] 代表作が 0 本なら代表作の欄を出さず、/works/ へのリンクは出す"
+echo "[TOP-05] 代表作が 0 本なら作品のカードを出さず、/works/ へのリンクは出す"
 works_site no-featured testdata/works/sample-text
 works_site empty
 for f in "$tmp/works-no-featured/public/index.html" "$tmp/works-empty/public/index.html"; do
-  not grep -qF '代表作' "$f"
+  not grep -qF 'work-cards' <<< "$(part main "$f")"
   grep -qxF /works/ <<< "$(part main "$f" | attr href)"
 done
 
