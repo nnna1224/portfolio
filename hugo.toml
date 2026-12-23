@@ -129,3 +129,7 @@ disableKinds = ["taxonomy", "term"]
   label = "G^2（ゲーム制作サークル）"
   url = "https://g-2-yama.github.io"
 
+[[params.social]]
+  key = "acl"
+  label = "ACL Anthology"
+  url = "https://aclanthology.org/people/nagito-hara/unverified/"

@@ -85,7 +85,7 @@ flowchart LR
 
 |ページの種類 |`Top \| About \| WorksList \| Work \| NotesList \| Note \| NotFound`。それぞれちょうど 1 つの欄（`Top`・`About`・`Works`・`Notes`・なし）に属する。`NotFound` はどの欄にも属さない |SITE-03
 |ナビゲーションの項目 |About（`/about/`）・Works（`/works/`）・Notes（`/notes/`）の 3 つ、この順。サイト名は Top（`/`）へのリンク |SITE-02
-|外部リンク `SocialLink` |`{ key, label, url }`。`key` は `github \| x \| youtube \| pixiv \| g2` のどれかで重複しない。`url` は `https://` で始まる |SITE-06、SITE-07
+|外部リンク `SocialLink` |`{ key, label, url }`。`key` は `github \| x \| youtube \| pixiv \| g2 \| acl` のどれかで重複しない。`url` は `https://` で始まる |SITE-06、SITE-07
 |外部リンクの置き場所 |1 か所（`hugo.toml` の `[[params.social]]`。置き場所の名前は実装で決めてよい）。テンプレートに外部リンクの URL を直接書かない |SITE-06
 |===
 
@@ -100,6 +100,7 @@ flowchart LR
 |youtube |YouTube |`https://www.youtube.com/@nh7cs`
 |pixiv |pixiv |`https://www.pixiv.net/users/100585348`
 |g2 |G^2（ゲーム制作サークル） |`https://g-2-yama.github.io`
+|acl |ACL Anthology |`https://aclanthology.org/people/nagito-hara/unverified/`
 |===
 
 == 外部の URL に関する既存の規則（引用）

@@ -339,7 +339,7 @@ not grep -qE '<script| on[a-z]+=' layouts/_partials/site-header.html layouts/_pa
 
 echo "[SITE-05] すべてのページの <footer> に、外部リンクが置き場所の順にあり、© がある"
 social=$(sed -nE '/^\[\[params\.social\]\]/,/^$/ s/^ *url *= *"([^"]+)" *$/\1/p' hugo.toml | tr '\n' ' ')
-test "$(wc -w <<< "$social")" -eq 5
+test "$(wc -w <<< "$social")" -eq 6
 for f in "${pages[@]}"; do
   footer=$(part footer "$f")
   test "$(attr href <<< "$footer" | grep -E '^https://' | tr '\n' ' ')" = "$social"
