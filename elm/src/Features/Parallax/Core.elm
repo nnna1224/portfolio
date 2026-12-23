@@ -1,7 +1,11 @@
 module Features.Parallax.Core exposing
-    ( Offset
+    ( Back(..)
+    , Offset
     , Orientation
     , Pointer
+    , backCss
+    , backFlipped
+    , backSettled
     , center
     , fromPointer
     , fromTilt
@@ -10,7 +14,7 @@ module Features.Parallax.Core exposing
     , within
     )
 
-{-| Top の身分証カードの傾き（docs/spec/top.adoc の TOP-09・TOP-10）。副作用のない計算だけを置く。
+{-| Top の身分証カードの傾きと裏（docs/spec/top.adoc の TOP-09・TOP-10・TOP-13）。副作用のない計算だけを置く。
 
 ずれ（Offset）は横・縦とも -1〜1 にする。どれだけ動かすか（px）は CSS が決める。
 
@@ -148,3 +152,48 @@ toCss selector o =
 fixed : Float -> String
 fixed v =
     String.fromFloat (toFloat (round (v * 1000)) / 1000)
+
+
+{-| カードの裏の行が順に現れる演出は、最初に裏返したときだけにする（TOP-13）。
+まだ裏返していない → 現れている途中 → 出そろった。出そろったら戻らない。
+-}
+type Back
+    = BackUnseen
+    | BackRevealing
+    | BackSettled
+
+
+{-| 裏返した。最初の 1 回だけ、現れている途中に進む。
+-}
+backFlipped : Back -> Back
+backFlipped back =
+    case back of
+        BackUnseen ->
+            BackRevealing
+
+        _ ->
+            back
+
+
+{-| 現れ終わった。
+-}
+backSettled : Back -> Back
+backSettled back =
+    case back of
+        BackRevealing ->
+            BackSettled
+
+        _ ->
+            back
+
+
+{-| 出そろった後は、裏の行と右下の帯を止まった状態で見せ、裏返しても順に現れる動きをしない。
+-}
+backCss : Back -> String
+backCss back =
+    case back of
+        BackSettled ->
+            ".idcard-list :is(h3,li){opacity:1;translate:none;transition:none}.idcard-serial{clip-path:none;transition:none}"
+
+        _ ->
+            ""

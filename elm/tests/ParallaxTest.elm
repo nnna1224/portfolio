@@ -108,4 +108,35 @@ suite =
                     Parallax.toCss ".cover" { x = 0.12345, y = -1 }
                         |> Expect.equal ".cover{--tilt-x:0.123;--tilt-y:-1}"
             ]
+        , describe "[TOP-13] カードの裏の行が順に現れるのは、最初に裏返したときだけ"
+            [ test "はじめは裏の CSS を出さない" <|
+                \_ -> Parallax.backCss Parallax.backUnseen |> Expect.equal ""
+            , test "裏返して現れ終わると、行を止まった状態で見せる CSS を出す" <|
+                \_ ->
+                    Parallax.backUnseen
+                        |> Parallax.backFlipped
+                        |> Parallax.backSettled
+                        |> Parallax.backCss
+                        |> String.contains "transition:none"
+                        |> Expect.equal True
+            , fuzz (Fuzz.list Fuzz.bool) "現れ終わった後は、何度裏返しても戻らない" <|
+                \flips ->
+                    let
+                        settled =
+                            Parallax.backUnseen |> Parallax.backFlipped |> Parallax.backSettled
+                    in
+                    List.foldl
+                        (\flip b ->
+                            if flip then
+                                Parallax.backFlipped b
+
+                            else
+                                Parallax.backSettled b
+                        )
+                        settled
+                        flips
+                        |> Expect.equal settled
+            , test "裏返す前に「現れ終わった」が来ても、出そろったことにしない" <|
+                \_ -> Parallax.backUnseen |> Parallax.backSettled |> Parallax.backCss |> Expect.equal ""
+            ]
         ]
