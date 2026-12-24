@@ -550,14 +550,14 @@ cal=${cal//#/%23}
 cal=${cal//./\\.}
 grep -qE "<iframe src=${q}https://calendar\.google\.com/calendar/embed\?ctz=Asia%2FTokyo&(amp;)?src=$cal$q" <<< "$sched"
 
-echo "[SC-02] iframe は遅延読み込みで title を持ち、幅・高さの下限は 500px（狭い画面では横にスクロール）。Referer を消さない"
+echo "[SC-02] iframe は遅延読み込みで title を持ち、幅は枠いっぱい（横にスクロールさせない）、高さの下限は 500px。Referer を消さない"
 iframe=$(grep -oE '<iframe [^>]*>' <<< "$sched")
 grep -qE "loading=${q}lazy$q" <<< "$iframe"
 grep -qE 'title="[^"]+"' <<< "$iframe"
 not grep -qF 'referrerpolicy' <<< "$iframe"
-grep -qE '\.schedule-frame iframe\{[^}]*min-width:500px' <<< "$main_css"
+grep -qE '\.schedule-frame iframe\{[^}]*width:100%' <<< "$main_css"
+not grep -qE 'min-width:500px|overflow-x:auto' <<< "$(grep -oE '\.schedule-frame[^{]*\{[^}]*\}' <<< "$main_css")"
 grep -qE '\.schedule-frame iframe\{[^}]*height:max\(500px' <<< "$main_css"
-grep -qE '\.schedule-frame\{[^}]*overflow-x:auto' <<< "$main_css"
 
 echo "[SC-03] カレンダーの ID でない値（URL など）ではビルドが失敗する"
 variant sc-url

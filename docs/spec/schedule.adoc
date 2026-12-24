@@ -17,7 +17,7 @@
 == Example Mapping
 * ルール：カレンダーは `hugo.toml` の `params.schedule.calendar` に ID だけで書く。`iframe` の `src` は `https://calendar.google.com/calendar/embed` に固定し、問い合わせは `src`（ID）と `ctz`（時間帯、`Asia/Tokyo`）だけ。ID でない値（URL など）はビルドを失敗させる（任意の URL を `iframe` に入れられないようにする）。
 ** 例：`ja.japanese#holiday@group.v.calendar.google.com` → 通る。`https://evil.example/x` → ビルドが失敗する。
-* ルール：Google のヘルプは、埋め込みの大きさを「幅・高さとも 500 以上」で選ぶよう案内している（下の出典）。`iframe` の幅と高さの下限を 500px にし、狭い画面では枠の中で横にスクロールする。
+* ルール：Google のヘルプは、埋め込みの大きさを「幅・高さとも 500 以上」で選ぶよう案内している（下の出典）。高さの下限は 500px にする。幅は枠いっぱいにし、狭い画面でも横にスクロールさせない（利用者の要望、2026-12-23。以前は幅の下限も 500px にして枠の中で横にスクロールさせていたが、スマホで表示が崩れた）。
 * ルール：月表示は Google の埋め込みの既定の表示なので、表示の形を指定する問い合わせは付けない。
 * ルール：サイト用のカレンダーは、普段使いのカレンダーと別に作って公開する。公開したカレンダーは検索で見つかることがある（下の出典）。詳細を見せたくない予定は「予定の有無のみを表示」を選べる。これは運用の約束で、検査しない。
 
@@ -44,7 +44,7 @@ Feature: 予定
   Scenario: 狭い画面
     Given 画面の幅が 390px
     When /schedule/ を開く
-    Then カレンダーは幅 500px で、枠の中で横にスクロールできる
+    Then カレンダーは枠の幅いっぱいに収まり、ページも枠も横にスクロールしない
 ----
 
 == 要件
@@ -56,7 +56,7 @@ Feature: 予定
 |`schedule/index.html` の `main` に `iframe` が 1 つあり、`src` は `https://calendar.google.com/calendar/embed` に、カレンダーの ID（`src`）と時間帯（`ctz`）だけを付けたもの。
 
 |SC-02
-|`iframe` は `loading="lazy"` と `title` を持ち、Referer を消す参照元ポリシーを書かない。幅と高さの下限は 500px で、狭い画面では枠の中で横にスクロールする。
+|`iframe` は `loading="lazy"` と `title` を持ち、Referer を消す参照元ポリシーを書かない。幅は枠いっぱいで横にスクロールさせず、高さの下限は 500px。
 
 |SC-03
 |`params.schedule.calendar` が `<文字>@<ドメイン>` の形（英数字と `._%+#-`）でなければ、ビルドを失敗させる。
@@ -73,7 +73,7 @@ Feature: 予定
 |QAS-SC-1（SC-01・SC-02）
 |予定のページを開く
 |1280×800 と 390×844 の画面、ネットワークのある環境
-|月表示のカレンダーが見え、狭い画面では横にスクロールして全体を見られる
+|月表示のカレンダーが見え、狭い画面では枠の幅いっぱいに収まり、ページも枠も横にスクロールしない
 |ヘッドレス Chromium での目視（2026-12-23 に 1440×900 で確認）。`check` はネットワークに依存させないので入れない
 |===
 
@@ -83,7 +83,7 @@ Feature: 予定
 |ID |検査 |方法
 
 |SC-01 |`scripts/check-site.sh` |本番のビルド結果の `iframe` の数と、`src` の値が `hugo.toml` の ID から組み立てた URL と同じ
-|SC-02 |`scripts/check-site.sh` |`iframe` の `loading`・`title`、`referrerpolicy` がない。`main.css` の `.schedule-frame iframe` の `min-width:500px`・`height:max(500px`、`.schedule-frame` の `overflow-x:auto`
+|SC-02 |`scripts/check-site.sh` |`iframe` の `loading`・`title`、`referrerpolicy` がない。`main.css` の `.schedule-frame iframe` の `width:100%`・`height:max(500px`、`.schedule-frame` と `.schedule-frame iframe` に `min-width:500px`・`overflow-x:auto` がない
 |SC-03 |`scripts/check-site.sh` |`calendar` を URL にした一時サイトでビルドが失敗し、エラー文に「Google カレンダーの ID」がある
 |SC-04 |`scripts/check-site.sh` |CR-03 の検査に `calendar.google.com` を足した
 |===

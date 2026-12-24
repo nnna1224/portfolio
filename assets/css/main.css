@@ -195,6 +195,19 @@ html {
   outline-offset: 3px;
 }
 
+/* とても狭い画面（320px など）：設定をサイト名の行の右端に上げ、項目は 2 行目に左から並べる（ヘッダーは 2 行以内。QAS-SITE-1） */
+@media (width < 22.5rem) {
+  .site-header ul {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .site-settings-motion {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
 /* 項目：字間を空けた小さな文字。触れると下線が左から伸び、離れると右へ抜ける。
    今いるページと、その親の欄（SITE-03）には下線を引いたままにする */
 .site-header ul a {
@@ -395,6 +408,7 @@ html {
 /* 次のページへの入り口（About を読む・作品をすべて見る）。触れると下線が伸び、矢印が進む */
 .more-link {
   justify-self: end;
+  white-space: nowrap;
   padding-block: 0.2em;
   background: linear-gradient(currentColor, currentColor) no-repeat 100% 100% / 0 1px;
   font-family: var(--serif);
@@ -483,25 +497,21 @@ html {
   translate: 0.15em -0.15em;
 }
 
-/* 狭い画面：カードは縮めると文字が読めないので 720px のまま横にスクロールする */
+/* 狭い画面：カードはコンポジットカードの形に組み替えて（下の「コンポジットカード」）、画面の幅に収める。横にスクロールさせない（利用者の要望、2026-12-23） */
 @media (width < 50rem) {
   .top-hero {
     min-height: auto;
   }
 
+  /* 身分証の上でもスクロールするので、スクロールの印は出さない */
+  .hero-scroll {
+    display: none;
+  }
+
   .idcard-stage {
     align-self: start;
-    width: auto;
-    justify-self: stretch;
-    overflow-x: auto;
-    margin-inline: calc(-1 * clamp(var(--size-4), 4vw, var(--size-9)));
-    padding: var(--size-2) clamp(var(--size-4), 4vw, var(--size-9)) var(--size-5);
-    grid-template-columns: 720px;
-    grid-template-areas:
-      "card"
-      "flip"
-      "more";
-    justify-items: start;
+    width: min(100%, 26rem);
+    padding-top: var(--size-3);
   }
 
   .top-section {
@@ -964,6 +974,188 @@ html {
   display: inline;
 }
 
+/* --- コンポジットカード（狭い画面）：横長の身分証と同じ部品を、ファッションモデルが配る縦長のプロフィールカードの形に組み直す
+   （利用者の決定、2026-12-23。縦長の身分証は不自然なため）。表はイラストを上に裁ち落としで大きく置き、下に名前と項目を組む。
+   右下に記号を事務所の印のように小さく置く。裏は経歴・実績。題（身分証）・番号・QR コード・裏の黒い帯は横長の構図の部品なので置かない。
+   寸法の単位 --u はカードの幅の 1/600 にし、デザインの文字の大きさ（--fs・--lh）の比はそのまま使う。横にスクロールさせない --- */
+@media (width < 50rem) {
+  .idcard {
+    --u: calc(100cqi / 600);
+    --pad: calc(40 * var(--u));
+  }
+
+  .idcard-face {
+    aspect-ratio: auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: none;
+    /* 見えている面の高さだけをカードの高さにする。裏返しの途中、面が真横を向く時刻（visibility と同じ 0.5s）で切り替える */
+    max-height: 0;
+    transition:
+      visibility 0s 0.5s,
+      max-height 0s 0.5s;
+    gap: calc(12 * var(--u)) calc(18 * var(--u));
+    padding: var(--pad);
+    white-space: normal;
+  }
+
+  /* 表（最初の子）と裏（最後の子）。.idcard-front などで書くと裏返しの規則より詳細度が低くなり lint が止めるので、位置で選ぶ */
+  .idcard-face:first-child {
+    grid-template-areas:
+      "portrait portrait"
+      "name name"
+      "birthday birthday"
+      "band band"
+      "affiliation affiliation"
+      "roles roles"
+      "lexp lexp"
+      "focus focus"
+      "stack stack"
+      "lres lres"
+      "research research"
+      ". mark";
+    max-height: 100rem;
+  }
+
+  .idcard-face:last-child {
+    grid-template-areas:
+      "h-history h-history"
+      "history history"
+      "h-achieve h-achieve"
+      "achieve achieve";
+  }
+
+  .idcard-toggle:checked ~ .idcard .idcard-face:first-child {
+    max-height: 0;
+  }
+
+  .idcard-toggle:checked ~ .idcard .idcard-face:last-child {
+    max-height: 100rem;
+  }
+
+  /* 面の陰と艶は、余白を含む面の全体に重ねる */
+  .idcard-face::before,
+  .idcard-face::after {
+    grid-area: 1 / 1 / -1 / -1;
+    margin: calc(-1 * var(--pad));
+  }
+
+  /* 座標で置く余白を消す（横長の面の配置の規則と同じ詳細度で、後に書いて勝つ） */
+  :where(
+    .idcard-face > *,
+    .idcard-face :is(.idcard-head, .idcard-main, .idcard-side, .idcard-list) > *
+  ),
+  .idcard-head::before,
+  .idcard-head::after {
+    margin: 0;
+  }
+
+  .idcard-title,
+  .idcard-number,
+  .idcard-qr,
+  .idcard-serial {
+    display: none;
+  }
+
+  /* イラスト：面の上の端と左右の端まで裁ち落とす。角は面の角に合わせて丸める */
+  .idcard-portrait {
+    grid-area: portrait;
+    justify-self: stretch;
+    width: auto;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) calc(16 * var(--u));
+    border-radius: calc(38 * var(--u)) calc(38 * var(--u)) 0 0;
+  }
+
+  .idcard-name {
+    grid-area: name;
+    --fs: 72;
+    --lh: 84;
+  }
+
+  .idcard-birthday {
+    grid-area: birthday;
+    width: auto;
+    text-align: start;
+  }
+
+  /* 名前の下の緑の帯を、短い線にする */
+  .idcard-head::after {
+    grid-area: band;
+    width: calc(120 * var(--u));
+    height: calc(8 * var(--u));
+    margin-block: calc(12 * var(--u));
+  }
+
+  .idcard-affiliation {
+    grid-area: affiliation;
+    --fs: 26;
+    --lh: 38;
+  }
+
+  .idcard-roles {
+    grid-area: roles;
+    width: auto;
+  }
+
+  .idcard-label-experience {
+    grid-area: lexp;
+    margin-top: calc(20 * var(--u));
+  }
+
+  .focus {
+    grid-area: focus;
+  }
+
+  /* 横長の面で決めた改行は外し、幅に合わせて折り返す */
+  .focus li:is(:nth-child(2), :nth-child(4)):not(:last-child)::after {
+    content: "、";
+  }
+
+  .idcard-stack {
+    grid-area: stack;
+  }
+
+  .idcard-label-research {
+    grid-area: lres;
+    margin-top: calc(20 * var(--u));
+  }
+
+  .idcard-research {
+    grid-area: research;
+  }
+
+  /* 記号：右下に小さく、事務所の印のように */
+  .idcard-head::before {
+    grid-area: mark;
+    width: calc(48 * var(--u));
+    height: calc(48.4 * var(--u));
+    margin-top: calc(16 * var(--u));
+  }
+
+  .idcard-list:first-of-type h3 {
+    grid-area: h-history;
+  }
+
+  .idcard-list:first-of-type ul {
+    grid-area: history;
+  }
+
+  .idcard-list:last-of-type h3 {
+    grid-area: h-achieve;
+    margin-top: calc(28 * var(--u));
+  }
+
+  .idcard-list:last-of-type ul {
+    grid-area: achieve;
+  }
+
+  .idcard-list ul {
+    display: grid;
+    gap: calc(6 * var(--u));
+  }
+}
+
 /* --- 動き（ADR-0006）。CSS だけで書き、対応しないブラウザでは動きがないだけで、止まった見た目は同じ。
    開いたときは、カードが奥から起き上がって置かれ、記号・帯・文字・写真・QR コードが順に刷られ、
    最後に光の筋が一度通る。止まった状態の値（傾き・裏返しで変わる値）を上書きしないよう、fill は backwards にする --- */
@@ -1092,6 +1284,13 @@ html {
 
 .idcard-portrait {
   animation: photo-in 0.8s var(--ease-out-5) 0.35s backwards;
+}
+
+/* コンポジットカード（狭い画面）のイラストは面の端まで裁ち落とすので、拡大して面の外にはみ出さないよう、上から刷る動きにする */
+@media (width < 50rem) {
+  .idcard-portrait {
+    animation-name: scan-in;
+  }
 }
 
 .idcard-main > * {
@@ -1337,17 +1536,15 @@ body:has(.top) .site-header li + li + li {
   --d: 0.24s;
 }
 
-/* 予定（schedule.adoc）：Google カレンダーの月表示。Google のヘルプが案内する大きさ（幅・高さとも 500 以上）を下限にし、
-   狭い画面では横にスクロールする（SC-02） */
+/* 予定（schedule.adoc）：Google カレンダーの月表示。幅は枠いっぱいにして横にスクロールさせず（利用者の要望、2026-12-23）、
+   高さは Google のヘルプが案内する 500 以上を下限にする（SC-02） */
 .schedule-frame {
   max-width: 72rem;
-  overflow-x: auto;
 }
 
 .schedule-frame iframe {
   display: block;
   width: 100%;
-  min-width: 500px;
   height: max(500px, 70vh);
   border: 1px solid var(--site-hairline);
 }
@@ -1366,7 +1563,7 @@ body:has(.top) .site-header li + li + li {
   font-weight: 400;
 }
 
-/* --- 作品（Top の 2.）：横に 3 列。狭い画面では横にスクロールし、縦に長くしない（利用者の要望、2026-12-23） --- */
+/* --- 作品（Top の 2.）：横に 3 列。狭い画面では 1 本目を大きく、残りを 2 列に（利用者の要望、2026-12-23） --- */
 .works-pick .work-cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1429,19 +1626,32 @@ body:has(.top) .site-header li + li + li {
 }
 
 @media (width < 50rem) {
+  /* 雑誌の見開きのように、1 本目を幅いっぱいに大きく、2 本目と 3 本目を下に小さく 2 列で並べる。
+     横にスクロールさせない（利用者の要望、2026-12-23） */
   .works-pick .work-cards {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: min(80%, 20rem);
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    margin-inline: calc(-1 * clamp(var(--size-4), 4vw, var(--size-9)));
-    padding: 0 clamp(var(--size-4), 4vw, var(--size-9)) var(--size-4);
-    scroll-padding-inline: clamp(var(--size-4), 4vw, var(--size-9));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--size-8) var(--size-4);
   }
 
-  .works-pick .work-cards > li {
-    scroll-snap-align: start;
+  .works-pick .work-cards > li:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .works-pick .work-cards > li:not(:first-child) .hero-text {
+    font-size: var(--font-size-1);
+  }
+
+  /* 小さい 2 本は、種類・期間と題名だけにする */
+  .works-pick .work-cards > li:not(:first-child) .work-card-body > strong {
+    font-size: var(--font-size-2);
+  }
+
+  .works-pick
+    .work-cards
+    > li:not(:first-child)
+    .work-card-body
+    > :not(strong, .work-card-meta:first-of-type) {
+    display: none;
   }
 }
 
@@ -1531,7 +1741,8 @@ body:has(.top) .site-header li + li + li {
 .work-title {
   margin: var(--size-7) 0 var(--size-10);
   font-family: "Noto Serif JP", serif;
-  font-size: var(--font-size-7);
+  /* About・Works などの題。狭い画面では画面の幅に合わせて小さくする（利用者の要望、2026-12-23） */
+  font-size: clamp(var(--font-size-5), 7vw, var(--font-size-6));
   font-weight: 400;
   letter-spacing: 0.15em;
   line-height: 1.3;
@@ -1698,7 +1909,7 @@ body:has(.top) .site-header li + li + li {
   }
 }
 
-/* --- About：見出し左・本文右。狭い画面では 1 列 --- */
+/* --- About：見出し左・本文右。狭い画面では 1 列（見出しは本文の上） --- */
 .about.prose {
   max-width: 1080px;
 }
@@ -1723,6 +1934,19 @@ body:has(.top) .site-header li + li + li {
   font-family: "Noto Serif JP", serif;
   font-size: var(--font-size-2);
   letter-spacing: 0.3em;
+}
+
+/* 狭い画面：見出しと本文を分けず 1 列にし、本文に幅を渡す。見出しは本文の上に置き、留めない（利用者の要望、2026-12-23） */
+@media (width < 50rem) {
+  .about-section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--size-5);
+    padding-block: var(--size-8);
+  }
+
+  .about.prose .about-section > h2 {
+    position: static;
+  }
 }
 
 .about-body > :first-child {
@@ -1839,7 +2063,7 @@ body:has(.top) .site-header li + li + li {
 
 .work-title {
   margin-block: var(--size-9) var(--size-7);
-  font-size: var(--font-size-6);
+  font-size: clamp(var(--font-size-4), 6vw, var(--font-size-5));
 }
 
 .work-meta {
