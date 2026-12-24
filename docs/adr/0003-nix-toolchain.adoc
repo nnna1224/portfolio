@@ -28,11 +28,12 @@
 * 2026-12-22 補記（利用者の判断）：上の 5 の `build` を `check` から外した。今の `check` は、4 の後に `elm-islands` を実行し、`check-site` が一時ディレクトリに `build` と同じ設定（`--gc --minify --panicOnWarning`）でビルドして確かめる。
 ** 理由：`build` が書く `public/` は、`dev`（`hugo server`）と同時に動かすと上書きし合い、検査が別のビルドの結果を読むことがあった。
 ** 影響：`build` コマンドそのものは `check` で実行されない。`build` と `check-site` のビルドの設定は揃えておく。
+* 上の 4 と 6 の括弧の要件 ID は、この ADR を書いた時点のもの。いまの `tests` と `check-site` は、その後に足した各仕様の要件も確かめる（対応は `docs/spec/*.adoc` のトレーサビリティ表）。
 * Hugo のテンプレート（`layouts/`）、第三者の配布物（`vendor/`）、Elm が管理する `elm/elm.json` は Biome の対象から外す。
 
 == Consequences
 * (+) Node.js も npm も入らない。ツールの版は `flake.lock` と `nix/elm-test-rs.nix` で固定される。
 * (+) Elm のパッケージは `~/.elm` に、package.elm-lang.org から取得される。数が少なく、純粋な Elm だけで書かれている。
 * (-) elm-test-rs を初回だけソースからビルドする（Rust のビルドに数分かかる）。
-* (-) 表示の確認（ヘッドレスブラウザ）はまだ `check` に入っていない。表示するものができた時点で、nixpkgs の Chromium を使う方法を決める。
+* (-) 表示の確認（ヘッドレスブラウザ）はまだ `check` に入っていない。表示するものができた時点で、nixpkgs の Chromium を使う方法を決める。（その後、`site.adoc` の QAS-SITE-1 で、表示の確認は `check` に入れずヘッドレス Chromium で目視すると決めた。）
 * (-) Hugo のテンプレートには整形と lint がない。

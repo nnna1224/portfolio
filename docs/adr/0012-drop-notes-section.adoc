@@ -11,7 +11,7 @@
 * 利用者は予定（`/schedule/`。`schedule.adoc`）をナビゲーションに入れたい（2026-12-23）。
 
 == Decision
-. Notes の欄（`content/notes/`・`layouts/notes/`・ノート風の CSS `assets/css/notebook.css`・ノートの欄の render hook と、それを前提にした設定 `wrapStandAloneImageWithinParagraph = false`・`params.notebook`）を取り除く。
+. Notes の欄（`content/notes/`・`layouts/notes/`・ノート風の CSS `assets/css/notebook.css`・ノートの欄の render hook と、それを前提にした設定 `wrapStandAloneImageWithinParagraph = false`・`params.notebook`・本文の上付きの拡張 `markup.goldmark.extensions.extras.superscript`）を取り除く。コードブロックの配色を持たない設定 `markup.highlight.noClasses = false` は残す。Hugo の既定は暗い配色を `style` で書き、白い地のページに合わないため。配色は、作品の記事でコードを見せるときに決める。
 . ナビゲーションの項目は About・Works・Schedule の 3 つ、この順（`site.adoc` の SITE-02）。予定のページの題は Schedule にする。
 . 404 からは Top と Works へ戻す（SITE-08）。
 . News の欄は作らない。Top の「最新のノート」（`top.adoc` の TOP-08、R2）も取り下げる。

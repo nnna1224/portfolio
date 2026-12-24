@@ -35,8 +35,7 @@ main =
 stored : Decode.Value -> Maybe String
 stored =
     Decode.decodeValue (Decode.field "stored" (Decode.nullable Decode.string))
-        >> Result.toMaybe
-        >> Maybe.andThen identity
+        >> Result.withDefault Nothing
 
 
 update : Msg -> Settings -> ( Settings, Cmd Msg )

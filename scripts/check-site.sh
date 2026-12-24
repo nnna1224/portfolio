@@ -1,10 +1,10 @@
-# 本番と同じ設定でビルドした結果と CSS を確かめる（docs/spec/foundation.adoc・site.adoc・top.adoc・about.adoc・works.adoc）
+# 本番と同じ設定でビルドした結果と CSS を確かめる（docs/spec/foundation.adoc・site.adoc・top.adoc・about.adoc・works.adoc・schedule.adoc）
 root=$(git rev-parse --show-toplevel)
 cd "$root"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-# 本番と同じ設定（build と同じ引数）で一時ディレクトリにビルドして確かめる。
+# 本番と同じ設定（build と同じ引数。空の一時ディレクトリに出すので --cleanDestinationDir は付けない）でビルドして確かめる。
 # public/ に書かないので、開いている dev（hugo server）や配信用の public/ を上書きしない
 pub=$tmp/public
 hugo build --gc --minify --panicOnWarning --destination "$pub" > /dev/null
@@ -26,11 +26,9 @@ test -f vendor/open-props/LICENSE
 # --- 共通の道具 ---
 cd "$root"
 
-# CSS をコメントなし・空白を詰めた 1 行にする（"a { b: c; }" → "a{b:c;}"、"0.13" → ".13"）
-squash() {
-  sed -zE 's#/\*([^*]|\*+[^*/])*\*+/##g' "$1" | tr -s ' \n\t' ' ' |
-    sed -E 's/^ //; s/ ?([{};,>]) ?/\1/g; s/\( /(/g; s/ \)/)/g; s/: /:/g; s/([^0-9])0\./\1./g'
-}
+# CSS の検査が読む main.css：コメントなし・空白を詰めた 1 行にする（"a { b: c; }" → "a{b:c;}"、"0.13" → ".13"）
+main_css=$(sed -zE 's#/\*([^*]|\*+[^*/])*\*+/##g' assets/css/main.css | tr -s ' \n\t' ' ' |
+  sed -E 's/^ //; s/ ?([{};,>]) ?/\1/g; s/\( /(/g; s/ \)/)/g; s/: /:/g; s/([^0-9])0\./\1./g')
 # not <コマンド…>：コマンドが失敗することを確かめる（"! コマンド" は set -e で止まらないため）
 not() {
   ! "$@"
@@ -39,6 +37,18 @@ q='["]?' # minify は属性の引用符を省く
 # attr <属性名>：標準入力の HTML から、その属性の値を出現順に 1 行ずつ出す（引用符のあり・なしの両方）
 attr() {
   grep -oE "[ <]$1=(\"[^\"]*\"|'[^']*'|[^\"' >]+)" | sed -E "s/^[ <]$1=//; s/^[\"']//; s/[\"']$//"
+}
+# hrefs：標準入力の HTML の href を出現順に、空白区切りの 1 行で出す
+hrefs() {
+  attr href | tr '\n' ' '
+}
+# has_href <URL>：標準入力の HTML に、その href がある（入力を読み切ってから比べるので、pipefail で前段が止まらない）
+has_href() {
+  grep -qxF -- "$1" <<< "$(attr href)"
+}
+# h2_section <id>：標準入力の HTML の、その id の <h2> から次の <h2> の手前まで
+h2_section() {
+  sed -E "s#.*<h2 id=$1>##; s#<h2 .*##"
 }
 
 # --- サイト全体・Top・About・Works・Credits（docs/spec/site.adoc・top.adoc・about.adoc・works.adoc） ---
@@ -91,11 +101,11 @@ check_anchors() {
   return "$bad"
 }
 
-# variant <名前>：本番の content/・data/・hugo.toml を $tmp/v-<名前>/ に写す。呼び出し側が書き換えてから build_variant でビルドする
+# variant <名前>：本番の content/・data/・hugo.toml を $tmp/v-<名前>/ に写し、そのパスを v に入れる。呼び出し側が $v の中を書き換えてから build_variant でビルドする
 variant() {
-  local d=$tmp/v-$1
-  mkdir -p "$d"
-  cp -r content data hugo.toml "$d/"
+  v=$tmp/v-$1
+  mkdir -p "$v"
+  cp -r content data hugo.toml "$v/"
 }
 # build_variant <名前>：写した content/・data/・hugo.toml でビルドする（失敗したら非 0。エラーは $tmp/v-<名前>/stderr）
 build_variant() {
@@ -121,13 +131,13 @@ test ! -e "$pub/notes"
 
 echo "[SITE-02] すべてのページの <header> の <nav> に、サイト名と About・Works・Schedule がこの順にある"
 for f in "${pages[@]}"; do
-  test "$(part header "$f" | attr href | tr '\n' ' ')" = "/ /about/ /works/ /schedule/ "
+  test "$(part header "$f" | hrefs)" = "/ /about/ /works/ /schedule/ "
 done
 
 echo "[SITE-03] 今いるページに aria-current=\"page\"、親の欄に aria-current=\"true\"。Top と 404 にはない"
-grep -qE "<a href=$q/about/$q aria-current=${q}page$q>" "$pub/about/index.html"
-grep -qE "<a href=$q/works/$q aria-current=${q}page$q>" "$pub/works/index.html"
-grep -qE "<a href=$q/schedule/$q aria-current=${q}page$q>" "$pub/schedule/index.html"
+for p in about works schedule; do
+  grep -qE "<a href=$q/$p/$q aria-current=${q}page$q>" "$pub/$p/index.html"
+done
 grep -qE "<a href=$q/works/$q aria-current=${q}true$q>" "$pub/works/action-3d/index.html"
 not grep -qF 'aria-current' "$pub/index.html" "$pub/404.html"
 
@@ -144,16 +154,16 @@ for f in "${pages[@]}"; do
 done
 
 echo "[SITE-06] layouts/ に外部リンクの URL を直接書かず、置き場所の X の URL を変えると全ページのフッターと About が変わる"
-not grep -rqE 'x\.com|youtube\.com|pixiv\.net|github\.com|g-2-yama\.github\.io' layouts/
+not grep -rqE 'x\.com|youtube\.com|pixiv\.net|github\.com|g-2-yama\.github\.io|aclanthology\.org' layouts/
 
 variant x-moved
-sed -i 's#^  url = "https://x.com/nh7cs"$#  url = "https://x.com/new"#' "$tmp/v-x-moved/hugo.toml"
+sed -i 's#^  url = "https://x.com/nh7cs"$#  url = "https://x.com/new"#' "$v/hugo.toml"
 build_variant x-moved
 while IFS= read -r f; do
-  grep -qxF https://x.com/new <<< "$(part footer "$f" | attr href)"
-done < <(find "$tmp/v-x-moved/public" -name '*.html')
-grep -qxF https://x.com/new <<< "$(part main "$tmp/v-x-moved/public/about/index.html" | attr href)"
-not grep -rqF x.com/nh7cs "$tmp/v-x-moved/public" --include=*.html
+  part footer "$f" | has_href https://x.com/new
+done < <(find "$v/public" -name '*.html')
+part main "$v/public/about/index.html" | has_href https://x.com/new
+not grep -rqF x.com/nh7cs "$v/public" --include=*.html
 
 echo "[SITE-07] 外部リンクの url は https:// で始まり key は重複せず、すべての外部リンクに target=\"_blank\" と rel=\"noopener\" があり noreferrer はない"
 keys=$(sed -nE '/^\[\[params\.social\]\]/,/^$/ s/^ *key *= *"([^"]+)" *$/\1/p' hugo.toml)
@@ -176,8 +186,7 @@ grep -qF 'リンク（http://example.com/）は https:// にします' "$http/st
 
 echo "[SITE-08] 404 に見出し・/ と /works/ への絶対パスのリンク・noindex がある"
 grep -qF '<h1>ページが見つかりません</h1>' "$pub/404.html"
-main404=$(part main "$pub/404.html" | attr href | tr '\n' ' ')
-test "$main404" = "/ /works/ "
+test "$(part main "$pub/404.html" | hrefs)" = "/ /works/ "
 grep -qE "<meta name=${q}robots$q content=${q}noindex$q>" "$pub/404.html"
 
 echo "[SITE-09] すべてのページに中身のある <meta name=\"description\"> があり、description・作品の summary・サイトの既定の説明の順に選ぶ"
@@ -209,7 +218,6 @@ check_anchors "$pub"
 not check_anchors "$typo/public" 2> "$typo/anchors"
 grep -qF 'typo-link/index.html → #skils' "$typo/anchors"
 
-
 echo "[TOP-01] Top の main に <h1> が 1 つあり、本名とハンドル名を含む"
 top=$(part main "$pub/index.html")
 test "$(grep -oE '<h1[ >]' <<< "$top" | wc -l)" -eq 1
@@ -229,13 +237,13 @@ focus() {
     /^ *\[|^ *# / && !/^  \[\[params\.top\.focus\]\]/ { skip = 0 }
     skip { next }
     dup && /^    name = / && n == 2 { print "    name = \"ゲームプログラミング\""; next }
-    { print }' hugo.toml > "$tmp/v-$1/hugo.toml"
+    { print }' hugo.toml > "$v/hugo.toml"
 }
 focus focus-3 3 0 && build_variant focus-3
 focus focus-8 8 0 && build_variant focus-8
 focus focus-2 2 0 && variant_fails focus-2 '経験は 3〜8 項目にします（2 項目）'
 focus focus-9 8 0
-printf '\n[[params.top.focus]]\n  name = "9 項目目"\n  description = "見本"\n' >> "$tmp/v-focus-9/hugo.toml"
+printf '\n[[params.top.focus]]\n  name = "9 項目目"\n  description = "見本"\n' >> "$v/hugo.toml"
 variant_fails focus-9 '経験は 3〜8 項目にします（9 項目）'
 focus focus-dup 8 1 && variant_fails focus-dup '経験の name が重複'
 
@@ -262,7 +270,7 @@ works_fails() {
 }
 # cards <HTML ファイル>：Top の代表作のカードのリンク先を順に、空白区切りで出す
 cards() {
-  part main "$1" | grep -oE "<a class=${q}work-card$q href=[^>]*>" | attr href | tr '\n' ' '
+  part main "$1" | grep -oE "<a class=${q}work-card$q href=[^>]*>" | hrefs
 }
 b=testdata/broken/works
 fw=testdata/featured/order-weight
@@ -283,12 +291,12 @@ works_site no-featured testdata/works/sample-text
 works_site empty
 for f in "$tmp/works-no-featured/public/index.html" "$tmp/works-empty/public/index.html"; do
   not grep -qF 'work-cards' <<< "$(part main "$f")"
-  grep -qxF /works/ <<< "$(part main "$f" | attr href)"
+  part main "$f" | has_href /works/
 done
 
 echo "[TOP-06] Top の main に /about/ と /works/ へのリンクがある"
-grep -qxF /about/ <<< "$(attr href <<< "$top")"
-grep -qxF /works/ <<< "$(attr href <<< "$top")"
+has_href /about/ <<< "$top"
+has_href /works/ <<< "$top"
 
 echo "[TOP-11] Top は 身分証カード（h1）→ 作品 → コンタクト の順"
 test "$(grep -oE "<h1|<section class=(\"[^\"]*\"|[^ >]*) id=$q?[a-z]+" <<< "$top" | sed -E "s/.*id=[\"]?//" | tr "\n" " ")" = "<h1 works contact "
@@ -308,44 +316,38 @@ for f in "${pages[@]}"; do
 done
 
 echo "[SITE-15] ヘッダーはスクロールしても画面の上に付いたまま（sticky・top:0・地色・前面）で、ページ内の飛び先はヘッダーの高さだけ下げる"
-site_css=$(squash assets/css/main.css)
 for d in 'position:sticky' 'top:0' 'z-index:' 'background-color:var\(--site-paper\)'; do
-  grep -qE "(^|[}])\.site-header\{[^}]*$d" <<< "$site_css"
+  grep -qE "(^|[}])\.site-header\{[^}]*$d" <<< "$main_css"
 done
-grep -qE '(^|[}])html\{[^}]*scroll-padding-top:var\(--header-h\)' <<< "$site_css"
+grep -qE '(^|[}])html\{[^}]*scroll-padding-top:var\(--header-h\)' <<< "$main_css"
 
 echo "[AB-01] About の <h2> が README の節の順で、それぞれに id があり、折りたたまない"
 about=$(part main "$pub/about/index.html")
 h2=$(grep -oE '<h2 id=[^>]+>[^<]+' <<< "$about" | sed -E 's/.*>//' | tr '\n' ' ')
 test "$h2" = "自己紹介 何をしているか 研究 経験 技術スタック 活動の年表 外部リンク "
 not grep -qF '<details' <<< "$about"
-# about_section <id>：About の、その id の <h2> から次の <h2> の手前まで
-about_section() {
-  sed -E "s#.*<h2 id=$1>##; s#<h2 .*##" <<< "$about"
-}
 
 echo "[AB-02] 自己紹介に所属・分野・関心の語と、G^2 の外部リンクがある"
-intro=$(about_section intro)
+intro=$(h2_section intro <<< "$about")
 for s in 山梨大学 コンピュータ科学 自然言語処理 UI/UXデザイン ゲーム開発 Webインフラ 体験; do
   grep -qF "$s" <<< "$intro"
 done
-grep -qxF "$(sed -nE '/^ *key *= *"g2"/,/url/ s/^ *url *= *"([^"]+)"$/\1/p' hugo.toml)" <<< "$(attr href <<< "$intro")"
+has_href "$(sed -nE '/^ *key *= *"g2"/,/url/ s/^ *url *= *"([^"]+)"$/\1/p' hugo.toml)" <<< "$intro"
 
 echo "[AB-03] 何をしているかに README の 6 項目が、名前を先頭の <strong> にして並ぶ"
-whatido=$(about_section what-i-do | grep -oE '<li><strong>[^<]+</strong>' | sed -E 's#<li><strong>##; s#</strong>##' | tr '\n' '/')
+whatido=$(h2_section what-i-do <<< "$about" | grep -oE '<li><strong>[^<]+</strong>' | sed -E 's#<li><strong>##; s#</strong>##' | tr '\n' '/')
 test "$whatido" = "UI/UX デザイン/イラスト・ビジュアル素材制作/ゲームシステムプログラミング/Web・開発インフラ/文章作品(小説など)/部員の研修・教育/"
 
 echo "[AB-04] 研究の節は、研究の作品があればそのページへリンクし、なければリンクを出さない"
-grep -qxF /works/mt-research/ <<< "$(about_section research | attr href)"
+h2_section research <<< "$about" | has_href /works/mt-research/
 variant no-research
-rm -r "$tmp/v-no-research/content/works/mt-research"
-sed -i '/^work = "mt-research"$/d' "$tmp/v-no-research/data/timeline.toml"
+rm -r "$v/content/works/mt-research"
+sed -i '/^work = "mt-research"$/d' "$v/data/timeline.toml"
 build_variant no-research
-about_nr=$(part main "$tmp/v-no-research/public/about/index.html")
-not grep -qF '<a ' <<< "$(sed -E 's#.*<h2 id=research>##; s#<h2 .*##' <<< "$about_nr")"
+part main "$v/public/about/index.html" | h2_section research | not grep -qF '<a '
 
 echo "[AB-05] 経験に、アルバイトの詳細非公開と、サークルの代表の経験がある"
-experience=$(about_section experience)
+experience=$(h2_section experience <<< "$about")
 for s in 詳細 公開 代表; do
   grep -qF "$s" <<< "$experience"
 done
@@ -358,67 +360,63 @@ test "$rows" = "2026年4月 - 現在|2026年3月 - 現在|2025年11月 - 2025年
 echo "[AB-07] 技術スタックは Main・Experienced・Familiar の順で、分野ごとに名前をリストの項目で並べる（外部の画像を使わない）"
 test "$(grep -oE '<h3>(Main|Experienced|Familiar)</h3>' <<< "$about" | tr '\n' ' ')" = "<h3>Main</h3> <h3>Experienced</h3> <h3>Familiar</h3> "
 grep -qE "<dt>言語</dt><dd><ul class=${q}skill-names$q><li>Rust</li><li>Python</li>" <<< "$about"
-test "$(about_section skills | grep -oF '<li>' | wc -l)" -eq "$(grep -c '^\[\[skills\]\]$' data/skills.toml)"
+test "$(h2_section skills <<< "$about" | grep -oF '<li>' | wc -l)" -eq "$(grep -c '^\[\[skills\]\]$' data/skills.toml)"
 not grep -rqF 'skillicons' layouts/ data/ "$pub"
-not grep -qF '<img' <<< "$(about_section skills)"
+not grep -qF '<img' <<< "$(h2_section skills <<< "$about")"
 
 echo "[AB-08] About の外部リンクの節に、置き場所の全 URL がある"
-test "$(about_section links | attr href | tr '\n' ' ')" = "$social"
+test "$(h2_section links <<< "$about" | hrefs)" = "$social"
 
 echo "[AB-09] 技術の名前が段階をまたいで重複するとビルドが失敗し、名前を示す"
 variant skills-dup
-printf '\n[[skills]]\nname = "Python"\nlevel = "Experienced"\nfield = "言語"\n' >> "$tmp/v-skills-dup/data/skills.toml"
+printf '\n[[skills]]\nname = "Python"\nlevel = "Experienced"\nfield = "言語"\n' >> "$v/data/skills.toml"
 variant_fails skills-dup '技術 Python が重複しています'
 
 echo "[AB-10] 活動の start・end の形が違うか end が start より前ならビルドが失敗する（同じ月は通る：本番の音楽ゲーム）"
 variant bad-month
-sed -i 's/^start = "2024-10"$/start = "2024-1"/' "$tmp/v-bad-month/data/timeline.toml"
+sed -i 's/^start = "2024-10"$/start = "2024-1"/' "$v/data/timeline.toml"
 variant_fails bad-month 'start は YYYY-MM の形で書きます'
 variant end-before
-sed -i 's/^end = "2025-12"$/end = "2025-04"/' "$tmp/v-end-before/data/timeline.toml"
+sed -i 's/^end = "2025-12"$/end = "2025-04"/' "$v/data/timeline.toml"
 variant_fails end-before 'end（2025-04）が start（2025-11）より前です'
 
 echo "[AB-11] 活動の work が存在しない作品か下書きの作品を指すとビルドが失敗する"
 variant work-typo
-sed -i 's/^work = "music-game"$/work = "typo"/' "$tmp/v-work-typo/data/timeline.toml"
+sed -i 's/^work = "music-game"$/work = "typo"/' "$v/data/timeline.toml"
 variant_fails work-typo 'work（typo）の作品がないか、下書きです'
 variant work-draft
-cp -r testdata/works/sample-draft "$tmp/v-work-draft/content/works/"
-sed -i 's/^work = "music-game"$/work = "sample-draft"/' "$tmp/v-work-draft/data/timeline.toml"
+cp -r testdata/works/sample-draft "$v/content/works/"
+sed -i 's/^work = "music-game"$/work = "sample-draft"/' "$v/data/timeline.toml"
 variant_fails work-draft 'work（sample-draft）の作品がないか、下書きです'
 
 echo "[SITE-12][CR-05] すべてのページの <footer> に /credits/ へのリンクがあり、ヘッダーのナビにはない"
 for f in "${pages[@]}"; do
-  grep -qxF /credits/ <<< "$(part footer "$f" | attr href)"
-  not grep -qxF /credits/ <<< "$(part header "$f" | attr href)"
+  part footer "$f" | has_href /credits/
+  part header "$f" | not has_href /credits/
 done
 
 credits=$(part main "$pub/credits/index.html")
-# credits_section <id>：Credits の、その id の <h2> から次の <h2> の手前まで
-credits_section() {
-  sed -E "s#.*<h2 id=$1>##; s#<h2 .*##" <<< "$credits"
-}
 echo "[CR-01] Credits の <h2> が 3 つの節の順で、それぞれに id がある"
 test "$(grep -oE '<h2 id=[a-z]+>[^<]+' <<< "$credits" | sed -E 's/.*>//' | tr '\n' ' ')" = "第三者の配布物とライセンス 外部サービスとプライバシー 作品の利用条件 "
 
 echo "[CR-02] 第三者の配布物の節に Open Props と Noto Sans JP・Noto Serif JP、ライセンス文書へのリンクがあり、文書が配信される"
-licenses=$(credits_section licenses)
-grep -qF 'Open Props' <<< "$licenses"
-grep -qF 'Noto Sans JP' <<< "$licenses"
-grep -qF 'Noto Serif JP' <<< "$licenses"
+licenses=$(h2_section licenses <<< "$credits")
+for s in 'Open Props' 'Noto Sans JP' 'Noto Serif JP'; do
+  grep -qF "$s" <<< "$licenses"
+done
 for l in /vendor/open-props/LICENSE /vendor/noto-sans-jp/OFL.txt /vendor/noto-serif-jp/OFL.txt; do
-  grep -qxF "$l" <<< "$(attr href <<< "$licenses")"
+  has_href "$l" <<< "$licenses"
   test -f "$pub$l"
 done
 
 echo "[CR-03] 外部サービスの節に youtube-nocookie.com・calendar.google.com と、新しいタブで開く Google プライバシーポリシーへのリンクがある"
-privacy=$(credits_section privacy)
+privacy=$(h2_section privacy <<< "$credits")
 grep -qF 'youtube-nocookie.com' <<< "$privacy"
 grep -qF 'calendar.google.com' <<< "$privacy"
 grep -qE "<a href=${q}https://policies.google.com/privacy$q target=${q}_blank$q rel=${q}noopener$q>" <<< "$privacy"
 
 echo "[CR-04] 作品の利用条件の節に空でない文がある"
-grep -qE '<p>[^<]+</p>' <<< "$(credits_section terms)"
+grep -qE '<p>[^<]+</p>' <<< "$(h2_section terms <<< "$credits")"
 
 # --- 作品（works.adoc）：見本の作品だけの一時サイトと、ビルドが失敗するはずの見本 ---
 works_site samples testdata/works/*
@@ -432,19 +430,19 @@ done
 echo "[WK-02] 一覧は種類の順にまとまり、作品のある種類だけ見出しと目次を持ち、0 件なら文言を出す"
 list=$(part main "$w/works/index.html")
 test "$(grep -oE '<h2 id=[a-z]+>' <<< "$list" | tr '\n' ' ')" = "<h2 id=game> <h2 id=writing> "
-test "$(grep -oE '<nav aria-label=種類>.*</nav>' <<< "$list" | attr href | tr '\n' ' ')" = "#game #writing "
+test "$(grep -oE '<nav aria-label=種類>.*</nav>' <<< "$list" | hrefs)" = "#game #writing "
 grep -qF 'まだ作品はありません' "$tmp/works-empty/public/works/index.html"
 
 echo "[WK-03] まとまりの中は制作中を先に、次に終了した作品を end の新しい順に並べる"
-test "$(grep -oE '<h2 id=game>.*<h2 id=writing>' <<< "$list" | grep -oE "work-card$q href=[^>]+" | attr href | tr '\n' ' ')" = "/works/sample-image/ /works/sample-emoji/ "
-test "$(part main "$tmp/works-featured-date/public/works/index.html" | grep -oE "work-card$q href=[^>]+" | attr href | tr '\n' ' ')" = "/works/ongoing/ /works/ended-new/ /works/ended-old/ "
+test "$(grep -oE '<h2 id=game>.*<h2 id=writing>' <<< "$list" | grep -oE "work-card$q href=[^>]+" | hrefs)" = "/works/sample-image/ /works/sample-emoji/ "
+test "$(part main "$tmp/works-featured-date/public/works/index.html" | grep -oE "work-card$q href=[^>]+" | hrefs)" = "/works/ongoing/ /works/ended-new/ /works/ended-old/ "
 
 echo "[WK-04] 種類が一覧にない作品でビルドが失敗する"
 works_fails $b/bad-kind 'kind（other）は種類の一覧にありません'
 
 echo "[WK-05] 必須の項目がない作品でビルドが失敗し、同じ欠けのある下書きは通る"
 works_fails $b/no-summary 'summary がありません'
-# 本番の見本（sample-text）から必須の項目を 1 つずつ消した作品
+# 見本（testdata/works/sample-text）から必須の項目を 1 つずつ消した作品
 for field in title kind start team_size hero; do
   missing=$tmp/missing/missing-$field
   mkdir -p "$missing"
@@ -533,7 +531,6 @@ not referrer_ok testdata/broken/referrer/same-origin.html
 not referrer_ok testdata/broken/referrer/meta-no-referrer.html
 not grep -qiE 'Referrer-Policy:.*(no-referrer|same-origin)([ ,]|$)' static/_headers 2> /dev/null
 # プレーヤーは最小 200×200px で、上に要素を重ねず（擬似要素を作らない）、CSS で改変しない（filter・transform など）
-main_css=$(squash assets/css/main.css)
 grep -qE '(^|[}])[^{}]*\.work-video[^{}]*\{[^}]*min-width:200px' <<< "$main_css"
 grep -qE '(^|[}])[^{}]*\.work-video[^{}]*\{[^}]*min-height:200px' <<< "$main_css"
 not grep -qE '\.work-video[^{}]*::?(before|after)' <<< "$main_css"
@@ -561,5 +558,8 @@ grep -qE '\.schedule-frame iframe\{[^}]*height:max\(500px' <<< "$main_css"
 
 echo "[SC-03] カレンダーの ID でない値（URL など）ではビルドが失敗する"
 variant sc-url
-sed -i 's#^  calendar = .*#  calendar = "https://evil.example/x"#' "$tmp/v-sc-url/hugo.toml"
+sed -i 's#^  calendar = .*#  calendar = "https://evil.example/x"#' "$v/hugo.toml"
 variant_fails sc-url 'Google カレンダーの ID'
+
+echo "[SC-04] Credits の外部サービスの節に、Google カレンダーの埋め込み（calendar.google.com）を使うことが書いてある"
+grep -qF 'calendar.google.com' <<< "$privacy"

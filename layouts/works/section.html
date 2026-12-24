@@ -16,7 +16,7 @@
     {{- range .works }}{{ $reveal = $reveal | append (printf "row-%s" .slug) }}{{ end }}
   {{- end }}
   <main class="page works">
-    {{- with $reveal }}<div data-elm-island="Islands.Reveal" data-flags='{{ dict "ids" . | jsonify }}' hidden></div>{{ end }}
+    {{- with $reveal }}{{ partial "reveal.html" . }}{{ end }}
     <h1 class="page-title">{{ .Title }}</h1>
     {{- with $groups }}
       <nav aria-label="種類">

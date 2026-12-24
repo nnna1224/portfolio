@@ -1,11 +1,12 @@
 module Features.Parallax.Core exposing
-    ( Back(..)
+    ( Back
     , Offset
     , Orientation
     , Pointer
     , backCss
     , backFlipped
     , backSettled
+    , backUnseen
     , center
     , fromPointer
     , fromTilt
@@ -23,10 +24,10 @@ module Features.Parallax.Core exposing
 import Json.Decode as Decode exposing (Decoder)
 
 
-{-| 横（x、右が正）と縦（y、下が正）のずれ。どちらも -1〜1。
+{-| 横（x、右が正）と縦（y、下が正）のずれ。どちらも -1〜1（offset でしか作れない）。
 -}
-type alias Offset =
-    { x : Float, y : Float }
+type Offset
+    = Offset { x : Float, y : Float }
 
 
 {-| カーソルの位置と、画面（ビューポート）の大きさ（どれも CSS の px）。
@@ -43,7 +44,14 @@ type alias Orientation =
 
 center : Offset
 center =
-    { x = 0, y = 0 }
+    offset 0 0
+
+
+{-| 横・縦とも -1〜1 に収めて作る。
+-}
+offset : Float -> Float -> Offset
+offset x y =
+    Offset { x = unit x, y = unit y }
 
 
 {-| -1〜1 に収める。NaN は 0 にする（Basics.clamp は NaN をそのまま返すため）。
@@ -65,9 +73,7 @@ fromPointer p =
         center
 
     else
-        { x = unit (p.x / p.width * 2 - 1)
-        , y = unit (p.y / p.height * 2 - 1)
-        }
+        offset (p.x / p.width * 2 - 1) (p.y / p.height * 2 - 1)
 
 
 {-| この角度（度）だけ傾けると端（±1）になる。
@@ -102,7 +108,7 @@ fromTilt baseline now =
                 _ ->
                     ( dg, db )
     in
-    { x = unit (dx / maxTilt), y = unit (dy / maxTilt) }
+    offset (dx / maxTilt) (dy / maxTilt)
 
 
 {-| 基準の傾きを、今の傾きへ少しずつ寄せる。持ち方を変えても、しばらくすると中央に戻る。
@@ -145,7 +151,7 @@ within className =
 {-| CSS の変数にする（小数 3 桁）。
 -}
 toCss : String -> Offset -> String
-toCss selector o =
+toCss selector (Offset o) =
     selector ++ "{--tilt-x:" ++ fixed o.x ++ ";--tilt-y:" ++ fixed o.y ++ "}"
 
 
@@ -161,6 +167,11 @@ type Back
     = BackUnseen
     | BackRevealing
     | BackSettled
+
+
+backUnseen : Back
+backUnseen =
+    BackUnseen
 
 
 {-| 裏返した。最初の 1 回だけ、現れている途中に進む。

@@ -1,0 +1,7 @@
+{{- /*
+  外部リンクの置き場所（hugo.toml の params.social。site.adoc の SITE-06）から、key のリンクを引く。
+  入力：{ key, from: エラー文の先頭に出す参照元 }。返す値：{ key, label, url }。置き場所にない key ではビルドを止める
+*/ -}}
+{{- $link := index (where site.Params.social "key" .key) 0 -}}
+{{- if not $link }}{{ errorf "%s: social の key（%s）が params.social にありません" .from .key }}{{ end -}}
+{{- return $link -}}

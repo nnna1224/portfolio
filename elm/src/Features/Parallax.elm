@@ -17,7 +17,7 @@ type alias Back =
 
 backUnseen : Back
 backUnseen =
-    Core.BackUnseen
+    Core.backUnseen
 
 
 backFlipped : Back -> Back

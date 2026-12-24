@@ -1,6 +1,6 @@
 {{- /*
   Elm のアイランド（ADR-0002）。elm/src/Islands/*.elm があるときだけ assets/elm/islands.js ができる。
-  <div data-elm-island="Islands.Lightbox" data-flags='{"…":…}'></div> の位置に、そのモジュールを起動する。
+  <div data-elm-island="Islands.Reveal" data-flags='{"ids":[…]}'></div> の位置に、そのモジュールを起動する。
 */}}
 {{- with resources.Get "elm/islands.js" }}
   {{- $js := slice . (resources.Get "js/islands.js") | resources.Concat "js/islands.js" | minify | fingerprint }}

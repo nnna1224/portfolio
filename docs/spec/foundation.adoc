@@ -19,7 +19,7 @@
 |ビルドしたサイトから、Open Props のライセンス文書（`/vendor/open-props/LICENSE`）が配信される。
 |===
 
-=== 書体（本文は ADR-0005、Top の身分証カードは ADR-0009）
+=== 書体（本文の Noto Sans JP は ADR-0005、明朝の Noto Serif JP は ADR-0009）
 [cols="1,5"]
 |===
 |ID |要件

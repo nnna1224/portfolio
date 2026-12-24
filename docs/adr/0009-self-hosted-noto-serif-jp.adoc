@@ -1,24 +1,27 @@
-= ADR-0009: Top の身分証カードの書体 Noto Serif JP を無改変で自己ホストする
+= ADR-0009: 明朝の書体 Noto Serif JP を無改変で自己ホストする
 :status: Accepted
-:date: 2026-12-22
+:date: 2026-12-22（2026-12-24 改訂：使う場所を身分証カードから題・見出しなどに広げた）
 
 == Context
 * Top の表紙の身分証カードは、利用者のデザイン（Figma から書き出した SVG、表と裏の 2 枚）と同じ見た目にする（`docs/spec/top.adoc`）。デザインの文字は Noto Serif JP Regular で、本文の書体 Noto Sans JP（ADR-0005）では同じ見た目にならない。
 * ADR-0005 は本文の書体だけを扱い、見出しなどに別の書体を足す可能性を残している。
+* 2026-12-23 に About・Works・作品のページを整えたとき、ページの題・節の見出し・作品の題名にもカードと同じ明朝を使い、雑誌のような見出しと本文の対比にした。2026-12-24、利用者は明朝の範囲を実装に合わせて広げると決めた（作品ページの「← 作品の一覧へ」など、明朝の指定が届いていなかった箇所も明朝にそろえる）。
 * 上流 notofonts/noto-cjk の公式配布物 `Serif/SubsetOTF/JP/NotoSerifJP-Regular.otf`（https://raw.githubusercontent.com/notofonts/noto-cjk/main/Serif/SubsetOTF/JP/NotoSerifJP-Regular.otf）。版 2.003、約 6.2MB。フォントに埋め込まれた著作権表示は「© 2017-2024 Adobe (http://www.adobe.com/).」。
 * ライセンスは SIL Open Font License 1.1。上流の `Serif/LICENSE` には著作権行がない。google/fonts の `ofl/notoserifjp/OFL.txt` は著作権行（Copyright 2012 Google Inc. All Rights Reserved.）を含む。
 
 == Decision
 * ADR-0005 の決定（無改変・自己ホスト・外部 CDN を使わない・`@font-face` は相対パス）を、Noto Serif JP にも同じく適用する。
 * `vendor/noto-serif-jp/` に OTF と google/fonts の `OFL.txt` を無改変で置き、`/vendor/noto-serif-jp/` から配信する。無改変は sha256 で確かめる（FNT-01）。
-* 使うのは身分証カード（`.idcard-face`）の中だけ。サイトの本文は Noto Sans JP のまま。
+* 使うのは、身分証カード（`.idcard-face`）の中と、ページの題・節の見出し・作品の題名・次のページへの入り口（「作品をすべて見る」など）・外部リンクの行。指定は `main.css` の `:root` の変数 `--serif` を通す。本文と、ヘッダー・フッターは Noto Sans JP のまま。
 * Credits と README の著作権表示には、フォントに埋め込まれた表示（© 2017-2024 Adobe）を書く。同梱する `OFL.txt` は上流の配布物のまま書き換えない。
 
 == Consequences
 * (+) カードの文字の形・字幅・詰め（「ン、」などのカーニング）がデザインと同じになる。
-* (-) Top を初めて開くときの転送量が約 6.2MB 増える。カードの文字が表示されるまでは代わりの明朝体で表示される（`font-display: swap`）。
+* (+) 見出しと本文の書体の対比で、どのページもカードと同じ調子になる。
+* (-) 題のあるページを初めて開くときの転送量が約 6.2MB 増える（一度読めばキャッシュされる）。文字が表示されるまでは代わりの明朝体で表示される（`font-display: swap`）。
 * (-) 転送量が問題になったら、ADR-0005 の Alternatives B（サブセット化・WOFF2 化。改変になる）と合わせて改める。
 
 == Alternatives
 A. カードを画像（SVG）のまま表示する:: 見た目は同じになるが、文字を選択・読み上げ・検索できず、内容を `data/idcard.toml` から生成できない。不採用。
 B. Noto Sans JP で近い見た目にする:: 利用者の「見た目は必ず同じ」という要望を満たさない。不採用。
+C. 明朝は身分証カードの中だけにする（2026-12-24 までの決定）:: 転送量は Top だけで済むが、実装が題・見出しにも明朝を使っていて食い違っていた。利用者は実装に合わせると決めた。

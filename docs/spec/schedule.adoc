@@ -85,7 +85,7 @@ Feature: 予定
 |SC-01 |`scripts/check-site.sh` |本番のビルド結果の `iframe` の数と、`src` の値が `hugo.toml` の ID から組み立てた URL と同じ
 |SC-02 |`scripts/check-site.sh` |`iframe` の `loading`・`title`、`referrerpolicy` がない。`main.css` の `.schedule-frame iframe` の `width:100%`・`height:max(500px`、`.schedule-frame` と `.schedule-frame iframe` に `min-width:500px`・`overflow-x:auto` がない
 |SC-03 |`scripts/check-site.sh` |`calendar` を URL にした一時サイトでビルドが失敗し、エラー文に「Google カレンダーの ID」がある
-|SC-04 |`scripts/check-site.sh` |CR-03 の検査に `calendar.google.com` を足した
+|SC-04 |`scripts/check-site.sh` |本番のビルド結果の Credits の外部サービスの節に `calendar.google.com` の語がある（CR-03 の検査も同じ語を確かめる）
 |===
 
 == 未決事項

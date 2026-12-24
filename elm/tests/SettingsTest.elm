@@ -39,7 +39,7 @@ suite =
                         |> List.map (Just >> Settings.decode >> Settings.motionOn)
                         |> Expect.equal [ True, True, True, True ]
             ]
-        , describe "[SITE-14] 動きを切ると、アニメーション・遷移・カードの傾き・画面に入ったときの動きを止める CSS を出す"
+        , describe "[SITE-14] 動きを切ると、アニメーション・遷移・View Transitions・カードの傾き・画面に入ったときの動きを止める CSS を出す"
             [ test "動きありなら CSS は空" <|
                 \_ -> Settings.decode Nothing |> Settings.toCss |> Expect.equal ""
             , test "動きなしなら、止めるための宣言をすべて含む" <|

@@ -1,4 +1,4 @@
-module Features.Settings.Core exposing (Motion(..), Settings, decode, defaults, encode, motionOn, toCss, toggleMotion)
+module Features.Settings.Core exposing (Settings, decode, encode, motionOn, toCss, toggleMotion)
 
 {-| サイト内の設定（docs/spec/site.adoc の SITE-13・SITE-14、ADR-0011）。副作用のない計算だけを置く。
 
@@ -15,26 +15,29 @@ type Motion
     | MotionOff
 
 
-type alias Settings =
-    { motion : Motion }
+type Settings
+    = Settings { motion : Motion }
 
 
-defaults : Settings
+{-| 項目ごとの既定値。保存がない・読めない項目はこの値にする。
+-}
+defaults : { motion : Motion }
 defaults =
     { motion = MotionOn }
 
 
 toggleMotion : Settings -> Settings
-toggleMotion s =
-    { s
-        | motion =
-            case s.motion of
-                MotionOn ->
-                    MotionOff
+toggleMotion (Settings s) =
+    Settings
+        { s
+            | motion =
+                case s.motion of
+                    MotionOn ->
+                        MotionOff
 
-                MotionOff ->
-                    MotionOn
-    }
+                    MotionOff ->
+                        MotionOn
+        }
 
 
 {-| 端末に保存した文字列（JSON）から読む。ない・読めない項目は既定値にする。
@@ -43,12 +46,12 @@ decode : Maybe String -> Settings
 decode stored =
     stored
         |> Maybe.andThen (Decode.decodeString decoder >> Result.toMaybe)
-        |> Maybe.withDefault defaults
+        |> Maybe.withDefault (Settings defaults)
 
 
 decoder : Decoder Settings
 decoder =
-    Decode.map Settings
+    Decode.map (\motion -> Settings { motion = motion })
         (Decode.oneOf
             [ Decode.field "motion" Decode.bool
                 |> Decode.map
@@ -66,14 +69,14 @@ decoder =
 
 encode : Settings -> String
 encode s =
-    Encode.encode 0 (Encode.object [ ( "motion", Encode.bool (s.motion == MotionOn) ) ])
+    Encode.encode 0 (Encode.object [ ( "motion", Encode.bool (motionOn s) ) ])
 
 
 {-| 設定を CSS にする。動きを切ったときは、アニメーションと遷移、ページ間の移動の動き、
 カードの傾きを止め、画面に入ったときに現れる要素（[data-reveal]）は最初から置いた状態にする。
 -}
 toCss : Settings -> String
-toCss s =
+toCss (Settings s) =
     case s.motion of
         MotionOn ->
             ""
@@ -88,5 +91,5 @@ toCss s =
 
 
 motionOn : Settings -> Bool
-motionOn s =
+motionOn (Settings s) =
     s.motion == MotionOn

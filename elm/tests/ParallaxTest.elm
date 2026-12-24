@@ -8,13 +8,28 @@ import Json.Encode as Encode
 import Test exposing (Test, describe, fuzz, fuzz2, test)
 
 
+{-| CSS に書き出す --tilt-x・--tilt-y の値（Offset は不透明なので、出力から読む）。
+-}
+tilts : Offset -> List (Maybe Float)
+tilts o =
+    Parallax.toCss "" o
+        |> String.slice 1 -1
+        |> String.split ";"
+        |> List.map (String.split ":" >> List.drop 1 >> List.head >> Maybe.andThen String.toFloat)
+
+
 inUnit : Offset -> Expect.Expectation
 inUnit o =
-    Expect.all
-        [ \_ -> o.x |> Expect.within (Expect.Absolute 1) 0
-        , \_ -> o.y |> Expect.within (Expect.Absolute 1) 0
-        ]
-        ()
+    tilts o
+        |> List.map (Maybe.map (\v -> -1 <= v && v <= 1))
+        |> Expect.equal [ Just True, Just True ]
+
+
+{-| 例の比較用。セレクター .t に --tilt-x・--tilt-y を書いた形。
+-}
+css : Offset -> String
+css =
+    Parallax.toCss ".t"
 
 
 {-| NaN と無限大を含む値。
@@ -63,16 +78,16 @@ suite =
                         Parallax.fromTilt o o |> Expect.equal Parallax.center
             , test "例：左上の角で (-1, -1)、右下の角で (1, 1)" <|
                 \_ ->
-                    ( Parallax.fromPointer { x = 0, y = 0, width = 800, height = 600 }
-                    , Parallax.fromPointer { x = 800, y = 600, width = 800, height = 600 }
+                    ( css (Parallax.fromPointer { x = 0, y = 0, width = 800, height = 600 })
+                    , css (Parallax.fromPointer { x = 800, y = 600, width = 800, height = 600 })
                     )
-                        |> Expect.equal ( { x = -1, y = -1 }, { x = 1, y = 1 } )
+                        |> Expect.equal ( ".t{--tilt-x:-1;--tilt-y:-1}", ".t{--tilt-x:1;--tilt-y:1}" )
             , test "例：縦持ちで右に 10 度傾けると右へ半分、横持ち（90 度）では前に 10 度傾けると右へ半分" <|
                 \_ ->
-                    ( Parallax.fromTilt { beta = 40, gamma = 0, angle = 0 } { beta = 40, gamma = 10, angle = 0 }
-                    , Parallax.fromTilt { beta = 0, gamma = 0, angle = 90 } { beta = 10, gamma = 0, angle = 90 }
+                    ( css (Parallax.fromTilt { beta = 40, gamma = 0, angle = 0 } { beta = 40, gamma = 10, angle = 0 })
+                    , css (Parallax.fromTilt { beta = 0, gamma = 0, angle = 90 } { beta = 10, gamma = 0, angle = 90 })
                     )
-                        |> Expect.equal ( { x = 0.5, y = 0 }, { x = 0.5, y = 0 } )
+                        |> Expect.equal ( ".t{--tilt-x:0.5;--tilt-y:0}", ".t{--tilt-x:0.5;--tilt-y:0}" )
             , test "例：最初の傾きを基準にし、その後は少しずつ寄せる" <|
                 \_ ->
                     let
@@ -83,6 +98,11 @@ suite =
                     , Parallax.trackBaseline (Just first) { beta = 50, gamma = 10, angle = 0 } |> .gamma
                     )
                         |> Expect.equal ( first, 0.2 )
+            , test "CSS の変数は小数 3 桁" <|
+                \_ ->
+                    Parallax.fromPointer { x = 1.12345, y = 0, width = 2, height = 2 }
+                        |> Parallax.toCss ".cover"
+                        |> Expect.equal ".cover{--tilt-x:0.123;--tilt-y:-1}"
             ]
         , describe "[TOP-10] カーソルが身分証（.idcard）の中にあるかを、イベントの対象とその祖先のクラスで決める"
             [ test "例：祖先に idcard があれば中、なければ外、対象がなければ外" <|
@@ -103,10 +123,6 @@ suite =
                     element [ "idcard-stage", "cover" ]
                         |> Decode.decodeValue (Parallax.within "idcard")
                         |> Expect.equal (Ok False)
-            , test "CSS の変数は小数 3 桁" <|
-                \_ ->
-                    Parallax.toCss ".cover" { x = 0.12345, y = -1 }
-                        |> Expect.equal ".cover{--tilt-x:0.123;--tilt-y:-1}"
             ]
         , describe "[TOP-13] カードの裏の行が順に現れるのは、最初に裏返したときだけ"
             [ test "はじめは裏の CSS を出さない" <|

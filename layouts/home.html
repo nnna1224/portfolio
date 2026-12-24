@@ -1,7 +1,7 @@
 {{ define "main" }}
   {{- /* Top（docs/spec/top.adoc）：身分証カード（表示名・肩書き・経験）・作品・コンタクト */}}
   {{- $top := site.Params.top }}
-  {{- $names := slice }}{{ range $top.focus }}{{ $names = $names | append .name }}{{ end }}
+  {{- $names := apply $top.focus "index" "." "name" }}
   {{- if or (lt (len $names) 3) (gt (len $names) 8) }}
     {{- errorf "params.top.focus: 経験は 3〜8 項目にします（%d 項目）" (len $names) }}
   {{- end }}
@@ -12,11 +12,6 @@
   {{- $works := partial "work/all.html" . }}
   {{- $featured := sort (where $works "featured" true) "featuredKey" }}
   {{- $contact := $top.contact }}
-  {{- $links := slice }}
-  {{- range $contact.keys }}
-    {{- $k := . }}
-    {{- with index (where site.Params.social "key" $k) 0 }}{{ $links = $links | append . }}{{ else }}{{ errorf "params.top.contact.keys: %s が params.social にありません" $k }}{{ end }}
-  {{- end }}
   {{- /* 画面に入ったときに 1 回だけ現れる要素（TOP-12） */}}
   {{- $reveal := slice "works" }}
   {{- range $i, $w := $featured }}{{ $reveal = $reveal | append (printf "work-%d" (add $i 1)) }}{{ end }}
@@ -28,8 +23,8 @@
       作品とコンタクトは、最初に画面に入ったときに 1 回だけ現れる（Islands.Reveal が --in を書く。TOP-12）
     */}}
     <div data-elm-island="Islands.Parallax" hidden></div>
-    <div data-elm-island="Islands.Reveal" data-flags='{{ dict "ids" $reveal | jsonify }}' hidden></div>
-    {{- /* 最初の画面：身分証カード。カードは裏返せる（表に名前・肩書き・経験・研究、裏に経歴と実績）。裏返すのはチェックボックスの状態を CSS が読む（ADR-0006） */}}
+    {{ partial "reveal.html" $reveal }}
+    {{- /* 最初の画面：身分証カード。カードは裏返せる（表に所属・名前・肩書き・経験・技術・研究・イラスト・生年月日・QR コード、裏に経歴と実績）。裏返すのはチェックボックスの状態を CSS が読む（ADR-0006） */}}
     <section class="top-hero" aria-label="身分証">
       <div class="idcard-stage">
         <input class="idcard-toggle" type="checkbox" id="idcard-flip">
@@ -63,8 +58,7 @@
                   <p class="idcard-birthday">{{ $card.birthday }}</p>
                   <ul class="idcard-qr">
                     {{- range $card.qr }}
-                      {{- $link := index (where site.Params.social "key" .key) 0 }}
-                      {{- if not $link }}{{ errorf "data/idcard.toml: social の key（%s）が params.social にありません" .key }}{{ end }}
+                      {{- $link := partial "social-link.html" (dict "key" .key "from" "data/idcard.toml") }}
                       {{- $img := resources.Get .image }}
                       <li>
                         <a href="{{ $link.url }}" target="_blank" rel="noopener">
@@ -113,8 +107,8 @@
       <h2 id="contact-title">コンタクト</h2>
       <p class="contact-lead">{{ $contact.lead }}</p>
       <ul class="contact-links">
-        {{- range $links }}
-          <li>{{ partial "external-link.html" . }}</li>
+        {{- range $contact.keys }}
+          <li>{{ partial "external-link.html" (partial "social-link.html" (dict "key" . "from" "params.top.contact.keys")) }}</li>
         {{- end }}
       </ul>
       <a class="more-link" href="{{ relURL "schedule/" }}">予定を見る</a>

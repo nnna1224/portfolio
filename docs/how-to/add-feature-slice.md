@@ -4,7 +4,7 @@
 
 ## ページ（Hugo のセクション）
 1. 原稿を `content/<section>/` に置き、一覧のページは `content/<section>/_index.md` にする。
-2. テンプレートを `layouts/<section>/`（`list.html`・`page.html` など）に置く。共通の部品は `layouts/_partials/` に置く。
+2. テンプレートを `layouts/<section>/`（一覧は `section.html`、各ページは `page.html`）に置く。共通の部品は `layouts/_partials/` に置く。
 3. 原稿に必須の項目は、テンプレートの先頭で確かめ、足りなければ `{{ errorf "…" }}` でビルドを止める。
 4. 写真は原稿と同じディレクトリ（Page Bundle）に置き、Hugo の画像処理（`.Resize`、`.Process`、`.Exif`、`.Colors`）で扱う。
 

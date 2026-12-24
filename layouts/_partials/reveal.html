@@ -1,0 +1,3 @@
+{{- /* 最初に画面に入ったときに 1 回だけ現れる要素（top.adoc の TOP-12）の id を Islands.Reveal に渡す。入力：id の slice */ -}}
+<div data-elm-island="Islands.Reveal" data-flags='{{ dict "ids" . | jsonify }}' hidden></div>
+{{- /**/ -}}

@@ -7,7 +7,6 @@
 {{- end -}}
 {{- $featured := where $works "featured" true -}}
 {{- if gt (len $featured) 3 -}}
-  {{- $titles := slice }}{{ range $featured }}{{ $titles = $titles | append .title }}{{ end -}}
-  {{- errorf "works: featured の作品は 3 本以下にします（%d 本：%s）" (len $featured) (delimit $titles "、") -}}
+  {{- errorf "works: featured の作品は 3 本以下にします（%d 本：%s）" (len $featured) (delimit (apply $featured "index" "." "title") "、") -}}
 {{- end -}}
 {{- return $works -}}

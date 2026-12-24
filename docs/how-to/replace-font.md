@@ -1,6 +1,6 @@
-# 本文のフォントを差し替える・更新する
+# フォントを差し替える・更新する
 
-フォントの扱いの判断は [ADR-0005](../adr/0005-self-hosted-noto-sans-jp.adoc)（Top の身分証カードの Noto Serif JP は [ADR-0009](../adr/0009-self-hosted-noto-serif-jp-for-idcard.adoc)。手順は同じで、パスと google/fonts の `ofl/notoserifjp/OFL.txt` を読み替える）、利用者向けのライセンス表記は [README](../../README.md#サードパーティの配布物)。
+フォントの扱いの判断は [ADR-0005](../adr/0005-self-hosted-noto-sans-jp.adoc)（Noto Serif JP は [ADR-0009](../adr/0009-self-hosted-noto-serif-jp.adoc)。手順は同じで、パスと google/fonts の `ofl/notoserifjp/OFL.txt` を読み替える）、利用者向けのライセンス表記は [README](../../README.md#サードパーティの配布物)。
 
 ## 同じフォントの新しい版に更新する（無改変）
 1. 取得元（ADR-0005 の Context）から OTF を変換せずに取得し、`vendor/noto-sans-jp/NotoSansJP-Regular.otf` へ上書きする。

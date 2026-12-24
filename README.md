@@ -1,6 +1,6 @@
 # Portfolio (Nagito Hara)
 
-原凪利のポートフォリオサイト。雑誌でよく使われるレイアウトで、作品・ブログは写真を中心に、それ以外は文字を中心に見せる。
+原凪利のポートフォリオサイト。雑誌でよく使われるレイアウトで、作品は写真を中心に、それ以外は文字を中心に見せる。
 
 ## 技術
 - ページの生成と画像処理：Hugo
@@ -36,8 +36,8 @@ Node.js と npm は使わない。選んだ理由は [ADR-0001](docs/adr/0001-ad
 | 名前 | 版 | ライセンス | 著作権表示 | 場所 |
 |---|---|---|---|---|
 | Noto Sans JP Regular（`NotoSansJP-Regular.otf`） | notofonts/noto-cjk の SubsetOTF | SIL Open Font License 1.1 | Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source' | [vendor/noto-sans-jp/](vendor/noto-sans-jp/)（全文は [OFL.txt](vendor/noto-sans-jp/OFL.txt)） |
-| Noto Serif JP Regular（`NotoSerifJP-Regular.otf`。Top の身分証カードだけに使う） | notofonts/noto-cjk の SubsetOTF（2.003） | SIL Open Font License 1.1 | © 2017-2024 Adobe (http://www.adobe.com/)（フォントに埋め込まれた表示。同梱の OFL.txt は google/fonts のもの） | [vendor/noto-serif-jp/](vendor/noto-serif-jp/)（全文は [OFL.txt](vendor/noto-serif-jp/OFL.txt)） |
+| Noto Serif JP Regular（`NotoSerifJP-Regular.otf`。題・見出し・身分証カードに使う） | notofonts/noto-cjk の SubsetOTF（2.003） | SIL Open Font License 1.1 | © 2017-2024 Adobe (http://www.adobe.com/)（フォントに埋め込まれた表示。同梱の OFL.txt は google/fonts のもの） | [vendor/noto-serif-jp/](vendor/noto-serif-jp/)（全文は [OFL.txt](vendor/noto-serif-jp/OFL.txt)） |
 | Open Props（`open-props.min.css`） | 1.7.23 | MIT | Copyright (c) 2021 Adam Argyle | [vendor/open-props/](vendor/open-props/)（全文は [LICENSE](vendor/open-props/LICENSE)） |
 
-- フォント単体は販売しない。フォントを差し替える・改変する（サブセット化や WOFF2 への変換を含む）前に [ADR-0005](docs/adr/0005-self-hosted-noto-sans-jp.adoc)（Noto Serif JP は [ADR-0009](docs/adr/0009-self-hosted-noto-serif-jp-for-idcard.adoc) も）を読む。手順は [docs/how-to/replace-font.md](docs/how-to/replace-font.md)。
+- フォント単体は販売しない。フォントを差し替える・改変する（サブセット化や WOFF2 への変換を含む）前に [ADR-0005](docs/adr/0005-self-hosted-noto-sans-jp.adoc)（Noto Serif JP は [ADR-0009](docs/adr/0009-self-hosted-noto-serif-jp.adoc) も）を読む。手順は [docs/how-to/replace-font.md](docs/how-to/replace-font.md)。
 - ライブラリを足す手順は [docs/how-to/add-vendored-library.md](docs/how-to/add-vendored-library.md)。

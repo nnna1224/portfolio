@@ -7,7 +7,7 @@
 
 この仕様は要件の整理から始めた。R1 の実装（プロトタイプ）があり、トレーサビリティの検査は `scripts/check-site.sh` にある（未実装のものは表に理由を書く）。
 
-*サイト内のパスの書き方*：この仕様群（`site.adoc`・`top.adoc`・`about.adoc`・`works.adoc`）で `/about/` のように書くサイト内のパスは、*`baseURL` から見たパス* を表す（`baseURL` が `/` のときの値）。公開先がサブパス（例：`<user>.github.io/<repo>/`。ADR-0005 の決定 3 が想定している）なら、実際の `href` は `/<repo>/about/` になる。検査も `baseURL` を前に付けたパスで行う。公開先がサブパスでもドメインの直下でも動くようにする（Q-SITE-8 で決定）。既存の NB-03（`notes.adoc`）は「`/notes/` へのリンク」と書いており、この仕様では変えない。同じ読み方（`baseURL` から見たパス）で読めば両立する。
+*サイト内のパスの書き方*：この仕様群（`site.adoc`・`top.adoc`・`about.adoc`・`works.adoc`・`schedule.adoc`）で `/about/` のように書くサイト内のパスは、*`baseURL` から見たパス* を表す（`baseURL` が `/` のときの値）。公開先がサブパス（例：`<user>.github.io/<repo>/`。ADR-0005 の決定 3 が想定している）なら、実際の `href` は `/<repo>/about/` になる。検査も `baseURL` を前に付けたパスで行う。公開先がサブパスでもドメインの直下でも動くようにする（Q-SITE-8 で決定）。
 
 == 採用した原則
 * REQ-IM：ページと要素が「短い時間で何者かが伝わり、深く見たい人は深く見られる」目的につながるかを確かめる。
@@ -27,7 +27,7 @@ flowchart LR
   V --> I1[30 秒で得意分野と代表作が分かる] --> D1[Top：名前・肩書き・得意分野・代表作]
   V --> I2[作品ごとに担当と技術的な判断を確かめる] --> D2[Works：作品ページのテンプレート]
   V --> I3[経歴と技術の幅を確かめる] --> D3[About：README 準拠の自己紹介・経験・技術・年表]
-  P --> I4[作品や活動を外部のサービスでも追う] --> D4[フッターの外部リンク（X・YouTube・pixiv・GitHub・G^2）]
+  P --> I4[作品や活動を外部のサービスでも追う] --> D4[フッターの外部リンク（GitHub・X・YouTube・pixiv・G^2・ACL Anthology）]
   V --> I6[迷わずにページを行き来する] --> D6[全ページ共通のナビゲーションと 404]
   O --> I7[リンク切れを気にせず更新する] --> D7[サイト内のリンクの検査]
 ----
@@ -67,7 +67,7 @@ flowchart LR
 
 |サイトに来る |最初の画面を見る |US-S1 どのページにも、サイト名（Top へのリンク）と About・Works・Schedule へのナビゲーションがある（R1）
 | |今いる場所を知る |US-S2 ナビゲーションで、今いるページ（とその親の欄）が分かる（R1）
-|外部で追う |リンクを開く |US-S3 どのページのフッターにも、X・YouTube・pixiv・GitHub・G^2 へのリンクがある（R1）
+|外部で追う |リンクを開く |US-S3 どのページのフッターにも、GitHub・X・YouTube・pixiv・G^2・ACL Anthology へのリンクがある（R1）
 |迷う |存在しない URL を開く |US-S4 404 のページから Top・Works へ戻れる（R1）
 |共有する |リンクを貼る |US-S5 各ページに固有の題名と説明（`<meta name="description">`）がある（R1）。OGP の画像つきのカードで表示される（後で作るかもしれない。R1 の範囲外）
 |作者が更新する |リンクを確かめる |US-S6 サイト内のリンク切れは `check` が見つける（R1）
@@ -75,7 +75,7 @@ flowchart LR
 |権利を知る |Credits を開く |US-S8 フッターから Credits を開き、同梱物のライセンス・外部サービスとプライバシー・作品の利用条件を読む（R1）
 |===
 
-* R1：Top・About・Works・Schedule・404 が共通の枠でつながり、公開できる最小の範囲。
+* R1：Top・About・Works・Schedule・Credits・404 が共通の枠でつながり、公開できる最小の範囲。
 * R2 以降（必要になったら）：OGP、Top の「いま取り組んでいること」（`top.adoc`）、作品の種類での絞り込み（`works.adoc`）。ほかのページも必要になったら追加する。
 
 == ドメインモデル
@@ -170,7 +170,7 @@ Feature: サイト全体の枠
 
   Scenario: フッターの外部リンク
     When どのページを開いても
-    Then フッターに GitHub・X・YouTube・pixiv・G^2 のリンクがこの順にある
+    Then フッターに GitHub・X・YouTube・pixiv・G^2・ACL Anthology のリンクがこの順にある
     And それぞれに target="_blank" と rel="noopener" があり、noreferrer はない
 
   Scenario: 外部リンクを 1 か所で変える
@@ -213,13 +213,13 @@ Feature: サイト全体の枠
 |ナビゲーションで、今いるページの項目に `aria-current="page"`、今いる欄の親の項目に `aria-current="true"` が付く。Top と 404 では 3 項目のどれにも付かない。
 
 |SITE-04
-|共通の枠のテンプレート（ヘッダーとフッターを入れる部分テンプレート。実装で作る `layouts/_partials/site-header.html` と `layouts/_partials/site-footer.html` を予定の名前とする）は `<script>` と `on…` 属性を持たず、開閉するメニューを持たない。サイト内の設定（SITE-13）は Elm のアイランドの置き場所（`data-elm-island` の要素）だけをヘッダーに書く。`layouts/_partials/islands.html` は `<script>` を含み `baseof.html` から全ページに入るが、Elm のアイランドを起動する仕組みで共通の枠ではないので、対象にしない。
+|共通の枠のテンプレート（ヘッダーとフッターを入れる部分テンプレート `layouts/_partials/site-header.html` と `layouts/_partials/site-footer.html`）は `<script>` と `on…` 属性を持たず、開閉するメニューを持たない。サイト内の設定（SITE-13）は Elm のアイランドの置き場所（`data-elm-island` の要素）だけをヘッダーに書く。`layouts/_partials/islands.html` は `<script>` を含み `baseof.html` から全ページに入るが、Elm のアイランドを起動する仕組みで共通の枠ではないので、対象にしない。
 
 |SITE-05
 |すべてのページの `<footer>` に、外部リンク（SITE-06 の置き場所の順）と著作権表示と、Credits へのリンク（SITE-12）がある。
 
 |SITE-06
-|外部リンクの URL は 1 か所（`hugo.toml` の `params`）にだけ書く。`layouts/` に外部リンクの URL（`x.com`・`youtube.com`・`pixiv.net`・`github.com`・`g-2-yama.github.io`）を直接書かない。フッターと About は同じ置き場所から読む。
+|外部リンクの URL は 1 か所（`hugo.toml` の `params`）にだけ書く。`layouts/` に外部リンクの URL（`x.com`・`youtube.com`・`pixiv.net`・`github.com`・`g-2-yama.github.io`・`aclanthology.org`）を直接書かない。フッターと About は同じ置き場所から読む。
 
 |SITE-07
 |外部リンクの `url` は `https://` で始まり、`key` は重複しない。外部リンクは新しいタブで開く：`target="_blank"` と `rel="noopener"` を付ける。`noreferrer` は付けない。
@@ -263,7 +263,7 @@ Feature: サイト全体の枠
 |「第三者の配布物とライセンス」に、同梱している配布物（Open Props、Noto Sans JP、Noto Serif JP）ごとに、名前・版・ライセンス名・著作権表示と、配信しているライセンス文書（`/vendor/open-props/LICENSE`、`/vendor/noto-sans-jp/OFL.txt`、`/vendor/noto-serif-jp/OFL.txt`。VND-03・FNT-04）へのリンクがある。配布物の一覧は README の「サードパーティの配布物」の表と同じ内容にする。
 
 |CR-03
-|「外部サービスとプライバシー」に、作品の動画に YouTube の埋め込みプレーヤー（`youtube-nocookie.com`）を使うこと（`works.adoc` の WK-16、ADR-0008）と、Google プライバシーポリシー（`https://policies.google.com/privacy`）へのリンクがある。リンクは外部リンクと同じく新しいタブで開く（SITE-07）。
+|「外部サービスとプライバシー」に、作品の動画に YouTube の埋め込みプレーヤー（`youtube-nocookie.com`）を使うこと（`works.adoc` の WK-16、ADR-0008）と、予定に Google カレンダーの埋め込み（`calendar.google.com`）を使うこと（`schedule.adoc` の SC-04）と、Google プライバシーポリシー（`https://policies.google.com/privacy`）へのリンクがある。リンクは外部リンクと同じく新しいタブで開く（SITE-07）。
 
 |CR-04
 |「作品の利用条件」に、作品（イラストなど）の利用条件の文がある（`works.adoc` の Q-WK-7。文章は利用者が後で書き、はじめはサンプル）。
@@ -286,7 +286,7 @@ Feature: Credits
 
   Scenario: プライバシー
     When /credits/ を開く
-    Then 「外部サービスとプライバシー」の節に youtube-nocookie.com の語と、https://policies.google.com/privacy への新しいタブで開くリンクがある
+    Then 「外部サービスとプライバシー」の節に youtube-nocookie.com と calendar.google.com の語と、https://policies.google.com/privacy への新しいタブで開くリンクがある
 ----
 
 == 品質特性シナリオ
@@ -309,7 +309,7 @@ Feature: Credits
 
 == 他の仕様への影響
 * `schedule.adoc`：予定のページをナビゲーション（SITE-02）に入れた（ADR-0012）。Notes の欄（以前の `notes.adoc`）は ADR-0012 でなくした。
-* `docs/architecture/c4.adoc` の Level 1 の閲覧時の外部通信の説明は ADR-0008 に合わせて書き換えた（2026-12-22）。Level 2 の `public/` の説明は、ページを実装したときに更新する。
+* `docs/architecture/c4.adoc` の Level 1 の閲覧時の外部通信の説明は ADR-0008 に合わせて書き換えた（2026-12-22）。
 
 == トレーサビリティ
 検査は `scripts/check-site.sh`（本番と同じ設定で一時ディレクトリにビルドした結果と、`layouts/` の静的な確認。`public/` には書かない）。見出しに要件 ID を付ける（例：`echo "[SITE-10] …"`）。
@@ -332,7 +332,7 @@ Feature: Credits
 |SITE-12 |`scripts/check-site.sh` |本番のビルド結果の全 HTML の `<footer>` に、`baseURL` を前に付けた `/credits/` へのリンクがある。ヘッダーの `<nav>` に `/credits/` がない
 |CR-01 |`scripts/check-site.sh` |本番のビルド結果の `credits/index.html` の `<h2>` の順と `id`
 |CR-02 |`scripts/check-site.sh` |本番のビルド結果の第三者の配布物の節に「Open Props」「Noto Sans JP」「Noto Serif JP」と、3 つのライセンス文書へのリンクがあり、リンク先のファイルが `public/` にある（SITE-10 の検査とも重なる）
-|CR-03 |`scripts/check-site.sh` |本番のビルド結果の外部サービスの節に `youtube-nocookie.com` の語と、`href="https://policies.google.com/privacy"` に `target="_blank"`・`rel="noopener"` のリンクがある
+|CR-03 |`scripts/check-site.sh` |本番のビルド結果の外部サービスの節に `youtube-nocookie.com`・`calendar.google.com` の語と、`href="https://policies.google.com/privacy"` に `target="_blank"`・`rel="noopener"` のリンクがある
 |CR-04 |`scripts/check-site.sh` |本番のビルド結果の作品の利用条件の節に、空でない文がある
 |CR-05 |`scripts/check-site.sh` |SITE-12 の検査と同じ（ヘッダーの `<nav>` に `/credits/` がない）
 |SITE-13 |`scripts/check-site.sh`・`elm/tests/SettingsTest.elm` |本番のビルド結果のすべてのページのヘッダーに `data-elm-island="Islands.Settings"` と `data-storage="site-settings"`。PBT：保存した設定を読み戻すと同じ、でたらめな文字列は既定。保存と読み戻しはヘッドレス Chromium で確かめた（切る → 再読み込み → 切ったまま）
@@ -341,7 +341,7 @@ Feature: Credits
 |===
 
 == 範囲外
-* 各ページの見た目（レイアウト・色・動き）。リポジトリの README にある「雑誌でよく使われるレイアウトで、作品・ブログは写真を中心に、それ以外は文字を中心に見せる」方針を、設計の工程で具体にする。
+* 各ページの見た目（レイアウト・色・動き）。リポジトリの README にある「雑誌でよく使われるレイアウトで、作品は写真を中心に、それ以外は文字を中心に見せる」方針を、設計の工程で具体にする。
 * 公開先と `baseURL`（`hugo.toml` の注記のとおり未定）。
 
 == 決まったこと（利用者の回答、2026-12-22）
@@ -353,7 +353,7 @@ Feature: Credits
 * 作品の動画は YouTube の iframe で埋め込んでよい（`works.adoc`、ADR-0008）。
 * 決定した Q-SITE-1〜7 は未決事項の表から外し、ID は振り直さない。
 * R1 のページは Top・About・Works（作品ページを含む）・Notes・Credits・404 の 6 つ（Q-SITE-1。はじめは「とりあえず 5 つで良い。確認してみて必要になったら追加する」とし、のちに Credits を加えた）。2026-12-23 に Notes をなくし（ADR-0012）、予定（Schedule）をナビに入れた。Research・Contact・Now はいまは作らず、必要になったら追加する。
-* サイト名は「原凪利」（Q-SITE-2。「とりあえず」）。`hugo.toml` の `title` にする。
+* サイト名は「原凪利」（Q-SITE-2。「とりあえず」）。`hugo.toml` の `title` にする。2026-12-23 に利用者が「nnna1224」に変えた（Example Mapping の US-S5）。
 * 連絡先は載せない（Q-SITE-4）。
 * 外部リンクは新しいタブで開く（Q-SITE-5。SITE-07）。
 * OGP は後で作るかもしれない（Q-SITE-6）。R1 の範囲外。

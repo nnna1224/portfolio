@@ -13,10 +13,9 @@
     {{- $body := strings.TrimPrefix (printf "%s</h2>" $head) . }}
     {{- $sections = $sections | append (dict "id" $id "head" (printf "<h2 %s</h2>" $head) "body" $body) }}
   {{- end }}
-  {{- $ids := slice }}{{ range $sections }}{{ $ids = $ids | append (printf "s-%s" .id) }}{{ end }}
-  {{- $ids = $ids | append "s-skills" "s-timeline" "s-links" }}
+  {{- $ids := apply (apply $sections "index" "." "id") "printf" "s-%s" "." | append "s-skills" "s-timeline" "s-links" }}
   <main class="page about prose">
-    <div data-elm-island="Islands.Reveal" data-flags='{{ dict "ids" $ids | jsonify }}' hidden></div>
+    {{ partial "reveal.html" $ids }}
     <h1 class="page-title">{{ .Title }}</h1>
     {{- range $sections }}
       <section class="about-section" id="s-{{ .id }}" data-reveal>
@@ -30,7 +29,7 @@
       <div class="about-body">
         {{- /* AB-07・AB-09：段階 → 分野（データの順）→ 名前の文字。1 つの技術は 1 つの段階だけ */}}
         {{- $skills := hugo.Data.skills.skills }}
-        {{- $names := slice }}{{ range $skills }}{{ $names = $names | append .name }}{{ end }}
+        {{- $names := apply $skills "index" "." "name" }}
         {{- range $i, $n := $names }}
           {{- if in (first $i $names) $n }}{{ errorf "data/skills.toml: 技術 %s が重複しています" $n }}{{ end }}
         {{- end }}
@@ -44,8 +43,7 @@
             <div class="skill-level">
               <h3>{{ $level }}</h3>
               <dl class="skills">
-                {{- $fields := slice }}{{ range $inLevel }}{{ $fields = $fields | append .field }}{{ end }}
-                {{- range uniq $fields }}
+                {{- range uniq (apply $inLevel "index" "." "field") }}
                   <dt>{{ . }}</dt>
                   <dd><ul class="skill-names">{{ range where $inLevel "field" . }}<li>{{ .name }}</li>{{ end }}</ul></dd>
                 {{- end }}

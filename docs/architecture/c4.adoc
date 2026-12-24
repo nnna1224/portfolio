@@ -10,9 +10,10 @@ flowchart LR
   repo -->|check・build| site
   site -->|配信| host[Cloudflare Pages か GitHub Pages<br/>未定]
   visitor -.->|閲覧時に動画を読み込む| ext[YouTube（作品の動画の埋め込み、youtube-nocookie.com）]
+  visitor -.->|予定のページで読み込む| cal[Google カレンダー（予定の埋め込み、calendar.google.com）]
 ----
 
-閲覧時の外部通信は ADR-0008 の基準に従う（禁止するのは過度な通信、規約違反、危険な通信）。外部通信先は YouTube（作品の動画の埋め込み、`youtube-nocookie.com`。仕様は `docs/spec/works.adoc` の WK-16）。技術スタックのアイコン（skillicons.dev）は使わないことにした（ADR-0008 の決定 3）。第三者の配布物（CSS・フォント）は同梱して自サイトから配信する（ADR-0004、ADR-0005）。
+閲覧時の外部通信は ADR-0008 の基準に従う（禁止するのは過度な通信、規約違反、危険な通信）。外部通信先は YouTube（作品の動画の埋め込み、`youtube-nocookie.com`。仕様は `docs/spec/works.adoc` の WK-16）と Google カレンダー（予定のページの埋め込み、`calendar.google.com`。仕様は `docs/spec/schedule.adoc`）。技術スタックのアイコン（skillicons.dev）は使わないことにした（ADR-0008 の決定 3）。第三者の配布物（CSS・フォント）は同梱して自サイトから配信する（ADR-0004、ADR-0005）。
 
 == Level 2: Container
 [source,mermaid]
@@ -20,11 +21,32 @@ flowchart LR
 flowchart LR
   subgraph build[ビルド時（Nix の devShell）]
     elm[elm/<br/>Features：純粋な Core<br/>Islands：Browser.element] -->|elm-islands| elmjs[assets/elm/islands.js]
-    css[assets/css/<br/>main.css] --> hugo[Hugo<br/>content・layouts]
+    boot[assets/js/islands.js<br/>起動用の JS] --> hugo
+    css[assets/css/<br/>main.css] --> hugo[Hugo<br/>content・layouts・data]
     vendor[vendor/<br/>Open Props・Noto Sans JP・Noto Serif JP<br/>無改変・sha256 で照合] -->|マウント| hugo
     elmjs --> hugo
   end
-  hugo -->|hugo build| public[public/<br/>HTML<br/>css/site.*.css：Open Props ＋ main.css<br/>js/islands.*.js：アイランドがあるときだけ<br/>vendor/：配布物とライセンス文書]
+  hugo -->|hugo build| public[public/<br/>HTML<br/>css/site.*.css：Open Props ＋ main.css<br/>js/islands.*.js：Elm の出力 ＋ 起動用の JS（アイランドがあるときだけ）<br/>vendor/：配布物とライセンス文書]
 ----
 
-構成と境界は ADR-0002、ツールは ADR-0003、Notes の欄をなくした判断は ADR-0012（ADR-0007 を置き換え）。スライスができたら Level 3 を追加する。
+構成と境界は ADR-0002、ツールは ADR-0003、Notes の欄をなくした判断は ADR-0012（ADR-0007 を置き換え）。
+
+== Level 3: Component（Elm のアイランド）
+[source,mermaid]
+----
+flowchart LR
+  header[site-header.html<br/>全ページ] -.->|data-elm-island| settings
+  home[home.html] -.->|data-elm-island| parallax
+  home -.->|data-elm-island| reveal
+  pages[about/page.html・works/section.html] -.->|data-elm-island| reveal
+  boot[assets/js/islands.js<br/>起動用の JS] -->|起動・flags| settings[Islands.Settings]
+  boot -->|起動| parallax[Islands.Parallax]
+  boot -->|起動・flags| reveal[Islands.Reveal]
+  boot <-->|localStorage の文字列（flags の stored・ポート store）| settings
+  boot -->|deviceorientation（ポート deviceOrientation）| parallax
+  settings --> fsettings[Features.Settings<br/>動きの入・切]
+  parallax --> fparallax[Features.Parallax<br/>カードの傾き]
+  reveal --> freveal[Features.Reveal<br/>画面に入ったときの登場]
+----
+
+アイランドはスライスの公開 API（`Features.<Slice>`）だけを import し、スライス同士は import しない（ADR-0002、`foundation.adoc` の SB-01〜04）。ポートは ADR-0010（`deviceOrientation`）と ADR-0011（`store`）。

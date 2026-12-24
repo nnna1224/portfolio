@@ -1,6 +1,6 @@
 module Islands.Reveal exposing (main)
 
-{-| 画面に入ったときに、最初の 1 回だけ現れる（top.adoc の TOP-12、ADR-0006）。
+{-| 画面に入ったときに、最初の 1 回だけ現れる（top.adoc の TOP-12、ADR-0006、ADR-0011）。
 
 flags の ids の要素の位置を、まだ見えていないものだけ 0.15 秒ごとに測り、見えたら CSS の変数 --in を 1 にする。
 どう現れるかは CSS が決める（@container style(--in: 1)）。すべて見えたら測るのをやめる。
