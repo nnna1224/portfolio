@@ -8,6 +8,7 @@ description: このサイトで使っている第三者の配布物・外部サ�
 | 名前 | 版 | ライセンス | 著作権表示 |
 |---|---|---|---|
 | [Open Props](https://github.com/argyleink/open-props) | 1.7.23 | MIT（[ライセンス文書](/vendor/open-props/LICENSE)） | Copyright (c) 2021 Adam Argyle |
+| [Phosphor Icons](https://github.com/phosphor-icons/core) | 2.1.1 | MIT（[ライセンス文書](/vendor/phosphor-icons/LICENSE)） | Copyright (c) 2023 Phosphor Icons |
 | [Noto Sans JP Regular](https://github.com/notofonts/noto-cjk) | notofonts/noto-cjk の SubsetOTF | SIL Open Font License 1.1（[ライセンス文書](/vendor/noto-sans-jp/OFL.txt)） | Copyright 2014-2021 Adobe (`http://www.adobe.com/`), with Reserved Font Name 'Source' |
 | [Noto Serif JP Regular](https://github.com/notofonts/noto-cjk) | notofonts/noto-cjk の SubsetOTF（2.003） | SIL Open Font License 1.1（[ライセンス文書](/vendor/noto-serif-jp/OFL.txt)） | © 2017-2024 Adobe (`http://www.adobe.com/`) |
 

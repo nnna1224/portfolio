@@ -14,6 +14,16 @@ echo "[VND-02] Open Props と同じディレクトリに、著作権表示を含
 grep -q "MIT License" vendor/open-props/LICENSE
 grep -q "Copyright (c) 2021 Adam Argyle" vendor/open-props/LICENSE
 
+echo "[VND-04] Phosphor Icons と同じディレクトリに、著作権表示を含む MIT ライセンスがある"
+grep -q "MIT License" vendor/phosphor-icons/LICENSE
+grep -q "Copyright (c) 2023 Phosphor Icons" vendor/phosphor-icons/LICENSE
+
+echo "[VND-06] Phosphor Icons の SVG はスクリプトを含まない"
+if grep -liE "<script|\bon[a-z]+=" vendor/phosphor-icons/*.svg; then
+  echo "スクリプトを含む SVG がある（上のファイル）" >&2
+  exit 1
+fi
+
 echo "[FNT-03] CSS の url() は自サイトの相対パスと data: だけで、外部の URL を参照しない"
 # url() を 1 つずつ取り出す。引用符の対で取り出すので、data: の SVG の中の url(%23f) で切れない
 css_urls() {

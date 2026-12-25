@@ -23,6 +23,14 @@ done
 echo "[VND-03] Open Props のライセンス文書が配信される"
 test -f vendor/open-props/LICENSE
 
+echo "[VND-05] CSS が参照する Phosphor Icons の SVG と、そのライセンス文書が配信される"
+icons=$(grep -oE "url\\([\"]?[^\")]*/phosphor-icons/[a-z-]+-light\\.svg[\"]?\\)" "$css" | sed -E 's/url\(["]?([^")]*)["]?\)/\1/')
+test -n "$icons"
+while read -r icon; do
+  test -f "css/$icon"
+done <<< "$icons"
+test -f vendor/phosphor-icons/LICENSE
+
 # --- 共通の道具 ---
 cd "$root"
 
@@ -416,12 +424,12 @@ credits=$(part main "$pub/credits/index.html")
 echo "[CR-01] Credits の <h2> が 3 つの節の順で、それぞれに id がある"
 test "$(grep -oE '<h2 id=[a-z]+>[^<]+' <<< "$credits" | sed -E 's/.*>//' | tr '\n' ' ')" = "第三者の配布物とライセンス 外部サービスとプライバシー 作品の利用条件 "
 
-echo "[CR-02] 第三者の配布物の節に Open Props と Noto Sans JP・Noto Serif JP、ライセンス文書へのリンクがあり、文書が配信される"
+echo "[CR-02] 第三者の配布物の節に Open Props・Phosphor Icons と Noto Sans JP・Noto Serif JP、ライセンス文書へのリンクがあり、文書が配信される"
 licenses=$(h2_section licenses <<< "$credits")
-for s in 'Open Props' 'Noto Sans JP' 'Noto Serif JP'; do
+for s in 'Open Props' 'Phosphor Icons' 'Noto Sans JP' 'Noto Serif JP'; do
   grep -qF "$s" <<< "$licenses"
 done
-for l in /vendor/open-props/LICENSE /vendor/noto-sans-jp/OFL.txt /vendor/noto-serif-jp/OFL.txt; do
+for l in /vendor/open-props/LICENSE /vendor/phosphor-icons/LICENSE /vendor/noto-sans-jp/OFL.txt /vendor/noto-serif-jp/OFL.txt; do
   has_href "$l" <<< "$licenses"
   test -f "$pub$l"
 done

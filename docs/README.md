@@ -13,7 +13,7 @@
 - [0001 Hugo + Elm を採用し、Node.js と npm を使わない](adr/0001-adopt-hugo-and-elm.adoc)
 - [0002 Modular Monolith + Vertical Slice、Elm のアイランド、Functional Core / Imperative Shell](adr/0002-modular-monolith-vertical-slice.adoc)
 - [0003 ツールとコマンドを Nix flake で管理する](adr/0003-nix-toolchain.adoc)
-- [0004 第三者の配布物を vendor/ に無改変で同梱する](adr/0004-vendor-third-party-assets.adoc)
+- [0004 第三者の配布物を vendor/ に無改変で同梱する](adr/0004-vendor-third-party-assets.adoc)（取り込む対象に SVG のアイコンを ADR-0014 で追加）
 - [0005 Noto Sans JP を無改変で自己ホストする](adr/0005-self-hosted-noto-sans-jp.adoc)
 - [0006 演出は CSS を第一にし、アート系の動きを積極的に採用する](adr/0006-css-first-motion.adoc)
 - [0007 ノート風はノートの欄だけに静的に使い、data: の SVG ノイズを許す](adr/0007-notebook-style-for-notes.adoc)（ADR-0012 で置き換え）
@@ -23,3 +23,4 @@
 - [0011 サイト内の設定（動きの入・切）を Elm のアイランドで持ち、OS の設定には連動しない](adr/0011-site-settings-island.adoc)
 - [0012 Notes の欄をなくし、ナビゲーションに Schedule を入れる](adr/0012-drop-notes-section.adoc)
 - [0013 身分証カードの拡大はチェックボックスと CSS で、タップとフリックの判定は Elm のアイランドで行う](adr/0013-card-zoom-and-flick.adoc)
+- [0014 アイコンは Phosphor Icons の SVG を vendor/ に無改変で置き、CSS の mask で使う](adr/0014-vendored-svg-icons.adoc)

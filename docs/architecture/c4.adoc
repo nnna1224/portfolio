@@ -23,7 +23,7 @@ flowchart LR
     elm[elm/<br/>Features：純粋な Core<br/>Islands：Browser.element] -->|elm-islands| elmjs[assets/elm/islands.js]
     boot[assets/js/islands.js<br/>起動用の JS] --> hugo
     css[assets/css/<br/>main.css] --> hugo[Hugo<br/>content・layouts・data]
-    vendor[vendor/<br/>Open Props・Noto Sans JP・Noto Serif JP<br/>無改変・sha256 で照合] -->|マウント| hugo
+    vendor[vendor/<br/>Open Props・Phosphor Icons・Noto Sans JP・Noto Serif JP<br/>無改変・sha256 で照合] -->|マウント| hugo
     elmjs --> hugo
   end
   hugo -->|hugo build| public[public/<br/>HTML<br/>css/site.*.css：Open Props ＋ main.css<br/>js/islands.*.js：Elm の出力 ＋ 起動用の JS（アイランドがあるときだけ）<br/>vendor/：配布物とライセンス文書]

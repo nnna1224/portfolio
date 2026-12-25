@@ -4,7 +4,7 @@
 画面に機能を載せる前の、リポジトリ全体に関わる要件。機能ごとの仕様は `docs/spec/<slice>.adoc` に分ける。
 
 == 要件
-=== 第三者の配布物（ADR-0004）
+=== 第三者の配布物（ADR-0004、アイコンは ADR-0014）
 [cols="1,5"]
 |===
 |ID |要件
@@ -17,6 +17,15 @@
 
 |VND-03
 |ビルドしたサイトから、Open Props のライセンス文書（`/vendor/open-props/LICENSE`）が配信される。
+
+|VND-04
+|Phosphor Icons（ADR-0014）と同じディレクトリに、著作権表示（Copyright (c) 2023 Phosphor Icons）を含む MIT ライセンスがある。
+
+|VND-05
+|ビルドした CSS が参照する Phosphor Icons の SVG が、CSS の位置から相対パスで解決でき、同じディレクトリにライセンス文書（`/vendor/phosphor-icons/LICENSE`）が配信される。
+
+|VND-06
+|`vendor/phosphor-icons/` の SVG は、スクリプト（`<script>` と `on…` 属性）を含まない（ADR-0014）。
 |===
 
 === 書体（本文の Noto Sans JP は ADR-0005、明朝の Noto Serif JP は ADR-0009）
@@ -31,7 +40,7 @@
 |各フォントと同じディレクトリに `OFL.txt` があり、著作権表示（Noto Sans JP は Copyright 2014-2021 Adobe、Noto Serif JP は google/fonts の Copyright 2012 Google Inc.）と SIL Open Font License 1.1 の本文を含む。
 
 |FNT-03
-|サイトの CSS（`assets/css/*.css`）は外部の URL を参照しない。`url()` は自サイトの相対パス（フォントは `../vendor/noto-sans-jp/NotoSansJP-Regular.otf` と `../vendor/noto-serif-jp/NotoSerifJP-Regular.otf`）と `data:` の URL だけ（ADR-0005、ADR-0007、ADR-0009）。
+|サイトの CSS（`assets/css/*.css`）は外部の URL を参照しない。`url()` は自サイトの相対パス（フォントは `../vendor/noto-sans-jp/NotoSansJP-Regular.otf` と `../vendor/noto-serif-jp/NotoSerifJP-Regular.otf`、アイコンは `../vendor/phosphor-icons/<name>-light.svg`）と `data:` の URL だけ（ADR-0005、ADR-0007、ADR-0009、ADR-0014）。
 
 |FNT-04
 |ビルドした CSS が参照する 2 つのフォントのファイルが、CSS の位置から相対パスで解決でき、それぞれ同じディレクトリに `OFL.txt` が配信される。
@@ -65,6 +74,9 @@
 |VND-01 |`scripts/check-vendor.sh` |`sha256sum --check`
 |VND-02 |`scripts/check-vendor.sh` |例
 |VND-03 |`scripts/check-site.sh` |ビルド結果の確認
+|VND-04 |`scripts/check-vendor.sh` |例
+|VND-05 |`scripts/check-site.sh` |ビルド結果の確認
+|VND-06 |`scripts/check-vendor.sh` |例
 |FNT-01 |`scripts/check-vendor.sh` |`sha256sum --check`
 |FNT-02 |`scripts/check-vendor.sh` |例
 |FNT-03 |`scripts/check-vendor.sh` |例（`url()` の取り出しは、`data:` の SVG の中の `url(%23f)` のように内側に `)` がある URL も 1 つとして扱う）
