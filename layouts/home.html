@@ -23,10 +23,15 @@
       作品とコンタクトは、最初に画面に入ったときに 1 回だけ現れる（Islands.Reveal が --in を書く。TOP-12）
     */}}
     <div data-elm-island="Islands.Parallax" hidden></div>
+    {{- /* カードのタップ（拡大）と横のフリック（裏返す）を判定し、下のチェックボックスを押す（TOP-16、ADR-0013） */}}
+    <div data-elm-island="Islands.CardGesture" hidden></div>
     {{ partial "reveal.html" $reveal }}
     {{- /* 最初の画面：身分証カード。カードは裏返せる（表に所属・名前・肩書き・経験・技術・研究・イラスト・生年月日・QR コード、裏に経歴と実績）。裏返すのはチェックボックスの状態を CSS が読む（ADR-0006） */}}
     <section class="top-hero" aria-label="身分証">
       <div class="idcard-stage">
+        {{- /* 拡大もチェックボックスの状態を CSS が読む。カードの外の面（ラベル）を押しても閉じる。面は飾りなので読み上げない（閉じるのは「閉じる」ボタン。TOP-15、ADR-0013） */}}
+        <input class="idcard-zoom-toggle" type="checkbox" id="idcard-zoom">
+        <label class="idcard-backdrop" for="idcard-zoom" aria-hidden="true"></label>
         <input class="idcard-toggle" type="checkbox" id="idcard-flip">
         <div class="idcard">
           <div class="idcard-body">
@@ -86,6 +91,7 @@
             </div>
           </div>
         </div>
+        <label class="idcard-zoom" for="idcard-zoom"><span class="idcard-zoom-open">拡大する</span><span class="idcard-zoom-close">閉じる</span></label>
         <label class="idcard-flip" for="idcard-flip"><span class="idcard-flip-front">裏返す</span><span class="idcard-flip-back">表に戻す</span></label>
         <a class="more-link" href="{{ relURL "about/" }}">About を読む</a>
       </div>

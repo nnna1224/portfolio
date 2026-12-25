@@ -310,6 +310,23 @@ contact=$(sed -E "s#.*<section class=${q}[^>]*contact${q} id=${q}contact[^>]*>##
 test "$(attr href <<< "$contact" | grep '^https://' | tr '\n' ' ')" = "$want"
 test "$(grep -oF 'rel=noopener' <<< "$contact" | wc -l)" -eq "$(wc -w <<< "$want")"
 
+echo "[TOP-15] 身分証カードの前に拡大のチェックボックス（id=idcard-zoom）があり、それを指すラベル（「拡大する」「閉じる」のボタンと、カードの外の面）がある"
+grep -qE "<input class=${q}idcard-zoom-toggle$q type=${q}checkbox$q id=${q}idcard-zoom$q>.*<div class=${q}idcard$q>" <<< "$top"
+grep -qE "<label class=${q}idcard-backdrop$q for=${q}idcard-zoom$q aria-hidden=${q}true$q></label>" <<< "$top"
+grep -qE "<label class=${q}idcard-zoom$q for=${q}idcard-zoom$q><span[^>]*>拡大する</span><span[^>]*>閉じる</span></label>" <<< "$top"
+
+echo "[TOP-17] 本番の CSS で、カードの文字の大きさ（--fs とその既定値）は 28 以上。経験だけは 25.5（横長のカードでイラストに重ならないため）、QR コードの名前だけは 12 より大きい"
+rules=$(tr '}' '\n' < "$pub/$css") # 規則ごとに 1 行（"@media …{" は次の規則の行の頭に付く）
+qr_rule='(^|\{)\.idcard-qr>li\{'
+qr_fs=$(grep -E "$qr_rule" <<< "$rules" | grep -oE -- '--fs:[0-9.]+' | cut -d: -f2)
+test -n "$qr_fs"
+awk '$1 <= 12 { bad = 1 } END { exit bad }' <<< "$qr_fs"
+narrow_rule='(^|\{)\.focus\{'
+test "$(grep -E "(^|\{)\.focus\{" <<< "$rules" | grep -oE -- '--fs:[0-9.]+')" = "--fs:25.5"
+card_fs=$(grep -vE "$qr_rule|$narrow_rule" <<< "$rules" | grep -oE -- '--fs:[0-9.]+|var\(--fs,[0-9.]+\)' | grep -oE '[0-9.]+')
+test -n "$card_fs"
+awk '$1 < 28 { bad = 1 } END { exit bad }' <<< "$card_fs"
+
 echo "[SITE-13] すべてのページのヘッダーに、サイト内の設定のアイランド（端末に保存する）がある"
 for f in "${pages[@]}"; do
   part header "$f" | grep -qE "data-elm-island=$q?Islands.Settings$q? data-storage=$q?site-settings"
@@ -535,7 +552,9 @@ grep -qE '(^|[}])[^{}]*\.work-video[^{}]*\{[^}]*min-width:200px' <<< "$main_css"
 grep -qE '(^|[}])[^{}]*\.work-video[^{}]*\{[^}]*min-height:200px' <<< "$main_css"
 not grep -qE '\.work-video[^{}]*::?(before|after)' <<< "$main_css"
 not grep -qE '(^|[}])[^{}]*\.work-video[^{}]*\{[^}]*(filter|transform|clip|mask|opacity|mix-blend-mode|position):' <<< "$main_css"
-not grep -qE "position:(absolute|fixed)" <<< "$main_css" # プレーヤーの上に重ねられる要素を作らない
+# プレーヤーの上に重ねられる要素を作らない。例外は、Top にだけある拡大のチェックボックスがチェックされたときの規則（身分証カードの拡大。TOP-15、ADR-0013）
+zoomed='\.idcard-zoom-toggle:checked ~ [^,{]*'
+not grep -qE 'position:(absolute|fixed)' <<< "$(tr '}' '\n' <<< "$main_css" | grep -vE "(^|\{)($zoomed,)*$zoomed\{")"
 
 echo "[SC-01] 予定のページに、Google カレンダーの埋め込み（calendar.google.com に固定、ID と時間帯だけ）の iframe が 1 つある"
 sched=$(part main "$pub/schedule/index.html")

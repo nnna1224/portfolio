@@ -10,12 +10,12 @@ affiliation = [
 ]
 # 肩書き。「会長」の後の改行は、カードの CSS が行の幅で作る
 roles = "G^2 部員（2024年度部長）、C. Clambon collective 会長 ハーツテクノロジー株式会社 学生アルバイト"
-# 行はデザインのとおりに分ける
+# 行はデザインのとおりに分ける。ただし 1 行目がイラストの列（生年月日だけを置く）にかからないよう、Git/GitHub から 2 行目にする（利用者の要望、2026-12-25）
 stack = [
-  "Rust、Python、C++、C#、Java、Nim、Lua、TypeScript、Docker/Podman、Git/GitHub、",
-  "LaTeX、Markdown、Shellscript(POSIX)  など",
+  "Rust、Python、C++、C#、Java、Nim、Lua、TypeScript、Docker/Podman、",
+  "Git/GitHub、LaTeX、Markdown、Shellscript(POSIX)  など",
 ]
-research = "LLMとNMTモデルを使用した低資源言語（アイヌ語など）の機械翻訳精度向上手法の提案"
+research = "LLMとNMTモデルを使用した低資源言語（アイヌ語など）の機械翻訳精度向上"
 birthday = "平成 15 年 12 月 24 日生"
 # 裏面の右下の帯（飾り）
 serial = "20220420260304202803"

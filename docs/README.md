@@ -22,3 +22,4 @@
 - [0010 身分証カードの傾きを Elm のアイランドで書き、端末の傾きは起動用の JS がポートに渡す](adr/0010-parallax-island-and-device-orientation.adoc)
 - [0011 サイト内の設定（動きの入・切）を Elm のアイランドで持ち、OS の設定には連動しない](adr/0011-site-settings-island.adoc)
 - [0012 Notes の欄をなくし、ナビゲーションに Schedule を入れる](adr/0012-drop-notes-section.adoc)
+- [0013 身分証カードの拡大はチェックボックスと CSS で、タップとフリックの判定は Elm のアイランドで行う](adr/0013-card-zoom-and-flick.adoc)

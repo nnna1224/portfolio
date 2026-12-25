@@ -417,19 +417,21 @@ html {
   translate: 0.3em 0;
 }
 
-/* 身分証カード。下に About への入り口（左）と裏返すボタン（右） */
+/* 身分証カード。下に About への入り口（左）と、拡大する・裏返すボタン（右） */
 .idcard-stage {
+  /* 拡大したとき、画面の下に固定するボタンの分の高さ（TOP-15、ADR-0013） */
+  --zoom-bar: 5rem;
   align-self: center;
   justify-self: center;
   /* カードが画面の高さに収まる幅（16:9）。下の入り口と印の分を引く */
   width: min(100%, 60rem, max(36rem, calc((100svh - var(--header-h) - 12rem) * 16 / 9)));
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   grid-template-areas:
-    "card card"
-    "more flip";
+    "card card card"
+    "more zoom flip";
   align-items: center;
-  gap: var(--size-5);
+  gap: var(--size-5) var(--size-3);
 }
 
 .idcard-stage > .more-link {
@@ -492,6 +494,11 @@ html {
     align-self: start;
     width: min(100%, 26rem);
     padding-top: var(--size-3);
+    /* 入り口とボタン 2 つは 1 行に収まらないので、ボタンをカードのすぐ下の右に、入り口をその下に置く（TOP-15） */
+    grid-template-areas:
+      "card card card"
+      ". zoom flip"
+      "more more more";
   }
 
   .top-section {
@@ -499,9 +506,10 @@ html {
   }
 }
 
-/* 画面には出さず、読み上げには残す。position を使わない（WK-16 の検査が main.css の absolute・fixed を禁じるため） */
+/* 画面には出さず、読み上げには残す。position を使わない（WK-16 の検査が main.css の absolute・fixed を、拡大の規則（TOP-15）のほかで禁じるため） */
 .visually-hidden,
-.idcard-toggle {
+.idcard-toggle,
+.idcard-zoom-toggle {
   display: inline-block;
   width: 1px;
   height: 1px;
@@ -513,6 +521,11 @@ html {
 
 .idcard-toggle {
   grid-area: flip;
+  justify-self: start;
+}
+
+.idcard-zoom-toggle {
+  grid-area: zoom;
   justify-self: start;
 }
 
@@ -534,6 +547,8 @@ html {
   /* 面の文字は折り返さないので、列の幅を中身に合わせて広げない */
   grid-template-columns: minmax(0, 1fr);
   container: idcard / inline-size;
+  /* 縦のスクロールは残し、横の動きはブラウザに取らせずフリック（TOP-16）に使う（ADR-0013） */
+  touch-action: pan-y;
   /* 持ち上げて回し、置くときにわずかに行き過ぎて戻る */
   transition: --flip 1.2s cubic-bezier(0.6, 0, 0.25, 1.12);
 }
@@ -653,7 +668,7 @@ html {
   align-self: start;
   justify-self: start;
   margin: calc((var(--y) - 2) * var(--u)) 0 0 calc((var(--x) - 2) * var(--u));
-  font-size: calc(var(--fs, 24) * var(--u));
+  font-size: calc(var(--fs, 28) * var(--u));
   line-height: calc(var(--lh, 34) * var(--u));
 }
 
@@ -746,6 +761,8 @@ html {
 .focus {
   --x: 194.05;
   --y: 530.73;
+  /* TOP-17 の例外：28 だと横長のカードで 1 行目の末尾の「）、」がイラストに重なる（「、」まで重ならない上限は約 25.8） */
+  --fs: 25.5;
 }
 
 /* li の中の空白は大きさ 0 にし、行の高さに効かせない（中の strong・span と区切りの記号は本文の大きさ） */
@@ -757,8 +774,8 @@ html {
 
 .focus li > *,
 .focus li::after {
-  font-size: calc(24 * var(--u));
-  line-height: calc(34 * var(--u));
+  font-size: calc(var(--fs, 28) * var(--u));
+  line-height: calc(var(--lh, 34) * var(--u));
 }
 
 .focus strong {
@@ -806,17 +823,18 @@ html {
   object-fit: cover;
 }
 
+/* 生年月日：イラストの下の中央。文字を大きくした分（TOP-17）だけ枠を左右に 10 ずつ広げ、中央の位置は変えない（枠より長い行は中央に揃わないため） */
 .idcard-birthday {
-  --x: 1237.75;
+  --x: 1227.75;
   --y: 574.82;
   --lh: 24;
-  width: calc(293.25 * var(--u));
+  width: calc(313.25 * var(--u));
   text-align: center;
 }
 
 .idcard-qr > li {
   --y: 733;
-  --fs: 12;
+  --fs: 13;
   --lh: 17;
   width: calc(96 * var(--u));
 }
@@ -871,7 +889,7 @@ html {
 
 .idcard-list ul {
   --x: 170.1;
-  --fs: 26;
+  --fs: 28;
   --lh: 37;
 }
 
@@ -906,9 +924,9 @@ html {
   visibility: visible;
 }
 
-/* 裏返すボタン（チェックボックスのラベル） */
-.idcard-flip {
-  grid-area: flip;
+/* 裏返す・拡大するボタン（チェックボックスのラベル）。拡大するボタンは拡大中「閉じる」になり、＋が × に回る（TOP-15、ADR-0013） */
+.idcard-flip,
+.idcard-zoom {
   display: inline-flex;
   align-items: center;
   gap: 0.5em;
@@ -923,18 +941,36 @@ html {
     color 0.2s;
 }
 
-.idcard-flip::before {
-  content: "↻";
+.idcard-flip {
+  grid-area: flip;
+}
+
+.idcard-zoom {
+  grid-area: zoom;
+}
+
+.idcard-flip::before,
+.idcard-zoom::before {
   display: inline-block;
   transition: rotate 0.8s var(--ease-spring-2);
 }
 
-.idcard-flip:hover {
+.idcard-flip::before {
+  content: "↻";
+}
+
+.idcard-zoom::before {
+  content: "+";
+}
+
+.idcard-flip:hover,
+.idcard-zoom:hover {
   background-color: var(--site-ink);
   color: var(--site-paper);
 }
 
-.idcard-toggle:focus-visible ~ .idcard-flip {
+.idcard-toggle:focus-visible ~ .idcard-flip,
+.idcard-zoom-toggle:focus-visible ~ .idcard-zoom {
   outline: 2px solid var(--site-accent);
   outline-offset: 3px;
 }
@@ -943,13 +979,25 @@ html {
   rotate: 180deg;
 }
 
+.idcard-zoom-toggle:checked ~ .idcard-zoom::before {
+  rotate: 45deg;
+}
+
 .idcard-flip-back,
-.idcard-toggle:checked ~ .idcard-flip .idcard-flip-front {
+.idcard-zoom-close,
+.idcard-toggle:checked ~ .idcard-flip .idcard-flip-front,
+.idcard-zoom-toggle:checked ~ .idcard-zoom .idcard-zoom-open {
   display: none;
 }
 
-.idcard-toggle:checked ~ .idcard-flip .idcard-flip-back {
+.idcard-toggle:checked ~ .idcard-flip .idcard-flip-back,
+.idcard-zoom-toggle:checked ~ .idcard-zoom .idcard-zoom-close {
   display: inline;
+}
+
+/* カードの外の面（拡大を閉じるラベル）。拡大していないときは出さない */
+.idcard-backdrop {
+  display: none;
 }
 
 /* --- コンポジットカード（狭い画面）：横長の身分証と同じ部品を、ファッションモデルが配る縦長のプロフィールカードの形に組み直す
@@ -966,8 +1014,11 @@ html {
     aspect-ratio: auto;
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-rows: none;
-    /* 見えている面の高さだけをカードの高さにする。裏返しの途中、面が真横を向く時刻（visibility と同じ 0.5s）で切り替える */
+    /* 見えている面の高さだけをカードの高さにする。裏返しの途中、面が真横を向く時刻（visibility と同じ 0.5s）で切り替える。
+       見えている面の上限（300rem）は、拡大して単位を大きくしたとき（TOP-15）も切れない高さ。
+       隠れている面（高さ 0）の中身をはみ出させない（拡大の面でスクロールできる高さに足さないため） */
     max-height: 0;
+    overflow: clip;
     transition:
       visibility 0s 0.5s,
       max-height 0s 0.5s;
@@ -991,7 +1042,7 @@ html {
       "lres lres"
       "research research"
       ". mark";
-    max-height: 100rem;
+    max-height: 300rem;
   }
 
   .idcard-face:last-child {
@@ -1007,7 +1058,7 @@ html {
   }
 
   .idcard-toggle:checked ~ .idcard .idcard-face:last-child {
-    max-height: 100rem;
+    max-height: 300rem;
   }
 
   /* 面の陰と艶は、余白を含む面の全体に重ねる */
@@ -1067,7 +1118,7 @@ html {
 
   .idcard-affiliation {
     grid-area: affiliation;
-    --fs: 26;
+    --fs: 28;
     --lh: 38;
   }
 
@@ -1131,6 +1182,73 @@ html {
   .idcard-list ul {
     display: grid;
     gap: calc(6 * var(--u));
+  }
+}
+
+/* --- 拡大（TOP-15、ADR-0013）：チェックボックス #idcard-zoom の状態を読み、カードを画面の中央に固定して大きく表示する。
+   カードの外の面（ラベル）が画面を覆い、押すと閉じる。ボタン（拡大する／閉じる・裏返す）は画面の下に固定して、拡大中も押せる。
+   拡大中は傾けず、ページをスクロールさせない。ヘッダー（z-index: 10）より手前に出す。
+   動きは開くときのフェードだけ（動きを切ると、Settings のスタイルがアニメーションごと止める。SITE-14） --- */
+html:has(#idcard-zoom:checked) {
+  overflow: hidden;
+}
+
+.idcard-zoom-toggle:checked ~ .idcard-backdrop {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background-color: var(--site-paper);
+  animation: fade-in 0.3s var(--ease-out-3);
+}
+
+/* 横長のカード：画面に収まる最大の大きさ（幅は画面の 96% か、下のボタンの分を引いた高さの 16/9 倍の小さいほう）。
+   card-rise は通常の状態と同じ値で並べ、開け閉めで起き上がりの動きが再生し直されないようにする */
+.idcard-zoom-toggle:checked ~ .idcard {
+  --tilt-x: 0;
+  --tilt-y: 0;
+  position: fixed;
+  inset: 0 0 var(--zoom-bar);
+  z-index: 21;
+  width: min(96vw, (100dvh - var(--zoom-bar) - var(--size-5)) * 16 / 9);
+  height: fit-content;
+  margin: auto;
+  animation:
+    card-rise 0.9s var(--ease-out-5) backwards,
+    fade-in 0.3s var(--ease-out-3);
+}
+
+.idcard-zoom-toggle:checked ~ .idcard-zoom,
+.idcard-zoom-toggle:checked ~ .idcard-flip {
+  position: fixed;
+  bottom: var(--size-5);
+  z-index: 22;
+}
+
+.idcard-zoom-toggle:checked ~ .idcard-zoom {
+  right: calc(50% + var(--size-2));
+}
+
+.idcard-zoom-toggle:checked ~ .idcard-flip {
+  left: calc(50% + var(--size-2));
+}
+
+/* コンポジットカード（狭い画面）：幅を画面に合わせ、単位をカードの幅の 1/480 にして文字を大きくする。
+   カードの要素（.idcard）が下のボタンの上までを覆う面になり、縦にスクロールする。カードの高さは中身に合わせる（面の高さに引き伸ばさない）。面の余白はカードの外として押せるよう、押す対象はカードの本体だけにする */
+@media (width < 50rem) {
+  .idcard-zoom-toggle:checked ~ .idcard {
+    --u: calc(100cqi / 480);
+    width: auto;
+    height: auto;
+    align-content: start;
+    padding: var(--size-4);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    pointer-events: none;
+  }
+
+  .idcard-zoom-toggle:checked ~ .idcard .idcard-body {
+    pointer-events: auto;
   }
 }
 
@@ -1291,7 +1409,7 @@ html {
   animation: sheen-pass 1.1s var(--ease-in-out-3) 1.1s backwards;
 }
 
-.idcard-stage > :is(.idcard-flip, .more-link) {
+.idcard-stage > :is(.idcard-flip, .idcard-zoom, .more-link) {
   animation: rise-in 0.6s var(--ease-out-3) 0.9s backwards;
 }
 

@@ -30,6 +30,50 @@ for (const node of document.querySelectorAll("[data-elm-island]")) {
       });
     });
   }
+
+  // 身分証カードの上のタップとフリック（ADR-0013）。押し始めは、カード（.idcard）の中かどうか（onCard）を添えて送る
+  // （カードの外の押し始めは、2 本目の指として判定をやめさせる）。離したとき・取り消しも送る（アイランドが pointerId で押し始めと組にする）
+  if (app.ports?.cardPointer) {
+    const send = (phase) => (event) => {
+      const selection = getSelection();
+      app.ports.cardPointer.send({
+        phase,
+        onCard: event.target.closest?.(".idcard") != null,
+        pointerType: event.pointerType,
+        pointerId: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        time: event.timeStamp,
+        selected: selection !== null && !selection.isCollapsed && selection.toString() !== "",
+        onControl: event.target.closest?.("a, button, label, input, summary") != null,
+      });
+    };
+    addEventListener("pointerdown", send("down"));
+    addEventListener("pointerup", send("up"));
+    addEventListener("pointercancel", send("cancel"));
+  }
+  // アイランドの指示で、拡大（#idcard-zoom）と裏返し（#idcard-flip）のチェックボックスを押す。
+  // 開く・閉じるは、今の状態と違うときだけ押す。開いた直後の 1 回のクリックは捨てる：指のタップに続くクリックは、
+  // 拡大で配置が変わった後に当たり判定をし直すので、カードの外の面（閉じる）に当たることがあるため
+  if (app.ports?.cardCommand) {
+    app.ports.cardCommand.subscribe((command) => {
+      const zoom = document.getElementById("idcard-zoom");
+      const target = {
+        open: zoom?.checked === false ? zoom : null,
+        close: zoom?.checked === true ? zoom : null,
+        flip: document.getElementById("idcard-flip"),
+      }[command];
+      target?.click();
+      if (command === "open" && target) {
+        const swallow = (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+        };
+        addEventListener("click", swallow, { capture: true, once: true });
+        setTimeout(() => removeEventListener("click", swallow, { capture: true }), 500);
+      }
+    });
+  }
 }
 
 function load(key) {
