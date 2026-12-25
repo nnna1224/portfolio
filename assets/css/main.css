@@ -395,10 +395,15 @@ html {
   padding-bottom: var(--size-12);
 }
 
-/* アイコン：Phosphor Icons の Light（無改変の SVG。ADR-0014）。SVG を mask にして地を文字の色で塗るので、文字と一緒に色が変わる */
+/* アイコン：Phosphor Icons の Light（無改変の SVG。ADR-0014）。SVG を mask にして地を文字の色で塗るので、文字と一緒に色が変わる。
+   矢印は、触れると進む向き（--dx・--dy）へ少し動く */
 .idcard-flip::before,
 .idcard-zoom::before,
-.idcard-zoom::after {
+.idcard-zoom::after,
+.more-link::after,
+.back-link::before,
+.contact-links a::after,
+.work-links a[target="_blank"]::after {
   content: "";
   display: inline-block;
   width: 1em;
@@ -406,6 +411,31 @@ html {
   vertical-align: -0.125em;
   background-color: currentColor;
   mask: var(--icon) no-repeat 0 0 / 100% 100%;
+  transition: translate 0.4s var(--ease-out-3);
+}
+
+.more-link::after {
+  --icon: url("../vendor/phosphor-icons/arrow-right-light.svg");
+  --dx: 1;
+  --dy: 0;
+}
+
+.back-link::before {
+  --icon: url("../vendor/phosphor-icons/arrow-left-light.svg");
+  --dx: -1;
+  --dy: 0;
+}
+
+.contact-links a::after,
+.work-links a[target="_blank"]::after {
+  --icon: url("../vendor/phosphor-icons/arrow-up-right-light.svg");
+  --dx: 1;
+  --dy: -1;
+}
+
+:is(.more-link, .contact-links a, .work-links a):is(:hover, :focus-visible)::after,
+.back-link:is(:hover, :focus-visible)::before {
+  translate: calc(var(--dx) * 0.2em) calc(var(--dy) * 0.2em);
 }
 
 /* 次のページへの入り口（About を読む・作品をすべて見る・予定を見る・作品の一覧へ）。触れると下線が伸び、矢印が進む */
@@ -421,13 +451,7 @@ html {
 }
 
 .more-link::after {
-  content: " →";
-  display: inline-block;
-  transition: translate 0.5s var(--ease-out-4);
-}
-
-.more-link:is(:hover, :focus-visible)::after {
-  translate: 0.3em 0;
+  margin-left: 0.4em;
 }
 
 /* 身分証カード。下に About への入り口（左）と、拡大する・裏返すボタン（右） */
@@ -484,12 +508,7 @@ html {
 }
 
 .contact-links a::after {
-  content: "↗";
-  transition: translate 0.5s var(--ease-out-4);
-}
-
-.contact-links a:is(:hover, :focus-visible)::after {
-  translate: 0.15em -0.15em;
+  align-self: center;
 }
 
 /* 狭い画面：カードはコンポジットカードの形に組み替えて（下の「コンポジットカード」）、画面の幅に収める。横にスクロールさせない（利用者の要望、2026-12-23） */
@@ -2227,7 +2246,7 @@ body:has(.top) .site-header li + li + li {
 }
 
 .work-links a[target="_blank"]::after {
-  content: " ↗";
+  margin-left: 0.3em;
 }
 
 .work > .prose {
@@ -2248,13 +2267,7 @@ body:has(.top) .site-header li + li + li {
 }
 
 .back-link::before {
-  content: "← ";
-  display: inline-block;
-  transition: translate 0.5s var(--ease-out-4);
-}
-
-.back-link:is(:hover, :focus-visible)::before {
-  translate: -0.3em 0;
+  margin-right: 0.4em;
 }
 
 /* 作品の本文の見出し：ページの見出しと同じ明朝。罫は細く */
@@ -2286,4 +2299,6 @@ body:has(.top) .site-header li + li + li {
 
 .about-body > .contact-links a::after {
   float: right;
+  /* 浮かせた箱は行の上端に付くので、行の高さの中央に下げる */
+  margin-top: calc((1lh - 1em) / 2);
 }
