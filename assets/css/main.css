@@ -395,6 +395,19 @@ html {
   padding-bottom: var(--size-12);
 }
 
+/* アイコン：Phosphor Icons の Light（無改変の SVG。ADR-0014）。SVG を mask にして地を文字の色で塗るので、文字と一緒に色が変わる */
+.idcard-flip::before,
+.idcard-zoom::before,
+.idcard-zoom::after {
+  content: "";
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  background-color: currentColor;
+  mask: var(--icon) no-repeat 0 0 / 100% 100%;
+}
+
 /* 次のページへの入り口（About を読む・作品をすべて見る・予定を見る・作品の一覧へ）。触れると下線が伸び、矢印が進む */
 .more-link {
   justify-self: end;
@@ -494,11 +507,6 @@ html {
     align-self: start;
     width: min(100%, 26rem);
     padding-top: var(--size-3);
-    /* 入り口とボタン 2 つは 1 行に収まらないので、ボタンをカードのすぐ下の右に、入り口をその下に置く（TOP-15） */
-    grid-template-areas:
-      "card card card"
-      ". zoom flip"
-      "more more more";
   }
 
   .top-section {
@@ -924,16 +932,21 @@ html {
   visibility: visible;
 }
 
-/* 裏返す・拡大するボタン（チェックボックスのラベル）。拡大するボタンは拡大中「閉じる」になり、＋が × に回る（TOP-15、ADR-0013） */
+/* 裏返す・拡大するボタン（チェックボックスのラベル）。アイコンだけの丸いボタンにする。名前（裏返す・表に戻す・拡大する・閉じる）は、
+   触れたとき・キーボードで選んだときだけボタンの上に出す（読み上げは常に名前を読む）。動きは軽く：触れると色が反転し、
+   裏返すと矢印が半回転する。拡大中は「閉じる」になり、虫眼鏡が × に替わる（TOP-15、ADR-0013） */
 .idcard-flip,
 .idcard-zoom {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5em;
-  padding: 0.45em 1.2em;
+  display: grid;
+  /* マスの幅をボタンに固定する（名前の幅で広がると、アイコンが中心からずれる） */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
   border: 1px solid var(--site-ink);
-  border-radius: var(--radius-round);
+  border-radius: 50%;
   background-color: var(--site-paper);
+  font-size: 1.25rem;
   cursor: pointer;
   user-select: none;
   transition:
@@ -949,50 +962,92 @@ html {
   grid-area: zoom;
 }
 
-.idcard-flip::before,
-.idcard-zoom::before {
-  display: inline-block;
-  transition: rotate 0.8s var(--ease-spring-2);
-}
-
-.idcard-flip::before {
-  content: "↻";
-}
-
-.idcard-zoom::before {
-  content: "+";
-}
-
-.idcard-flip:hover,
-.idcard-zoom:hover {
-  background-color: var(--site-ink);
-  color: var(--site-paper);
-}
-
 .idcard-toggle:focus-visible ~ .idcard-flip,
 .idcard-zoom-toggle:focus-visible ~ .idcard-zoom {
   outline: 2px solid var(--site-accent);
   outline-offset: 3px;
 }
 
+/* アイコンと名前は、ボタンの中の同じ 1 マスに重ねる */
+.idcard-flip > span,
+.idcard-flip::before,
+.idcard-zoom > span,
+.idcard-zoom::before,
+.idcard-zoom::after {
+  grid-area: 1 / 1;
+}
+
+.idcard-flip::before {
+  --icon: url("../vendor/phosphor-icons/arrow-clockwise-light.svg");
+  transition: rotate 0.4s var(--ease-out-3);
+}
+
 .idcard-toggle:checked ~ .idcard-flip::before {
   rotate: 180deg;
 }
 
-.idcard-zoom-toggle:checked ~ .idcard-zoom::before {
-  rotate: 45deg;
+.idcard-zoom::before {
+  --icon: url("../vendor/phosphor-icons/magnifying-glass-plus-light.svg");
 }
 
-.idcard-flip-back,
-.idcard-zoom-close,
+.idcard-zoom::after {
+  --icon: url("../vendor/phosphor-icons/x-light.svg");
+}
+
+.idcard-zoom::before,
+.idcard-zoom::after {
+  transition: opacity 0.2s;
+}
+
+.idcard-zoom::after,
+.idcard-zoom-toggle:checked ~ .idcard-zoom::before {
+  opacity: 0;
+}
+
+.idcard-zoom-toggle:checked ~ .idcard-zoom::after {
+  opacity: 1;
+}
+
+/* 名前：墨の小さな札をボタンの上に出す */
+.idcard-flip > span,
+.idcard-zoom > span {
+  padding: 0.25em 0.7em;
+  background-color: var(--site-ink);
+  color: var(--site-paper);
+  font-size: var(--font-size-0);
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  translate: 0 -2.8rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.idcard-toggle:focus-visible ~ .idcard-flip > span,
+.idcard-zoom-toggle:focus-visible ~ .idcard-zoom > span {
+  opacity: 1;
+}
+
+/* 触れたときの見た目は、ポインターで触れられる端末だけ（指で押した後に触れたままの見た目が残らないように） */
+@media (hover: hover) {
+  .idcard-flip:hover,
+  .idcard-zoom:hover {
+    background-color: var(--site-ink);
+    color: var(--site-paper);
+  }
+
+  .idcard-flip:hover > span,
+  .idcard-zoom:hover > span {
+    opacity: 1;
+  }
+}
+
+/* いまの状態の名前だけを出す */
+.idcard-toggle:not(:checked) ~ .idcard-flip .idcard-flip-back,
 .idcard-toggle:checked ~ .idcard-flip .idcard-flip-front,
+.idcard-zoom-toggle:not(:checked) ~ .idcard-zoom .idcard-zoom-close,
 .idcard-zoom-toggle:checked ~ .idcard-zoom .idcard-zoom-open {
   display: none;
-}
-
-.idcard-toggle:checked ~ .idcard-flip .idcard-flip-back,
-.idcard-zoom-toggle:checked ~ .idcard-zoom .idcard-zoom-close {
-  display: inline;
 }
 
 /* カードの外の面（拡大を閉じるラベル）。拡大していないときは出さない */
